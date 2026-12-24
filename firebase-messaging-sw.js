@@ -42,6 +42,12 @@ self.addEventListener('fetch', event => {
       }
       return res;
     });
+    // Pictures and data files with a ?v= number: show the saved copy right away and refresh it in the background.
+    // The page itself (index.html) and files without a number always go to the network first.
+    if (req.mode !== 'navigate' && (/\.(webp|png)$/.test(url.pathname) || (/\.js$/.test(url.pathname) && url.searchParams.has('v')))) {
+      const hit = await cache.match(req);
+      if (hit) { event.waitUntil(net.catch(() => {})); return hit; }
+    }
     // Slow signal: after 5 seconds use the saved copy if there is one, otherwise keep waiting for the network.
     const slow = new Promise(resolve => setTimeout(resolve, 5000)).then(() => saved()).then(hit => hit || net);
     try { return await Promise.race([net, slow]); }

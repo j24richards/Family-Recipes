@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Family Recipes</title>
 <meta name="description" content="Our family's go-to recipes, some our own and others we've found.">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="logo-90.webp" type="image/webp">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest-site.json">
 <meta name="theme-color" content="#b4532a">
@@ -60,6 +60,10 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;padding-bottom:56px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;text-decoration:none;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s}
 .card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.spell{grid-column:1/-1;margin:0;font-size:.95rem;color:var(--ink)}
+/* Long lists: the browser skips drawing cards until they are near the screen */
+.grid .card{content-visibility:auto;contain-intrinsic-size:auto 230px}
+@media print{.grid .card{content-visibility:visible}}
 .cat{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--accent)}
 .card h2{font-family:Fraunces,Georgia,serif;font-size:1.3rem;line-height:1.25;margin:0}
 .card p{margin:0;color:var(--muted);font-size:.93rem}
@@ -196,6 +200,7 @@ header.site .secnav{display:flex;justify-content:flex-start;gap:4px;height:auto;
 .scale-note{flex-basis:100%;margin:0;color:var(--muted);font-size:.82rem}
 .photo-btn{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .boxlabel{white-space:nowrap;font-weight:600;color:var(--wood2,#7a5236);text-decoration:underline;text-decoration-color:rgba(122,82,54,.35);text-underline-offset:3px}
+@media (max-width:760px){.boxlabel{white-space:normal;max-width:100%;box-sizing:border-box}}
 .box-banner{display:flex;align-items:center;gap:14px;margin:18px 0 0;padding:16px 20px;border-radius:16px;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:inherit;box-shadow:var(--shadow)}
 .box-banner:hover{border-color:var(--accent)}
 .tag.fam{background:#f3e3d3;color:#7a4a22}
@@ -382,8 +387,8 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padd
 /* ---- Simpler pages ---- */
 html{font-size:112.5%}
 .tiles.six{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:760px){.tiles.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tile.more-tile{grid-column:1/-1;min-height:0;background:var(--accent-soft);border-color:transparent}
+@media (max-width:760px){.tiles.six{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.six .tile.more-tile{grid-column:auto}}
+.tile.more-tile{grid-column:span 2;min-height:0;background:var(--accent-soft);border-color:transparent}
 .more-group{margin:8px 0 22px}.more-group h2{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
 .more-row{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;text-decoration:none;min-height:64px}
 .more-row .me{font-size:1.6rem;width:36px;text-align:center}.more-row strong{display:block;font-size:1.05rem}.more-row .ms{display:block;color:var(--muted);font-size:.88rem}.more-row .mg{margin-left:auto;font-size:1.6rem;color:var(--muted)}
@@ -533,7 +538,7 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#9a5a2c;--accent-soft:#f1
 <body>
 <header class="site">
   <div class="wrap">
-    <a class="brand" href="#/"><img src="icon-192.png" alt="" width="30" height="30" style="border-radius:50%;object-fit:cover"><span class="brand-name">Family Recipes</span></a>
+    <a class="brand" href="#/"><img src="logo-90.webp" alt="" width="30" height="30" style="border-radius:50%;object-fit:cover"><span class="brand-name">Family Recipes</span></a>
     <nav class="nav">
     <button class="navbtn tsbtn" type="button" id="tsBtn" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true" style="font-weight:700">A<small>A</small></span> <span class="ts-label">Text size</span></button>
     <a class="navbtn share" href="https://tally.so/r/xVrP7o" target="_blank" rel="noopener">+ Share<span class="ts-hide">a recipe</span></a>
@@ -646,19 +651,35 @@ const suggestLink = r => SUGGEST_URL + '?recipe=' + encodeURIComponent(r.title);
 const allText = r => [r.title, r.subtitle, r.summary, r.category, SWEETS.includes(r.category)?'dessert':'', r.boxSection, r.credit, r._who||"", r.creditNote||"", ...(r.tags||[]), ...r.ingredients.flatMap(g=>g.items)].join(' ').toLowerCase();
 
 // Old card words and their modern names, so either one finds the recipe.
-const SYN = [['hamburg','hamburger','ground beef','ground chuck'],['oleo','margarine'],['jello','jell-o','gelatin'],['confectioners','powdered sugar','icing sugar','10x'],['catsup','ketchup'],['scallion','green onion'],['frank','hot dog','wiener'],['zucchini','summer squash'],['shortening','crisco'],['evaporated milk','carnation'],['cornstarch','corn starch'],['garbanzo','chickpea'],['cilantro','coriander'],['bell pepper','green pepper'],['soda','baking soda'],['cool whip','whipped topping'],['velveeta','processed cheese'],['frosting','icing'],['casserole','hotdish'],['cookie','cookies','bar','bars']];
+const SYN = [['hamburg','hamburger','ground beef','ground chuck'],['oleo','margarine'],['jello','jell-o','gelatin'],['confectioners','powdered sugar','icing sugar','10x'],['catsup','ketchup'],['scallion','green onion'],['frank','hot dog','wiener'],['zucchini','summer squash'],['shortening','crisco'],['evaporated milk','carnation'],['cornstarch','corn starch'],['garbanzo','chickpea'],['cilantro','coriander'],['bell pepper','green pepper'],['soda','baking soda'],['cool whip','whipped topping'],['velveeta','processed cheese'],['frosting','icing'],['casserole','hotdish'],['cookie','cookies','bar','bars'],
+  ['mac','macaroni'],['crockpot','crock pot','crock-pot','slow cooker'],['lasagne','lasagna'],['donut','doughnut'],['barbecue','barbeque','bbq'],['stroganoff','stroganov'],['worcester','worcestershire'],['tumeric','turmeric'],['omelet','omelette']];
 // ---- Search scoring: title matches first, then ingredients, then the rest ----
 const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const _termRes = new Map();
 function termRes(t){
+  if (_termRes.has(t)) return _termRes.get(t);
   const words = [t];
-  if (t.length >= 4) SYN.forEach(g => { if (g.some(w => w === t || (w.startsWith(t) && t.length >= 5))) g.forEach(w => words.push(w)); });
-  return [...new Set(words)].map(w => new RegExp('(^|[^a-z0-9])' + reEsc(w) + (w.length <= 4 ? '(e?s)?(?![a-z])' : ''), 'i'));
+  if (t.length >= 3) SYN.forEach(g => { if (g.some(w => w === t || (w.startsWith(t) && t.length >= 5))) g.forEach(w => words.push(w)); });
+  const out = [...new Set(words)].map(w => new RegExp('(^|[^a-z0-9])' + reEsc(w) + (w.length <= 4 ? '(e?s)?(?![a-z])' : ''), 'i'));
+  if (_termRes.size > 400) _termRes.clear();
+  _termRes.set(t, out); return out;
+}
+// The searchable text of each recipe is worked out once and kept.
+const _idx = new Map();
+function searchText(r){
+  let x = _idx.get(r); if (x) return x;
+  const boxNames = searchText.names || (searchText.names = new Set(Object.values(BOXES).flat().map(b=>b.toLowerCase())));
+  x = {
+    title: (r.title + ' ' + (r.subtitle||'')).toLowerCase(),
+    ing: (r.ingredients||[]).flatMap(g=>g.items).join(' | ').toLowerCase(),
+    who: [r.credit||'', r.creditNote||'', r._who||''].join(' ').toLowerCase(),
+    rest: [r.summary||'', r.category||'', ...(r.holidays||[]).map(h=>h.replace(/-/g,' ')), (r.holidays||[]).includes('christmas')?'xmas':'', (r.holidays||[]).length?'holiday':'', SWEETS.includes(r.category)?'dessert':'', ...(r.tags||[]).filter(x=>!/^(recipe box|box \w+|mom.s recipe box)$/i.test(x) && !boxNames.has(String(x).toLowerCase()))].join(' ').toLowerCase()
+  };
+  Object.keys(x).forEach(k => x[k] = x[k].replace(/[\u2018\u2019']/g, ''));
+  _idx.set(r, x); return x;
 }
 function searchScore(r, terms){
-  const title = (r.title + ' ' + (r.subtitle||'')).toLowerCase();
-  const ing = (r.ingredients||[]).flatMap(g=>g.items).join(' | ').toLowerCase();
-  const who = [r.credit||'', r.creditNote||'', r._who||''].join(' ').toLowerCase();
-  const rest = [r.summary||'', r.category||'', ...(r.holidays||[]).map(h=>h.replace(/-/g,' ')), (r.holidays||[]).includes('christmas')?'xmas':'', (r.holidays||[]).length?'holiday':'', SWEETS.includes(r.category)?'dessert':'', ...(r.tags||[]).filter(x=>!/^(recipe box|box \w+|mom.s recipe box)$/i.test(x) && !Object.values(BOXES).flat().some(b=>b.toLowerCase()===String(x).toLowerCase()))].join(' ').toLowerCase();
+  const { title, ing, who, rest } = searchText(r);
   let total = 0, kinds = [];
   for (const t of terms) {
     const res = termRes(t), hit = txt => res.some(re => re.test(txt));
@@ -673,15 +694,77 @@ function searchScore(r, terms){
   searchScore.kind = kinds.every(k=>k==='title') ? 'title' : kinds.includes('who') ? 'who' : kinds.includes('ing') ? 'ing' : 'rest';
   return total;
 }
-// Turn what was typed into search terms: the whole phrase if anything matches it, otherwise the separate words.
-function searchTerms(q, pool){
-  q = q.toLowerCase().trim(); if (!q) return [];
-  if (SYN.some(g => g.includes(q))) return [q];
-  const words = q.split(/\s+/).filter(Boolean);
-  if (words.length > 1 && pool.some(r => searchScore(r, [q]) > 0)) return [q];
-  const big = words.filter(w => w.length > 1);
-  return big.length ? big : words;
+// ---- Spelling help: a word that finds nothing is swapped for the closest word used in the recipes ----
+const plain = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+let _vocab = null;
+function vocab(){
+  if (_vocab) return _vocab;
+  const n = new Map();
+  R.forEach(r => { const x = searchText(r); new Set((x.title+' '+x.title+' '+x.ing+' '+x.who+' '+x.rest).match(/[a-z\u00c0-\u024f]{4,}/g)||[]).forEach(w => n.set(w, (n.get(w)||0)+1)); });
+  SYN.flat().forEach(w => { if (/^[a-z]{4,}$/.test(w) && !n.has(w)) n.set(w, 1); });
+  return _vocab = [...n].map(([w,c]) => [w, plain(w), c]);
 }
+// How many letters differ (a missed, extra, wrong or swapped letter each count as one).
+function editDist(a, b, max){
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let p2 = null, p = Array.from({length:b.length+1}, (_,i)=>i);
+  for (let i = 1; i <= a.length; i++) {
+    const c = [i]; let low = i;
+    for (let j = 1; j <= b.length; j++) {
+      let v = Math.min(p[j]+1, c[j-1]+1, p[j-1] + (a[i-1]===b[j-1]?0:1));
+      if (p2 && i > 1 && j > 1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) v = Math.min(v, p2[j-2]+1);
+      c.push(v); if (v < low) low = v;
+    }
+    if (low > max) return max + 1;
+    p2 = p; p = c;
+  }
+  return p[b.length];
+}
+const _fix = new Map();
+function fixWord(t){
+  if (_fix.has(t)) return _fix.get(t);
+  let out = t;
+  if (/^[a-z\u00c0-\u024f]{4,}$/.test(t) && !R.some(r => searchScore(r, [t]) > 0)) {
+    const max = t.length >= 7 ? 2 : 1, pt = plain(t); let best = null;
+    vocab().forEach(([w, pw, c]) => {
+      const d = editDist(pt, pw, max); if (d > max) return;
+      const rank = d * 100 + (pw[0] === pt[0] ? 0 : 60) - Math.min(c, 50);
+      if (!best || rank < best[1]) best = [w, rank];
+    });
+    if (best) out = best[0];
+  }
+  if (_fix.size > 400) _fix.clear();
+  _fix.set(t, out); return out;
+}
+const FILLER = new Set(['and','&','with','the','of','for','in','a','an','recipe','recipes','or','to','n']);
+// A phrase is searched as a whole only when several recipes use it; otherwise the words are matched one by one.
+function phraseHits(pool, q){ let n = 0; for (const r of pool) if (searchScore(r, [q]) > 0 && ++n >= 5) return true; return false; }
+// Turn what was typed into search terms: the whole phrase if enough recipes use it, otherwise the separate words.
+// searchTerms.shown is what was really searched for, after any spelling fix.
+function searchTerms(q, pool){
+  q = q.toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/\s+/g,' ').trim(); searchTerms.shown = q; if (!q) return [];
+  if (SYN.some(g => g.includes(q))) return [q];
+  const words = q.split(' ').filter(Boolean);
+  if (words.length > 1 && phraseHits(pool, q)) return [q];
+  const fixed = words.map(fixWord);
+  if (fixed.join(' ') !== q) {
+    const f = searchTerms.shown = fixed.join(' ');
+    if (SYN.some(g => g.includes(f)) || (words.length > 1 && phraseHits(pool, f))) return [f];
+  }
+  // Two-word names like "slow cooker" stay together when they are part of a longer search.
+  let left = ' ' + fixed.join(' ') + ' '; const keep = [];
+  SYN.flat().forEach(w => { if (w.includes(' ') && left.includes(' ' + w + ' ')) { keep.push(w); left = left.replace(' ' + w + ' ', ' '); } });
+  const rest = left.trim().split(' ').filter(Boolean);
+  const big = rest.filter(w => w.length > 1 && !FILLER.has(w));
+  const terms = keep.concat(big);
+  // Keep the phrase after all if the separate words would find fewer recipes.
+  const count = t => pool.reduce((n, r) => n + (searchScore(r, t) > 0 ? 1 : 0), 0);
+  if (words.length > 1 && terms.length && count([searchTerms.shown]) > count(terms)) return [searchTerms.shown];
+  return terms.length ? terms : fixed;
+}
+const spellNote = () => { const q = String(state.q).toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/\s+/g,' ').trim(); return searchTerms.shown && searchTerms.shown !== q ? `<p class="spell" role="status">Nothing matched “${esc(q)}”, so this shows <strong>${esc(searchTerms.shown)}</strong>.</p>` : ''; };
+// Wait for a short pause in typing before searching, so each letter doesn't redraw the list.
+const pause = (fn, ms) => { let t; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; };
 function termMatches(text, t){
   if (text.includes(t)) return true;
   if (t.length < 4) return false;
@@ -788,7 +871,7 @@ function home(){
     <p style="margin:10px 4px 0;font-size:.95rem"><a href="#/ask">💬 Or ask a cooking question</a> <span class="muted">· swaps, conversions, “what can I make with…”</span></p>
     <div class="grid" id="grid" style="margin-top:18px"></div>
     ${(()=>{ const d = daysToThanksgiving(); if (d < 0 || d > 24 || !HOLIDAY_BY_KEY['thanksgiving']) return ''; return `<a class="tg-banner after-tiles" href="#/holidays/thanksgiving"><span class="te" aria-hidden="true">🦃</span><span><strong>${d===0?'Happy Thanksgiving!':d===1?'Thanksgiving is tomorrow':'Thanksgiving is in '+d+' days'}</strong><span class="ms">Turkey, stuffing, sides, rolls and pies. Plan the whole table.</span></span><span class="mg" aria-hidden="true">›</span></a>`; })()}
-    <div class="tiles six">${tiles.map(t=>`<a class="tile" href="${t[0]}"><span class="te" aria-hidden="true">${t[1]}</span><strong>${t[2]}</strong><span class="tn">${t[3]}</span></a>`).join('')}<a class="tile more-tile" href="#/more"><span class="te" aria-hidden="true">➕</span><strong>More ways to browse</strong><span class="tn">By ingredient, quick &amp; easy, in season, look up a name and more</span></a></div>
+    <div class="tiles six">${tiles.map(t=>`<a class="tile" href="${t[0]}"><span class="te" aria-hidden="true">${t[1]}</span><strong>${t[2]}</strong><span class="tn">${t[3]}</span></a>`).join('')}<a class="tile" href="#/people/n-jordan"><span class="te" aria-hidden="true">👨‍🍳</span><strong>Jordan’s Recipes</strong><span class="tn">${R.filter(r=>r.credit==='Jordan').length} recipes</span></a><a class="tile more-tile" href="#/more"><span class="te" aria-hidden="true">➕</span><strong>More ways to browse</strong><span class="tn">By ingredient, quick &amp; easy, in season, look up a name and more</span></a></div>
     <div class="after-tiles">
     ${(()=>{ const rec = store.get('recent', []).map(x=>R.find(r=>r.slug===x)).filter(Boolean).slice(0,6); return rec.length ? `<section class="recent"><h2>Recently viewed</h2><div class="recent-row">${rec.map(r=>`<a class="recent-chip" href="#/recipe/${r.slug}">${esc(r.title)}</a>`).join('')}</div></section>` : ''; })()}
     <section class="pick" id="pick"><span class="pick-kicker">Today's pick</span><p class="pick-why" id="pickWhy"></p><div id="pickCard"></div><button type="button" class="linkbtn pick-again" id="pickAgain">Show me another idea</button></section>
@@ -797,7 +880,8 @@ function home(){
   const searching = () => app.classList.toggle('home-searching', !!state.q.trim());
   searching();
   const q = document.getElementById('q');
-  q.addEventListener('input', e => { state.q = e.target.value; searching(); renderGrid(); });
+  const drawSoon = pause(() => { if (document.contains(q)) renderGrid(); }, 130);
+  q.addEventListener('input', e => { state.q = e.target.value; searching(); drawSoon(); });
   renderGrid(); startPick();
 }
 
@@ -842,7 +926,8 @@ function sectionPage(k){
       <a class="btn primary" href="https://tally.so/r/xVrP7o" target="_blank" rel="noopener" style="text-decoration:none">+ Share a recipe</a>
     </div>` : ''}`;
   const q = document.getElementById('q');
-  q.addEventListener('input', e => { state.q = e.target.value; renderGrid(); });
+  const drawSoon = pause(() => { if (document.contains(q)) renderGrid(); }, 130);
+  q.addEventListener('input', e => { state.q = e.target.value; drawSoon(); });
   const have = new Set(cats);
   const drawChips = () => {
     const sel = state.cat, selGroup = sel.startsWith('g:') ? groupByKey(sel.slice(2)) : groupOfCat(sel);
@@ -905,9 +990,9 @@ function boxPage(boxId, key){
       // Typing searches every box, whichever box or tab is open.
       const hits = allCards.map(r => { const sc = searchScore(r, terms); return [r, sc, searchScore.kind]; }).filter(x => x[1] > 0).sort((a,b)=> b[1]-a[1] || a[0].title.localeCompare(b[0].title));
       if (!hits.length) { g.innerHTML = `<p class="empty">No cards in any box match “${esc(state.q)}”.</p>`; return; }
-      const q = esc(state.q.trim());
+      const q = esc(spellNote() ? searchTerms.shown : state.q.trim());
       const part = (h, kind) => { const l = hits.filter(x => x[2] === kind); return l.length ? `<h3 class="cat-head">${h} <span class="n">${l.length}</span></h3>` + l.map(x=>cardHTML(x[0],false)).join('') : ''; };
-      g.innerHTML = `<p class="hint" style="grid-column:1/-1;margin:0">Searching all ${allCards.length} cards in every box. Each card shows which box it’s in.</p>` + part('Cards named “' + q + '”', 'title') + part('From “' + q + '”', 'who') + part('Uses ' + q + ' as an ingredient', 'ing') + part('Other matches', 'rest');
+      g.innerHTML = `<p class="hint" style="grid-column:1/-1;margin:0">Searching all ${allCards.length} cards in every box. Each card shows which box it’s in.</p>` + spellNote() + part('Cards named “' + q + '”', 'title') + part('From “' + q + '”', 'who') + part('Uses ' + q + ' as an ingredient', 'ing') + part('Other matches', 'rest');
       return;
     }
     const list = box.filter(r => curGroup ? curGroup.cats.includes(r.category) : (!cur || secOf(r)===cur)).sort((a,b)=> a.title.localeCompare(b.title));
@@ -916,7 +1001,8 @@ function boxPage(boxId, key){
       return Object.keys(groups).sort(catSort).map(c=>`<h3 class="cat-head">${esc(c)} <span class="n">${groups[c].length}</span></h3>` + groups[c].map(r=>cardHTML(r,false)).join('')).join(''); };
     g.innerHTML = ALL ? (cur ? list.map(r=>cardHTML(r,false)).join('') : block(list)) : cur ? block(list) : secs.map(x=>{ const items = list.filter(r=>r.boxSection===x); return items.length ? `<h2 class="box-sec-head">📇 ${esc(x)} <span class="n">${items.length}</span></h2>` + block(items) : ''; }).join('');
   };
-  document.getElementById('q').addEventListener('input', e => { state.q = e.target.value; draw(); });
+  const boxQ = document.getElementById('q'), drawSoon = pause(() => { if (document.contains(boxQ)) draw(); }, 130);
+  boxQ.addEventListener('input', e => { state.q = e.target.value; drawSoon(); });
   draw();
   window.scrollTo(0,0);
 }
@@ -1230,9 +1316,9 @@ function renderGrid(){
   if (terms.length) {
     const scored = base.map(r => { const sc = searchScore(r, terms); return [r, sc, searchScore.kind]; }).filter(x => x[1] > 0).sort((a,b) => b[1]-a[1] || a[0].title.localeCompare(b[0].title));
     if (!scored.length) { g.innerHTML = `<p class="empty">No recipes match “${esc(state.q)}”. Try fewer words or a different spelling.</p>`; return; }
-    const q = esc(state.q.trim());
+    const q = esc(spellNote() ? searchTerms.shown : state.q.trim());
     const sec = (h, kind) => { const l = scored.filter(x => x[2] === kind); return l.length ? `<h2 class="cat-head">${h} <span class="n">${l.length}</span></h2>` + l.map(x => cardHTML(x[0], onHome)).join('') : ''; };
-    g.innerHTML = sec('Recipes named “' + q + '”', 'title') + sec('From “' + q + '”', 'who') + sec('Uses ' + q + ' as an ingredient', 'ing') + sec('Other matches', 'rest');
+    g.innerHTML = spellNote() + sec('Recipes named “' + q + '”', 'title') + sec('From “' + q + '”', 'who') + sec('Uses ' + q + ' as an ingredient', 'ing') + sec('Other matches', 'rest');
     return;
   }
   list = base.slice().sort((a,b)=>a.title.localeCompare(b.title));
