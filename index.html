@@ -261,7 +261,7 @@ header.site .secnav{display:flex;justify-content:flex-start;gap:4px;height:auto;
 .pick-kicker{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);font-weight:700}
 .pick-why{margin:4px 0 12px;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:1.12rem;color:var(--ink)}
 .pick .card{box-shadow:none}
-.pick-again{margin-top:10px}
+.pick-again{margin-top:10px}.pick-wx{margin:8px 0 0}
 /* ---- Favorites ---- */
 .card{position:relative}
 .fav{position:absolute;top:8px;right:8px;z-index:2;border:0;background:transparent;font-size:1.45rem;line-height:1;cursor:pointer;color:var(--muted);padding:6px 8px;border-radius:999px;transition:transform .12s}
@@ -912,7 +912,7 @@ function home(){
     <div class="tiles six">${tiles.map(t=>`<a class="tile" href="${t[0]}"><span class="te" aria-hidden="true">${t[1]}</span><strong>${t[2]}</strong><span class="tn">${t[3]}</span></a>`).join('')}<a class="tile" href="#/people/n-jordan"><span class="te" aria-hidden="true">👨‍🍳</span><strong>Jordan’s Recipes</strong><span class="tn">${R.filter(r=>r.credit==='Jordan').length} recipes</span></a><a class="tile more-tile" href="#/more"><span class="te" aria-hidden="true">➕</span><strong>More ways to browse</strong><span class="tn">By ingredient, quick &amp; easy, in season, look up a name and more</span></a></div>
     <div class="after-tiles">
     ${(()=>{ const rec = store.get('recent', []).map(x=>R.find(r=>r.slug===x)).filter(Boolean).slice(0,6); return rec.length ? `<section class="recent"><h2>Recently viewed</h2><div class="recent-row">${rec.map(r=>`<a class="recent-chip" href="#/recipe/${r.slug}">${esc(r.title)}</a>`).join('')}</div></section>` : ''; })()}
-    <section class="pick" id="pick"><span class="pick-kicker">Today's pick</span><p class="pick-why" id="pickWhy"></p><div id="pickCard"></div><button type="button" class="linkbtn pick-again" id="pickAgain">Show me another idea</button></section>
+    <section class="pick" id="pick"><span class="pick-kicker">Today's pick</span><p class="pick-why" id="pickWhy"></p><div id="pickCard"></div><button type="button" class="linkbtn pick-again" id="pickAgain">Show me another idea</button><p class="hint pick-wx"><span id="wxNow"></span><button type="button" class="linkbtn" id="wxBtn">Use my weather</button></p></section>
     </div>`;
   state.sec = 'all'; state.cat = 'All';
   const searching = () => app.classList.toggle('home-searching', !!state.q.trim());
@@ -2014,20 +2014,63 @@ function pantryPage(){
 
 // ---- Today's pick: time of day, weather, season, holidays ----
 const WX = c => c==null ? '' : c>=95 ? 'stormy' : (c>=71&&c<=77)||c===85||c===86 ? 'snowy' : (c>=51&&c<=67)||(c>=80&&c<=82) ? 'rainy' : c===45||c===48 ? 'foggy' : c<=1 ? 'clear' : 'cloudy';
-// Statewide on purpose (a point in central Massachusetts). Don't put a town here.
+// No location is built in. Each person can type their own town or ZIP; it is saved on their device only (fr:wxloc).
+const WX_KEY = 'fr:wx3';
+const wxLoc = () => { const l = store.get('wxloc', null); return l && typeof l.name === 'string' && isFinite(l.lat) && isFinite(l.lon) ? l : null; };
+async function wxFetch(url){
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
+  try { const r = await fetch(url, { signal: ctl.signal }); if (!r.ok) throw 0; return await r.json(); } finally { clearTimeout(to); }
+}
 async function getWeather(){
+  const l = wxLoc(); if (!l) return null;
+  const at = l.lat + ',' + l.lon;
   try {
-    const c = JSON.parse(sessionStorage.getItem('fr:wx2') || 'null');
-    if (c && Date.now() - c.at < 30*60*1000) return c.w;
+    const c = JSON.parse(sessionStorage.getItem(WX_KEY) || 'null');
+    if (c && c.loc === at && Date.now() - c.at < 30*60*1000) return c.w;
   } catch(e) {}
   try {
-    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 4500);
-    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude=42.3&longitude=-71.8&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FNew_York', { signal: ctl.signal });
-    clearTimeout(to); const j = await r.json();
-    const w = { t: Math.round(j.current.temperature_2m), wx: WX(j.current.weather_code) };
-    try { sessionStorage.setItem('fr:wx2', JSON.stringify({ at: Date.now(), w })); } catch(e) {}
+    const j = await wxFetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.lat}&longitude=${l.lon}&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=auto`);
+    const w = { t: Math.round(j.current.temperature_2m), wx: WX(j.current.weather_code), name: l.name.split(',')[0] };
+    if (!isFinite(w.t)) return null;
+    try { sessionStorage.setItem(WX_KEY, JSON.stringify({ at: Date.now(), loc: at, w })); } catch(e) {}
     return w;
   } catch(e) { return null; }
+}
+async function findPlaces(q){
+  const zip = /^\d{5}(-\d{4})?$/.test(q);
+  const j = await wxFetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name=' + encodeURIComponent(zip ? q.slice(0,5) : q));
+  let l = j.results || [];
+  if (zip && l.some(x => x.country_code === 'US')) l = l.filter(x => x.country_code === 'US');
+  const real = l.filter(x => x.population || (x.postcodes || []).length); if (real.length) l = real;
+  const seen = new Set();
+  // Rounded to about 5 miles: plenty for weather, and nobody's exact spot is kept.
+  return l.map(x => ({ name: [x.name, x.admin1, x.country_code === 'US' ? '' : x.country].filter(Boolean).join(', '), lat: Math.round(x.latitude*10)/10, lon: Math.round(x.longitude*10)/10 }))
+    .filter(x => !seen.has(x.name) && seen.add(x.name)).slice(0, 8);
+}
+function weatherSheet(done){
+  const l = wxLoc();
+  const d = sheet('Use my weather', `<p class="hint" style="margin:0 0 10px">Type your town or ZIP code and the daily pick will fit your weather, like soup on a cold day. It’s saved on this phone or computer only. A free weather service (Open-Meteo) gets the town to look up the forecast.</p>
+    ${l ? `<p style="margin:0 0 10px">Using <strong>${esc(l.name)}</strong>. <button type="button" class="linkbtn" id="wxOff">Turn off</button></p>` : ''}
+    <form class="addown-row" id="wxForm"><input type="text" id="wxTown" aria-label="Town or ZIP code" placeholder="Town, state or ZIP" autocomplete="off" enterkeyhint="search"><button class="btn primary" type="submit">Find</button></form>
+    <p id="wxMsg" class="hint" role="status" style="margin:10px 0 0"></p><div id="wxList" class="daygrid" style="margin-top:8px"></div>`);
+  const msg = d.querySelector('#wxMsg'), box = d.querySelector('#wxList'), inp = d.querySelector('#wxTown');
+  const use = p => { store.set('wxloc', p); closeSheet(); toast('Using weather for ' + p.name.split(',')[0]); done(); };
+  const off = d.querySelector('#wxOff');
+  if (off) off.onclick = () => { try { localStorage.removeItem('fr:wxloc'); sessionStorage.removeItem(WX_KEY); } catch(e) {} closeSheet(); toast('Weather turned off'); done(); };
+  d.querySelector('#wxForm').onsubmit = async e => {
+    e.preventDefault(); const q = inp.value.trim(); if (q.length < 2) { inp.focus(); return; }
+    msg.textContent = 'Looking…'; box.innerHTML = '';
+    try {
+      const l2 = await findPlaces(q);
+      if (inp.value.trim() !== q) return;
+      if (!l2.length) { msg.textContent = 'Couldn’t find that. Check the spelling, or try a ZIP code.'; return; }
+      if (l2.length === 1) { use(l2[0]); return; }
+      msg.textContent = 'Which one?';
+      box.innerHTML = l2.map((x, n) => `<button type="button" class="btn" data-wx="${n}">${esc(x.name)}</button>`).join('');
+      box.querySelectorAll('[data-wx]').forEach(b => b.onclick = () => use(l2[+b.dataset.wx]));
+    } catch(err) { msg.textContent = 'Couldn’t reach the weather service. Try again in a bit.'; }
+  };
+  inp.focus();
 }
 const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h*31 + s.charCodeAt(i)) >>> 0; return h; };
 function pickList(w){
@@ -2050,7 +2093,7 @@ function pickList(w){
     if (period === 'evening') { if (['Chicken & Turkey','Beef, Pork & Ham','Fish & Seafood','Casseroles & Main Dishes','Pasta & Rice','Sandwiches & Pizza'].includes(cat)) add(2, 'what\'s for dinner tonight'); if (SWEETS.includes(cat)) add(.8, 'something sweet after dinner'); }
     if (period !== 'evening' && SWEETS.includes(cat)) s -= .5;
     if (w) {
-      const where = `${w.t}°F${w.wx && w.wx!=='clear' && w.wx!=='cloudy' ? ' and '+w.wx : ''} in Massachusetts`;
+      const where = `${w.t}°F${w.wx && w.wx!=='clear' && w.wx!=='cloudy' ? ' and '+w.wx : ''} in ${w.name}`;
       if (cold) { if (cat === 'Soups & Stews') add(3.5, `${where}, soup weather`); if (cat === 'Casseroles & Main Dishes') add(2.5, `${where}, comfort-food weather`); if (cat === 'Breads & Muffins') add(1.2, `${where}, a good day to bake`); if (cat === 'Salads & Dressings') s -= 2; if (cat === 'Drinks') add(1, `${where}, something warm`); }
       else if (cool) { if (cat === 'Soups & Stews' || cat === 'Casseroles & Main Dishes') add(1.2, `a cool ${w.t}°F day`); }
       if (hot) { if (cat === 'Salads & Dressings') add(3.5, `${where}, keep it light`); if (cat === 'Drinks') add(3, `${where}, time for something cold`); if (cat === 'Soups & Stews') s -= 2.5; if (cat === 'Casseroles & Main Dishes') s -= 2; if (cat === 'Meats & Seafood') add(1, `${where}, good grilling weather`); }
@@ -2078,7 +2121,16 @@ function startPick(){
   };
   draw();
   document.getElementById('pickAgain').onclick = () => { off++; draw(); };
-  getWeather().then(x => { if (x && document.getElementById('pick') === box) { w = x; draw(); } });
+  const load = () => {
+    const l = wxLoc(), now = document.getElementById('wxNow'), btn = document.getElementById('wxBtn');
+    btn.textContent = l ? 'Change' : 'Use my weather'; now.textContent = l ? l.name.split(',')[0] + ' weather · ' : '';
+    if (!l) { if (w) { w = null; off = 0; draw(); } return; }
+    getWeather().then(x => { if (document.getElementById('pick') !== box || !wxLoc() || wxLoc().name !== l.name) return;
+      if (!x) { now.textContent = l.name.split(',')[0] + ' weather isn’t available right now · '; if (w) { w = null; draw(); } return; }
+      w = x; off = 0; now.textContent = `${x.t}°F${x.wx ? ' and ' + x.wx : ''} in ${x.name} · `; draw(); });
+  };
+  document.getElementById('wxBtn').onclick = () => weatherSheet(load);
+  load();
 }
 
 function favoritesPage(){
