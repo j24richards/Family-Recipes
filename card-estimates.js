@@ -1,4 +1,4 @@
-// Estimates for blanks on 20 recipe cards. The card files are not changed; this adds to them when the page loads.
+// Estimates for blanks on 26 recipe cards. The card files are not changed; this adds to them when the page loads.
 // Everything added carries a dagger. To undo, delete this file and its script tag.
 // ing: [exact card line, line to show]   steps: [step number from 0, text to add after it]   gap: what the reader is told
 (function(){
@@ -48,7 +48,19 @@ const E = {
 'nana-cranberry-cake':{steps:[[1,'Use a greased 8-inch square pan. At 350° it will probably need longer, so check from 35 minutes on. †']],
  gap:'The pan size. The time on the card also looks short for 350°. A nearly identical cake bakes 25 minutes at 425°.'},
 'aunt-debbies-spaghetti':{ing:[['Onion','Onion (1 medium †)'],['Chicken breasts, wings and legs','Chicken breasts, wings and legs (about 2½ lb †)'],['Pork','Pork (1 to 1½ lb, bone-in †)'],['2 large cans Italian tomatoes','2 large cans Italian tomatoes (28 oz each †)'],['1 can tomato paste','1 can tomato paste (6 oz †)'],['Oregano, mace, thyme, bay leaf, parsley, rosemary and salt','Oregano (1 tsp †), mace (⅛ tsp †), thyme (½ tsp †), bay leaf (1 †), parsley (¼ cup fresh †), rosemary (½ tsp †) and salt (1½ tsp †)']],
- gap:'The amounts for the meats, onion, cans and herbs. This one is mostly judgment, so taste as you go.'}
+ gap:'The amounts for the meats, onion, cans and herbs. This one is mostly judgment, so taste as you go.'},
+'chocolate-chip-blond-brownies':{ing:[['⅓ pkg. (item not named on the card — chocolate chips?)','⅓ pkg. chocolate chips (not named on this card †)']],newSteps:['Sift the flour, baking powder, soda and salt together. Mix in the nuts. †','Melt the shortening. Off the heat, mix in the brown sugar. Cool, then add the egg and vanilla. †','Add the flour mixture a little at a time, mixing well. †','Spread in a greased 9-inch square pan and sprinkle the chocolate chips on top. Bake at 350° for 20 to 25 minutes. Cool in the pan. †'],
+ gap:'The directions, and what the “⅓ pkg.” is. Both come from a second card for the same recipe in Box A.'},
+'carob-chip-cookies':{steps:[[0,'Cream the margarine with the sugars and wheat germ. Beat in the egg, vanilla and water, then the dry ingredients. Stir in the carob chips. Drop on greased sheets and bake at 375° for 10 to 12 minutes. †']],
+ gap:'The rest of the directions, which were on the back. They come from a second card for the same recipe in Box A.'},
+'play-dough-alum':{newSteps:['Mix the flour, salt and alum in a big bowl. †','An adult should do this part: bring the water to a boil, take it off the heat, and stir in the oil and food coloring. †','Pour the hot water into the flour and stir with a spoon. When it is cool enough to touch, knead until smooth, adding a little flour if it is sticky. †','Store in an airtight container. †'],
+ gap:'The directions. Common play dough recipes with these same amounts, cut in half, are made this way.'},
+'citrus-cranberry-punch':{newSteps:['Stir the juices and sugar in a pitcher until the sugar dissolves. Chill. †','Just before serving, add the lime slices, mint and sparkling cider. Serve over ice. †'],
+ gap:'The directions and serving size.'},
+'citrus-punch-ronda':{newSteps:['Steep the tea bags in the boiling water for about 10 minutes, then take them out. Stir in the honey while it is hot. †','Add the cold water, orange juice and grapefruit juice. Chill. †','Just before serving, add the ice and the lemon-lime soda. †'],
+ gap:'The directions.'},
+'knorr-vegetable-dip':{newSteps:['Stir the soup mix, yogurt and sour cream together. †','Cover and chill at least 2 hours so the dried vegetables soften. Stir before serving. †'],
+ gap:'The directions.'}
 };
 const miss=[];
 (window.RECIPES||[]).forEach(r=>{const e=E[r.slug]; if(!e) return; e.used=1;

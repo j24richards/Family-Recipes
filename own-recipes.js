@@ -214,7 +214,7 @@ window.RECIPES = (window.RECIPES || []).concat([
     "items": [
      "6 to 7 cups dried bread cubes",
      "1 package fully cooked chicken apple sausage, sliced",
-     "3 cups diced apple, about 2 apples (a mix of tart and sweet)",
+     "3 cups diced apple (a mix of tart and sweet)",
      "1½ cups sweet onion, chopped",
      "1 cup celery, chopped",
      "1 head roasted garlic, mashed",
@@ -256,6 +256,7 @@ window.RECIPES = (window.RECIPES || []).concat([
    "**How it baked the first time:** the fillings were cold and the oven was shared, so it went 325°F for 50 minutes, 350°F for 20, then 375°F for 20. A slow ramp-up works fine.",
    "**Make ahead:** dry the bread and cook the fillings the day before. Refrigerate the fillings on their own. Mix in the eggs and broth just before baking.",
    "**Bread I used:** the same mix in all three pans. 1 loaf of stuffing bread, 1 loaf of sliced Tuscan white, 1 sourdough loaf, 1 bag of Hawaiian rolls, and 2 packs (16 oz each) of sweet cornbread. The cornbread came to about 4 to 5 cups in all. That was more bread than the pans needed.",
+   "**Apples:** 3 cups diced is about 2 apples.",
    "**Salt:** little or none. The sausage and bacon are salty.",
    "**Dried herbs:** use one-third of the fresh amount.",
    "**Next time:** all three pans left a lot over. Cut the bread by about a third and add about a third more onion and celery.",
@@ -294,7 +295,7 @@ window.RECIPES = (window.RECIPES || []).concat([
     "items": [
      "4 cups dried certified gluten-free bread cubes",
      "1 package chicken apple sausage, labeled gluten-free, sliced",
-     "1 cup peeled, diced apple (about 1 apple)",
+     "1 cup peeled, diced apple",
      "1 cup sweet onion, chopped",
      "¾ cup celery, chopped",
      "2 garlic cloves, minced",
@@ -321,6 +322,7 @@ window.RECIPES = (window.RECIPES || []).concat([
   ],
   "notes": [
    "**Cooking for someone with celiac disease?** Check every label, every time. Even crumbs from regular bread are a problem.",
+   "**Apples:** 1 cup diced is about 1 apple.",
    "**Keep it apart:** store the bread and the finished pan on separate trays and shelves from anything with wheat.",
    "**Not safe for this pan:** regular cornbread, and any sausage not labeled gluten-free."
   ]

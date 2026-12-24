@@ -333,6 +333,8 @@ header.site .secnav{display:flex;justify-content:flex-start;gap:4px;height:auto;
 .adj{border-left:4px solid var(--sage)}
 .gaps{border-left:4px solid var(--accent);background:var(--accent-soft)}
 .gaps .btn{margin-top:8px}
+.safety{border-left:4px solid #b3261e;background:#fdecea;color:#410e0b;padding:10px 12px;border-radius:8px;margin:0 0 14px}
+.safety a{color:#410e0b;text-decoration:underline}
 .tag.gap{background:var(--accent-soft);color:var(--accent)}
 .suggest-line{color:var(--muted);font-size:.9rem;margin:18px 4px 0}
 .notes ul{margin:0;padding-left:18px}
@@ -538,7 +540,7 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#9a5a2c;--accent-soft:#f1
 <body>
 <header class="site">
   <div class="wrap">
-    <a class="brand" href="#/"><img src="logo-90.webp" alt="" width="30" height="30" style="border-radius:50%;object-fit:cover"><span class="brand-name">Family Recipes</span></a>
+    <a class="brand" href="#/" aria-label="Family Recipes home"><img src="logo-90.webp" alt="" width="30" height="30" style="border-radius:50%;object-fit:cover"><span class="brand-name">Family Recipes</span></a>
     <nav class="nav">
     <button class="navbtn tsbtn" type="button" id="tsBtn" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true" style="font-weight:700">A<small>A</small></span> <span class="ts-label">Text size</span></button>
     <a class="navbtn share" href="https://tally.so/r/xVrP7o" target="_blank" rel="noopener">+ Share<span class="ts-hide">a recipe</span></a>
@@ -608,13 +610,14 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#9a5a2c;--accent-soft:#f1
 <script src="cards19.js?v=20261127"></script>
 <script src="cards20.js?v=20261127"></script>
 <script src="cards21.js?v=20261127"></script>
-<script src="own-recipes.js?v=20261224e"></script>
+<script src="own-recipes.js?v=20261224f"></script>
 <script src="family.js?v=20261127"></script>
 <script src="gluten-free.js?v=20261127"></script>
 <script src="people.js?v=20261127"></script>
-<script src="serves-est.js?v=20261125"></script>
+<script src="serves-est.js?v=20261224"></script>
 <script src="holiday-tags.js?v=20261224"></script>
-<script src="card-estimates.js?v=20261224"></script>
+<script src="card-estimates.js?v=20261224b"></script>
+<script src="safety-notes.js?v=20261224"></script>
 <script>
 (function(){
 const R = window.RECIPES || [];
@@ -653,7 +656,8 @@ const allText = r => [r.title, r.subtitle, r.summary, r.category, SWEETS.include
 
 // Old card words and their modern names, so either one finds the recipe.
 const SYN = [['hamburg','hamburger','ground beef','ground chuck'],['oleo','margarine'],['jello','jell-o','gelatin'],['confectioners','powdered sugar','icing sugar','10x'],['catsup','ketchup'],['scallion','green onion'],['frank','hot dog','wiener'],['zucchini','summer squash'],['shortening','crisco'],['evaporated milk','carnation'],['cornstarch','corn starch'],['garbanzo','chickpea'],['cilantro','coriander'],['bell pepper','green pepper'],['soda','baking soda'],['cool whip','whipped topping'],['velveeta','processed cheese'],['frosting','icing'],['casserole','hotdish'],['cookie','cookies','bar','bars'],
-  ['mac','macaroni'],['crockpot','crock pot','crock-pot','slow cooker'],['lasagne','lasagna'],['donut','doughnut'],['barbecue','barbeque','bbq'],['stroganoff','stroganov'],['worcester','worcestershire'],['tumeric','turmeric'],['omelet','omelette']];
+  ['mac','macaroni'],['crockpot','crock pot','crock-pot','slow cooker'],['lasagne','lasagna'],['donut','doughnut'],['barbecue','barbeque','bbq'],['stroganoff','stroganov'],['worcester','worcestershire'],['tumeric','turmeric'],['omelet','omelette'],
+  ['breadcrumb','bread crumb'],['piecrust','pie crust'],['gingersnap','ginger snap'],['meatloaf','meat loaf'],['cornbread','corn bread'],['cornmeal','corn meal','indian meal'],['cornflake','corn flake'],['cupcake','cup cake'],['fruitcake','fruit cake'],['buttermilk','butter milk'],['chickpea','chick pea','garbanzo'],['drumstick','drum stick'],['cheesecake','cheese cake'],['coleslaw','cole slaw'],['applesauce','apple sauce'],['shortcake','short cake']];
 // ---- Search scoring: title matches first, then ingredients, then the rest ----
 const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const _termRes = new Map();
@@ -1374,6 +1378,7 @@ function recipe(slug){
       <section>
         <div class="panel">
           <h2>Instructions</h2>
+          ${r.safety ? `<p class="safety" role="note"><strong>⚠️ Food safety:</strong> ${md(r.safety).replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')}</p>` : ''}
           ${r.steps.length ? `<p class="hint">Tap a step to mark it done.</p><ol class="steps">${r.steps.map((s,i)=>`<li data-k="s${i}" class="${checks['s'+i]?'done':''}">${md(toTemp(s))}${timerBtns(s)}</li>`).join('')}</ol>` : '<p class="muted">No instructions on the card.</p>'}
         </div>
       </section>
@@ -1662,6 +1667,10 @@ const SHOP_WT = {oz:1, ounce:1, lb:16, pound:16};
 const SHOP_DROP = /\b(chopped|finely|coarsely|minced|diced|sliced|thinly|thickly|grated|shredded|melted|softened|cubed|crushed|beaten|fresh|freshly|large|small|medium|packed|firmly|lightly|divided|peeled|seeded|cored|halved|quartered|rinsed|drained|cooked|uncooked|cold|warm|hot|room temperature|at room temperature|optional|about|plus more|or more|to taste|split|skinned|skinless|boned|boneless|trimmed|lg|lge|med|sm|extra)\b\.?/g;
 function shopParse(it){
   let s = String(it).replace(/[†*]/g,'').trim(), q = null, unit = '', fam = '';
+  // "About 1 cup corn" counts as 1 cup; "Chocolate bits (1 cup †)" counts as 1 cup chocolate bits
+  s = s.replace(/^(?:about|approx\.?|up to|scant|heaping|generous)\s+(?=[\d¼½¾⅓⅔⅛])/i, '');
+  const em = /†\)$/.test(String(it)) && s.match(/^([^(),]+)[^()]*\((?:about )?([\d¼½¾⅓⅔⅛][^(),]*?)(?:,[^()]*)?\s*\)$/);
+  if (em) s = em[2] + ' ' + em[1].trim().toLowerCase();
   const qm = s.match(/^((?:\d+\s+)?\d+\/\d+|\d*\s*[¼½¾⅓⅔⅛⅜⅝⅞]|\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*[\d¼½¾⅓⅔]+)?\s*/);
   if (qm) { const t = qm[1].trim(); let v = 0, m;
     if ((m = t.match(/^(\d+)\s+(\d+)\/(\d+)$/))) v = +m[1] + m[2]/m[3]; else if ((m = t.match(/^(\d+)\/(\d+)$/))) v = m[1]/m[2]; else if ((m = t.match(/^(\d*)\s*([¼½¾⅓⅔⅛⅜⅝⅞])$/))) v = (+m[1]||0) + UF[m[2]]; else v = parseFloat(t);
@@ -1783,14 +1792,25 @@ function cupText(v, abbr){
 }
 function scaleItem(it, k){
   if (k === 1) return it;
-  const a = takeQty(it); if (!a) return it;
+  const a = takeQty(it);
+  if (!a) {
+    // Sizes and "per cup" amounts stay the same however much you make.
+    if (/^(?:(?:one|per)\b|turkey,)|\bper\b|[^†] each\)$/i.test(it)) return it;
+    // "About 3 cups flour", "Up to ½ tsp salt", "Juice of 1 lemon": scale what comes after the opening words
+    const lead = it.match(/^(?:about|approx(?:\.|imately)?|up to|scant|heaping|generous|at least|(?:grated )?(?:juice|rind|zest|peel|yolks?|whites?)(?: (?:and|&) (?:grated )?(?:juice|rind|zest|peel))? (?:of|from)(?: the)?)\s+(?=[\d¼½¾⅓⅔⅛⅜⅝⅞])/i);
+    if (lead) return (lead[0] + scaleItem(it.slice(lead[0].length), k)).replace(/ or (\d+) (lemon|lime|orange)s?\b/, (m0, n, f) => ' or ' + fmtQty(n * k) + ' ' + f + (n * k > 1 ? 's' : ''))
+      .replace(/ (of|from) ([\d¼½¾⅓⅔⅛]+)((?: (?:large|medium-size|medium|small))?) (lemon|lime|orange)s?\b/, (m0, w, q, sz, f) => ` ${w} ${q}${sz} ${f}${takeQty(q).v > 1 ? 's' : ''}`);
+    // Amounts we estimated sit in "( … †)": scale each one. Anything else: scale amounts that have a unit.
+    if (it.includes('†)')) return it.replace(/\(([^()]*?) †\)/g, (m0, x) => '(' + x.replace(/^(about )?(.*?)(, plus up to (.*))?$/i, (m1, p, q, z, y) => (p||'') + scaleItem(q, k) + (z ? ', plus up to ' + scaleItem(y, k) : '')).replace(/^Pinch of\s*$/, 'a pinch') + ' †)');
+    return scaleInner(it, k);
+  }
   const v = a.v * k;
   // "¾ cup plus 2 tbsp": scale the total, then write it back as cups + tablespoons
   const pl = it.slice(a.len).match(/^\s+(cups?|c\.?)\s+(?:plus|\+)\s+/i);
   if (pl) { const rest0 = it.slice(a.len + pl[0].length), b = takeQty(rest0), tu = b && rest0.slice(b.len).match(/^\s+(?:tbsp\.?|T\.?|tablespoons?)(?=[\s,.)]|$)/);
     if (b && tu) return cupText((a.v + b.v / 16) * k, !/^cup/i.test(pl[1])) + scaleInner(rest0.slice(b.len + tu[0].length), k); }
   let rest = it.slice(a.len), out = fmtQty(v);
-  const r = rest.match(/^(\s*(?:–|-|to)\s*)(?=[\d¼½¾⅓⅔⅛⅜⅝⅞⅕])/);
+  const r = rest.match(/^(\s*(?:–|-|to|or)\s*)(?=[\d¼½¾⅓⅔⅛⅜⅝⅞⅕])/);
   if (r) { const b = takeQty(rest.slice(r[0].length)); if (b) { out += r[1] + fmtQty(b.v * k); rest = rest.slice(r[0].length + b.len); } }
   if (!r) {
     const cu = rest.match(/^\s+(cups?|c\.?)(?=[\s,.)]|$)/i);
@@ -2101,7 +2121,7 @@ function timerBtns(step){
   while ((m = re.exec(step)) && out.length < 3) {
     const v = num(m[2] || m[1]); if (!v) continue;
     const secs = Math.round(v * (/^h/i.test(m[3]) ? 3600 : 60)); if (secs < 30 || secs > 6*3600) continue;
-    const label = (m[2] || m[1]).trim() + ' ' + (/^h/i.test(m[3]) ? (v===1?'hour':'hours') : 'min');
+    const label = (m[2] || m[1]).trim() + ' ' + (/^h/i.test(m[3]) ? (v<=1?'hour':'hours') : 'min');
     out.push(`<button type="button" class="timer-btn" data-timer="${secs}" data-label="${esc(label)}">⏱ ${esc(label)}</button>`);
   }
   return out.length ? `<span class="timers">${out.join('')}</span>` : '';
@@ -2495,7 +2515,7 @@ function backupPage(){
     <div class="panel" style="margin:16px 0 48px">
       <h2>Load from a file</h2>
       <p class="hint">On the new phone or computer, open this page and pick the file you saved. It adds to anything already here.</p>
-      <input type="file" id="bkFile" accept=".json,application/json">
+      <input type="file" id="bkFile" aria-label="Choose a backup file" accept=".json,application/json">
       <p id="bkMsg" class="hint" hidden></p>
     </div>`;
   document.getElementById('bkSave').onclick = () => {
