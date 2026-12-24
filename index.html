@@ -603,10 +603,12 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#9a5a2c;--accent-soft:#f1
 <script src="cards19.js?v=20261127"></script>
 <script src="cards20.js?v=20261127"></script>
 <script src="cards21.js?v=20261127"></script>
+<script src="own-recipes.js?v=20261224"></script>
 <script src="family.js?v=20261127"></script>
 <script src="gluten-free.js?v=20261127"></script>
 <script src="people.js?v=20261127"></script>
 <script src="serves-est.js?v=20261125"></script>
+<script src="holiday-tags.js?v=20261224"></script>
 <script>
 (function(){
 const R = window.RECIPES || [];
@@ -656,7 +658,7 @@ function searchScore(r, terms){
   const title = (r.title + ' ' + (r.subtitle||'')).toLowerCase();
   const ing = (r.ingredients||[]).flatMap(g=>g.items).join(' | ').toLowerCase();
   const who = [r.credit||'', r.creditNote||'', r._who||''].join(' ').toLowerCase();
-  const rest = [r.summary||'', r.category||'', SWEETS.includes(r.category)?'dessert':'', ...(r.tags||[]).filter(x=>!/^(recipe box|box \w+|mom.s recipe box)$/i.test(x) && !Object.values(BOXES).flat().some(b=>b.toLowerCase()===String(x).toLowerCase()))].join(' ').toLowerCase();
+  const rest = [r.summary||'', r.category||'', ...(r.holidays||[]).map(h=>h.replace(/-/g,' ')), (r.holidays||[]).includes('christmas')?'xmas':'', (r.holidays||[]).length?'holiday':'', SWEETS.includes(r.category)?'dessert':'', ...(r.tags||[]).filter(x=>!/^(recipe box|box \w+|mom.s recipe box)$/i.test(x) && !Object.values(BOXES).flat().some(b=>b.toLowerCase()===String(x).toLowerCase()))].join(' ').toLowerCase();
   let total = 0, kinds = [];
   for (const t of terms) {
     const res = termRes(t), hit = txt => res.some(re => re.test(txt));
@@ -704,7 +706,7 @@ const SEC = {
 // Holidays: only "on" ones show on the site. The others are ready to switch on (set on:true).
 const ALL_HOLIDAYS = [
   { key:'thanksgiving', on:true,  name:'Thanksgiving', emoji:'🦃', note:'The big table: sides, breads and pies.' },
-  { key:'christmas',    on:false, name:'Christmas', emoji:'🎄', note:'Cookies, breakfasts and the holiday dinner.' },
+  { key:'christmas',    on:true,  name:'Christmas', emoji:'🎄', note:'Cookies, breakfasts and the holiday dinner.' },
   { key:'new-years',    on:false, name:"New Year's", emoji:'🎆', note:'Appetizers and something warm for the first day of the year.' },
   { key:'easter',       on:false, name:'Easter', emoji:'🐣', note:'Spring dinners, brunch and treats.' },
   { key:'fourth-of-july', on:false, name:'Fourth of July', emoji:'🎇', note:'Cookout sides, salads and summer desserts.' }
