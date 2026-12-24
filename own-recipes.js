@@ -198,14 +198,15 @@ window.RECIPES = (window.RECIPES || []).concat([
     "items": [
      "6 to 7 cups dried bread cubes",
      "1 lb pork breakfast sausage",
-     "8 slices thick-cut bacon, cut into ½-inch pieces",
-     "1½ cups onion and 1½ cups celery, chopped †",
+     "About 10 slices thick-cut bacon, cut into ½-inch pieces",
+     "2 cups sweet onion, chopped",
+     "About 1½ cups celery, chopped †",
      "1 head roasted garlic, mashed",
      "1 tbsp each fresh sage and thyme, 1 tsp each fresh rosemary and oregano",
      "3 tbsp fresh parsley",
      "½ tsp black pepper",
-     "2 to 3 eggs †",
-     "About 1½ to 2 cups warm broth †"
+     "2 eggs",
+     "About 1½ cups warm broth †"
     ]
    },
    {
@@ -213,14 +214,15 @@ window.RECIPES = (window.RECIPES || []).concat([
     "items": [
      "6 to 7 cups dried bread cubes",
      "1 package fully cooked chicken apple sausage, sliced",
-     "3 cups diced apple (a mix of tart and sweet)",
-     "1½ cups onion and 1½ cups celery, chopped †",
+     "3 cups diced apple, about 2 apples (a mix of tart and sweet)",
+     "1½ cups sweet onion, chopped",
+     "About 1½ cups celery, chopped †",
      "1 head roasted garlic, mashed",
      "1 tbsp each fresh sage and thyme, ½ tsp fresh rosemary",
      "3 tbsp fresh parsley",
      "½ tsp black pepper",
-     "2 to 3 eggs †",
-     "About 1¼ to 1¾ cups warm broth †",
+     "2 eggs",
+     "About 1½ cups warm broth †",
      "Butter, for the vegetables"
     ]
    },
@@ -230,14 +232,14 @@ window.RECIPES = (window.RECIPES || []).concat([
      "4 cups dried bread cubes",
      "½ lb hot Italian sausage",
      "2 jalapeños, chopped",
-     "1 cup onion and ¾ cup celery, chopped",
+     "1 cup sweet onion and ¾ cup celery, chopped",
      "1 head roasted garlic, mashed",
      "1½ tsp each fresh sage and thyme, ½ tsp fresh rosemary, 3 tsp fresh oregano",
      "1½ tbsp fresh parsley",
      "½ tsp black pepper and ½ tsp red pepper flakes",
      "2 eggs",
-     "About 1 to 1½ cups warm broth",
-     "Butter, for the vegetables"
+     "About 1 cup warm broth, plus up to ½ cup more if it looks dry †",
+     "2 tbsp butter, for the vegetables"
     ]
    }
   ],
@@ -253,10 +255,11 @@ window.RECIPES = (window.RECIPES || []).concat([
   "notes": [
    "**How it baked the first time:** the fillings were cold and the oven was shared, so it went 325°F for 50 minutes, 350°F for 20, then 375°F for 20. A slow ramp-up works fine.",
    "**Make ahead:** dry the bread and cook the fillings the day before. Refrigerate the fillings on their own. Mix in the eggs and broth just before baking.",
+   "**Bread I used:** the same mix in all three pans. 1 loaf of stuffing bread, 1 loaf of sliced Tuscan white, 1 sourdough loaf, 1 bag of Hawaiian rolls, and 2 packs (16 oz each) of sweet cornbread. The cornbread came to about 4 to 5 cups in all. That was more bread than the pans needed.",
    "**Salt:** little or none. The sausage and bacon are salty.",
    "**Dried herbs:** use one-third of the fresh amount.",
    "**Next time:** all three pans left a lot over. Cut the bread by about a third and add about a third more onion and celery.",
-   "**† Sized to the bread that went in.** Broth is a guide: add a little at a time and stop when the bread is moist."
+   "**† Estimates.** The mild and apple pans got about the same celery and broth, and the smaller spicy pan got less broth, but none of it was measured. Add the broth a little at a time and stop when the bread is moist."
   ]
  },
  {
@@ -291,17 +294,17 @@ window.RECIPES = (window.RECIPES || []).concat([
     "items": [
      "4 cups dried certified gluten-free bread cubes",
      "1 package chicken apple sausage, labeled gluten-free, sliced",
-     "1 cup diced apple",
-     "1 cup onion, chopped",
+     "1 cup peeled, diced apple (about 1 apple)",
+     "1 cup sweet onion, chopped",
      "¾ cup celery, chopped",
      "2 garlic cloves, minced",
      "1 tsp each fresh sage and thyme",
      "⅓ tsp fresh rosemary and ¾ tsp fresh oregano",
      "1 tbsp fresh parsley",
      "¼ tsp black pepper",
-     "1½ eggs (beat 2 and use about three-quarters)",
+     "2 eggs",
      "About ¾ to 1 cup warm broth, labeled gluten-free or homemade",
-     "Butter, from a new stick",
+     "2 tbsp butter, from a new stick, plus more for the pan",
      "Up to ½ tsp salt, tasted first"
     ]
    }
@@ -582,6 +585,10 @@ window.RECIPES = (window.RECIPES || []).concat([
      "1 tsp garlic powder (or 3 cloves fresh garlic, minced)",
      "1 tsp dried thyme",
      "½ tsp black pepper",
+     "1 bay leaf",
+     "½ to 1 tsp poultry seasoning †",
+     "Garlic flakes, onion powder, and dried garlic and onion bits, to taste (start with ½ tsp each) †",
+     "Broccoli florets, bite-size (optional)",
      "10 cups Homemade Turkey Stock or low-sodium broth (mix strong stock half and half with water), plus 2–4 cups water to add as it thickens",
      "¾ cup pearl barley, rinsed",
      "1 can (15 oz) no-salt-added diced tomatoes (optional)",
@@ -594,12 +601,15 @@ window.RECIPES = (window.RECIPES || []).concat([
   ],
   "steps": [
    "Heat the oil in a large pot over medium. Cook the onion, carrots and celery 6–8 minutes until softened.",
-   "Stir in the garlic powder, thyme and pepper for 30 seconds.",
-   "Add the stock, barley and tomatoes. Bring to a boil, then simmer covered 35–40 minutes until the barley is tender (10–12 minutes if using quick barley).",
+   "Stir in the garlic powder, thyme, pepper, poultry seasoning, and dried garlic and onion for 30 seconds.",
+   "Add the stock, barley, tomatoes and bay leaf. Bring to a boil, then simmer covered 35–40 minutes until the barley is tender (10–12 minutes if using quick barley).",
    "Stir in the turkey and kale and simmer 5 minutes until the kale wilts and the turkey is hot.",
-   "Finish with lemon juice. Taste before adding any salt, and add water if it's too thick."
+   "Take out the bay leaf and finish with lemon juice. Taste before adding any salt, and add water if it's too thick."
   ],
   "notes": [
+   "**The first pot needed more flavor,** so the bay leaf, poultry seasoning, and dried garlic and onion went in near the end. Here they go in earlier.",
+   "**Adding broccoli?** Stir it in for the last 5 to 7 minutes so it doesn't turn mushy.",
+   "**† Suggested amounts.** These were added to taste and not measured.",
    "**Barley keeps soaking up liquid,** in the pot and overnight in the fridge. Expect to add water as it simmers and 1–2 cups more when reheating. For a brothier soup that stays that way, cook the barley separately and add a scoop to each bowl.",
    "**Barley and beans** are a great source of soluble fiber, which helps lower LDL cholesterol.",
    "**Storage:** 3–4 days in the fridge; freezes well in single portions for about 3 months.",
