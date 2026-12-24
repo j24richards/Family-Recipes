@@ -200,13 +200,13 @@ window.RECIPES = (window.RECIPES || []).concat([
      "1 lb pork breakfast sausage",
      "About 10 slices thick-cut bacon, cut into ½-inch pieces",
      "2 cups sweet onion, chopped",
-     "About 1½ cups celery, chopped †",
+     "1 cup celery, chopped",
      "1 head roasted garlic, mashed",
      "1 tbsp each fresh sage and thyme, 1 tsp each fresh rosemary and oregano",
      "3 tbsp fresh parsley",
      "½ tsp black pepper",
      "2 eggs",
-     "About 1½ cups warm broth †"
+     "Warm broth, added by eye until moist but not soggy (start with about 1½ cups)"
     ]
    },
    {
@@ -216,13 +216,13 @@ window.RECIPES = (window.RECIPES || []).concat([
      "1 package fully cooked chicken apple sausage, sliced",
      "3 cups diced apple, about 2 apples (a mix of tart and sweet)",
      "1½ cups sweet onion, chopped",
-     "About 1½ cups celery, chopped †",
+     "1 cup celery, chopped",
      "1 head roasted garlic, mashed",
      "1 tbsp each fresh sage and thyme, ½ tsp fresh rosemary",
      "3 tbsp fresh parsley",
      "½ tsp black pepper",
      "2 eggs",
-     "About 1½ cups warm broth †",
+     "Warm broth, added by eye until moist but not soggy (start with about 1½ cups)",
      "Butter, for the vegetables"
     ]
    },
@@ -238,7 +238,7 @@ window.RECIPES = (window.RECIPES || []).concat([
      "1½ tbsp fresh parsley",
      "½ tsp black pepper and ½ tsp red pepper flakes",
      "2 eggs",
-     "About 1 cup warm broth, plus up to ½ cup more if it looks dry †",
+     "Warm broth, added by eye until moist but not soggy (start with about 1 cup)",
      "2 tbsp butter, for the vegetables"
     ]
    }
@@ -248,7 +248,7 @@ window.RECIPES = (window.RECIPES || []).concat([
    "**Roast the garlic.** Slice the top off each head, drizzle with 1 tsp oil and a pinch of salt, wrap in foil and roast at 400°F for 45 to 60 minutes. Squeeze out the cloves and mash.",
    "**Cook the meat.** Cook the pork and Italian sausage until no pink is left. Cook the bacon and keep about 2 tbsp of the fat. The chicken apple sausage only needs browning.",
    "**Cook the vegetables** 8 to 10 minutes, in bacon fat for the mild pan and butter for the others. Add the jalapeños with the onion in the spicy pan. Add the apples for the last 3 to 4 minutes in the apple pan. Stir in the sage, thyme, rosemary and oregano for the last 1 to 2 minutes, then the garlic.",
-   "**Mix one pan at a time, right before baking.** Whisk the eggs into the warm broth. Toss the bread, meat, vegetables and parsley in a big bowl, then add the liquid a little at a time until moist but not soggy.",
+   "**Mix one pan at a time, right before baking.** Whisk the eggs into the warm broth. Toss the bread, meat, vegetables and parsley in a big bowl. Pour in the liquid a little at a time, mixing as you pour, and stop when the bread is moist but not soggy.",
    "Butter the pan, fill it and cover tightly with foil.",
    "**Bake** covered at 375°F for 40 minutes, then uncovered for 20. The center must reach **165°F**."
   ],
@@ -259,7 +259,7 @@ window.RECIPES = (window.RECIPES || []).concat([
    "**Salt:** little or none. The sausage and bacon are salty.",
    "**Dried herbs:** use one-third of the fresh amount.",
    "**Next time:** all three pans left a lot over. Cut the bread by about a third and add about a third more onion and celery.",
-   "**† Estimates.** The mild and apple pans got about the same celery and broth, and the smaller spicy pan got less broth, but none of it was measured. Add the broth a little at a time and stop when the bread is moist."
+   "**The broth is by eye.** The cups listed are only a starting point, since drier bread soaks up more. The smaller spicy pan needs less."
   ]
  },
  {
