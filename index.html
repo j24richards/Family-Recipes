@@ -17,13 +17,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
-  --bg:#f8f3ea; --paper:#fffdf8; --ink:#2b2420; --muted:#6f645c; --line:#e7dccb;
-  --accent:#b4532a; --accent-soft:#f3dfd2; --sage:#5f7a5a; --sage-soft:#e1eadc;
+  --bg:#f8f3ea; --paper:#fffdf8; --ink:#2b2420; --muted:#665c54; --line:#e7dccb;
+  --on-accent:#fff;--accent:#a14a26; --accent-soft:#f3dfd2; --sage:#54694f; --sage-soft:#e1eadc;
   --shadow:0 1px 2px rgba(60,40,20,.06),0 6px 20px rgba(60,40,20,.06);
 }
 @media (prefers-color-scheme:dark){
   :root{--bg:#1b1715;--paper:#24201d;--ink:#f1e9df;--muted:#a99d92;--line:#3a332e;
-  --accent:#e0855a;--accent-soft:#3d2a20;--sage:#9cba94;--sage-soft:#26301f;--shadow:none}
+  --on-accent:#1b1715;--accent:#e0855a;--accent-soft:#3d2a20;--sage:#9cba94;--sage-soft:#26301f;--shadow:none}
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;font-size:106.25%}
@@ -35,14 +35,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 header.site{border-bottom:1px solid var(--line);background:var(--paper)}
 header.site .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
 .brand{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:1.35rem;text-decoration:none;display:flex;align-items:center;gap:10px}
-.brand .dot{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:.8rem}
+.brand .dot{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:.8rem}
 .navbtn{background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.9rem;display:flex;gap:8px;align-items:center;text-decoration:none}
 .nav{display:flex;gap:8px;align-items:center}
-.navbtn.share{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.navbtn.share{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 @media (max-width:520px){.brand-name{display:none}.shop-label{display:none}}
 .share-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--accent-soft);border-radius:16px;padding:18px 20px;margin:0 0 56px}
 .share-cta p{margin:0}
-.navbtn .count{background:var(--accent);color:#fff;border-radius:999px;padding:0 7px;font-size:.75rem;font-weight:600}
+.navbtn .count{background:var(--accent);color:var(--on-accent);border-radius:999px;padding:0 7px;font-size:.75rem;font-weight:600}
 .hero{padding:24px 0 24px}
 .hearth{margin:0 0 28px;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);background:#3a2a20}
 .hearth img{width:100%;height:auto;display:block}
@@ -53,7 +53,7 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
 .search input{width:100%;padding:12px 14px 12px 40px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit}
 .search input:focus{outline:2px solid var(--accent);outline-offset:1px}
 .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
-.cat-head{grid-column:1/-1;margin:22px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:1.25rem}.cat-head:first-child{margin-top:4px}.cat-head .n{font-size:.8rem;font-weight:400;opacity:.6;margin-left:6px}
+.cat-head{grid-column:1/-1;margin:22px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:1.25rem}.cat-head:first-child{margin-top:4px}.cat-head .n{font-size:.8rem;font-weight:400;opacity:.9;margin-left:6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;font-size:.9rem}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -79,7 +79,7 @@ header.site .wrap{display:flex;align-items:center;justify-content:space-between;
 .facts{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:.92rem;align-items:center}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
 .btn{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:9px 14px;font-size:.9rem;display:inline-flex;gap:7px;align-items:center}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .btn[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fff}
 .tip{background:var(--accent-soft);border-radius:12px;padding:12px 16px;margin:16px 0;font-size:.93rem}
 .r-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px;margin:24px 0 40px}
@@ -193,7 +193,7 @@ header.site .secnav{display:flex;justify-content:flex-start;gap:4px;height:auto;
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--paper)}
 .seg button{border:0;background:transparent;padding:6px 12px;font:inherit;font-size:.9rem;cursor:pointer;color:var(--ink)}
 .seg button+button{border-left:1px solid var(--line)}
-.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
 .serv{display:inline-flex;align-items:center;gap:8px;font-size:.92rem}
 .serv button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;font-size:1.1rem;line-height:1;color:var(--ink)}
 .serv b{min-width:1.6em;text-align:center}
@@ -207,8 +207,8 @@ header.site .secnav{display:flex;justify-content:flex-start;gap:4px;height:auto;
 .fam-note{margin:0 0 12px;padding:12px 16px;border-radius:12px;background:#f8ecdf;border:1px solid #e6cdb2;color:#5a3517;font-size:.95rem}
 .box-switch{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
 .box-pick{text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.92rem;background:var(--paper)}
-.box-pick .n{font-weight:400;opacity:.6;margin-left:4px}
-.box-pick[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.box-pick .n{font-weight:400;opacity:.9;margin-left:4px}
+.box-pick[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 @media (prefers-color-scheme:dark){.tag.fam{background:#3a2a1c;color:#e8c39a}.fam-note{background:#2e2116;border-color:#4d3725;color:#ecd3b6}}
 .tag.gf{background:#e6efd9;color:#4b6a2a}
 .gf-note{margin:0 0 18px;padding:12px 16px;border-radius:12px;background:#eef4e4;border:1px solid #cfdcb8;color:#33461d;font-size:.95rem}
@@ -234,11 +234,11 @@ header.site .secnav{display:flex;justify-content:flex-start;gap:4px;height:auto;
 .subchips{margin-top:10px;padding:10px 12px;background:var(--paper);border:1px solid var(--line);border-radius:14px}.subchips[hidden]{display:none}.box-tabs.sub{margin-top:2px;opacity:.95}.box-tabs.sub .box-tab{font-size:.88rem}
 .box-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin-top:14px}
 .box-tab{flex:0 0 auto;text-decoration:none;color:var(--ink);background:#f4e9d4;border:1px solid #d9c3a0;border-bottom:none;border-radius:12px 12px 0 0;padding:9px 14px 8px;font-weight:600;font-size:.93rem;white-space:nowrap}
-.box-tab .n{font-weight:400;opacity:.6;margin-left:5px;font-size:.82rem}
+.box-tab .n{font-weight:400;opacity:.9;margin-left:5px;font-size:.82rem}
 .box-tab[aria-selected=true]{background:var(--paper);color:var(--accent);box-shadow:0 -2px 0 var(--accent) inset}
 .sec-head.boxa .box-note{color:var(--muted);font-size:.95rem}
 .box-sec-head{grid-column:1/-1;margin:28px 0 0;font-size:1.5rem;font-family:inherit}.box-sec-head:first-child{margin-top:4px}
-.box-sec-head .n{font-size:.85rem;font-weight:400;opacity:.6;margin-left:6px}
+.box-sec-head .n{font-size:.85rem;font-weight:400;opacity:.9;margin-left:6px}
 @media (prefers-color-scheme:dark){.box-tab{background:#3a2e22;border-color:#5a4632;color:inherit}.box-tab[aria-selected=true]{background:var(--paper)}}
 .origcard img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.25);transform:rotate(-.6deg);border:1px solid var(--line)}
 .gallery{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;margin:6px 0 4px}
@@ -249,7 +249,7 @@ header.site .secnav{display:flex;justify-content:flex-start;gap:4px;height:auto;
 .lightbox img{max-width:100%;max-height:100%;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .lightbox .lb-cap{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#f3e9d8;font-size:.9rem}
 .pantry-grid{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
-.pantry-grid .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.pantry-grid .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .pantry-hit .why{font-size:.82rem;color:var(--muted);margin:0 0 6px 4px}
 .pantry-hit .why.all{color:#3f7a46;font-weight:600}
 .pantry-hit{margin-bottom:6px}
@@ -299,7 +299,7 @@ header.site .secnav{display:flex;justify-content:flex-start;gap:4px;height:auto;
 .hol-picker{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;margin:14px 0 4px;scrollbar-width:thin}
 .hol-chip{flex:none;text-decoration:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:8px 14px;font-size:.92rem;white-space:nowrap}
 .hol-chip[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.hol-chip .n{font-size:.75rem;opacity:.7}
+.hol-chip .n{font-size:.75rem;opacity:.9}
 .hol-title h2{font-family:Fraunces,Georgia,serif;font-size:1.9rem;margin:14px 0 2px}
 .hol-title p{margin:0 0 8px;color:var(--muted)}
 .hol-group{margin:22px 0 0}
@@ -320,8 +320,8 @@ header.site .secnav{display:flex;justify-content:flex-start;gap:4px;height:auto;
 
 .sections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0 4px;padding:4px;background:var(--paper);border:1px solid var(--line);border-radius:14px;max-width:460px}
 .sec{border:0;background:none;border-radius:10px;padding:9px 12px;font-size:.93rem;font-weight:500;color:var(--muted)}
-.sec[aria-selected=true]{background:var(--accent);color:#fff}
-.sec .n{font-size:.78rem;opacity:.75;margin-left:2px}
+.sec[aria-selected=true]{background:var(--accent);color:var(--on-accent)}
+.sec .n{font-size:.78rem;opacity:.9;margin-left:2px}
 .sec-note{color:var(--muted);font-size:.92rem;margin:8px 0 0}
 .sec-note[hidden]{display:none}
 .secbadge{font-size:.66rem;letter-spacing:.06em;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px}
@@ -480,8 +480,8 @@ ol.steps li.speaking{background:#fff3d6;border-radius:10px;box-shadow:0 0 0 2px 
 .readbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
 .readbar.live{position:sticky;top:8px;z-index:20}
 .readbar .s{display:none}
-@media (max-width:640px){.readbar.live{gap:5px;padding:8px 6px;top:4px;box-shadow:0 2px 12px rgba(0,0,0,.15)}.readbar.live #rdWhere{order:-1;font-size:.85rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}.readbar.live .btn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 5px;font-size:1.15rem;line-height:1;border-radius:12px;background:var(--paper);color:var(--ink);border:1px solid var(--line)}.readbar.live .btn .t{display:none}.readbar.live .btn .s{display:block;font-size:.62rem;font-weight:600;letter-spacing:.01em;white-space:nowrap}.readbar.live #rdNext{background:var(--accent);color:#fff;border-color:var(--accent)}.readbar.live #rdMic[aria-pressed=true]{background:var(--sage);color:#fff;border-color:var(--sage)}.readbar.live #rdPrev{order:1}.readbar.live #rdAgain{order:2}.readbar.live #rdDone{order:3}.readbar.live #rdNext{order:4}.readbar.live #rdMic{order:5}.readbar.live #rdRead{order:6}.readbar.live #rdHelp,.readbar.live #rdSugg,.readbar.live #rdStop,.readbar.live #rdCmdForm,.readbar.live #rdCmds{display:none}}
-.rdctl{display:contents}
+@media (max-width:640px){.readbar.live{gap:5px;padding:8px 6px;top:4px;box-shadow:0 2px 12px rgba(0,0,0,.15)}.readbar.live #rdWhere{order:-1;font-size:.85rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}.readbar.live .btn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 5px;font-size:1.15rem;line-height:1;border-radius:12px;background:var(--paper);color:var(--ink);border:1px solid var(--line)}.readbar.live .btn .t{display:none}.readbar.live .btn .s{display:block;font-size:.62rem;font-weight:600;letter-spacing:.01em;white-space:nowrap}.readbar.live #rdNext{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}.readbar.live #rdMic[aria-pressed=true]{background:var(--sage);color:#fff;border-color:var(--sage)}.readbar.live #rdPrev{order:1}.readbar.live #rdAgain{order:2}.readbar.live #rdDone{order:3}.readbar.live #rdNext{order:4}.readbar.live #rdMic{order:5}.readbar.live #rdRead{order:6}.readbar.live #rdHelp,.readbar.live #rdSugg,.readbar.live #rdStop,.readbar.live #rdCmdForm,.readbar.live #rdCmds{display:none}}
+.rdctl{display:contents}.rdctl[hidden]{display:none}@media (prefers-color-scheme:dark){.boxlabel{color:#e4b48a;text-decoration-color:rgba(228,180,138,.45)}}
 .btn.sm{padding:6px 10px;font-size:.85rem}
 .sugg-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sugg-form input{flex:1 1 180px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--paper);color:var(--ink)}.sugg-form select{padding:8px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--paper);color:var(--ink)}
 .sugg h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 4px}.sugg-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.sugg-item .kind{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.sugg .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -523,7 +523,7 @@ ol.steps li.mine::after{content:' (your addition)';font-size:.78rem;color:var(--
   .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:.74rem;font-weight:600;color:var(--muted);padding:4px 2px;border-radius:10px;position:relative;text-align:center;line-height:1.15}
   .tabbar .ti{font-size:1.4rem;line-height:1.1}
   .tabbar a[aria-current=page]{color:var(--accent);background:var(--accent-soft)}
-  .tabbar .tcount{position:absolute;top:0;right:18%;background:var(--accent);color:#fff;border-radius:999px;padding:0 6px;font-size:.7rem}
+  .tabbar .tcount{position:absolute;top:0;right:18%;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:0 6px;font-size:.7rem}
 }
 
 /* optional big buttons, section accents, story line */
@@ -534,8 +534,8 @@ html.bigbtn .btn,html.bigbtn .secnav a{padding:.75rem 1.1rem}
 html.bigbtn .tabbar a{padding-top:.7rem;padding-bottom:.7rem}
 html.bigbtn #readBar button,html.bigbtn #readBar .btn{min-height:64px;font-size:1.2rem}
 html.bigbtn input[type=checkbox]{width:1.5rem;height:1.5rem}
-html[data-sec="found"],html[data-sec="hl"],html[data-sec="gc"]{--accent:#4d7a63;--accent-soft:#dcebe2}
-html[data-sec="family"],html[data-sec="boxa"]{--accent:#9a5a2c;--accent-soft:#f1e0cc}
+html[data-sec="found"],html[data-sec="hl"],html[data-sec="gc"]{--accent:#456d59;--accent-soft:#dcebe2}
+html[data-sec="family"],html[data-sec="boxa"]{--accent:#8e5328;--accent-soft:#f1e0cc}
 @media (prefers-color-scheme:dark){html[data-sec="found"],html[data-sec="hl"],html[data-sec="gc"]{--accent:#86bf9f;--accent-soft:#203329}html[data-sec="family"],html[data-sec="boxa"]{--accent:#e0a56a;--accent-soft:#3a2a1a}}
 .r-head .story{font-style:italic;color:var(--muted);border-left:3px solid var(--accent);padding:.4rem .8rem;margin:.7rem 0}
 </style>
@@ -545,7 +545,7 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#9a5a2c;--accent-soft:#f1
   <div class="wrap">
     <a class="brand" href="#/" aria-label="Family Recipes home"><img src="logo-90.webp" alt="" width="30" height="30" style="border-radius:50%;object-fit:cover"><span class="brand-name">Family Recipes</span></a>
     <nav class="nav">
-    <button class="navbtn tsbtn" type="button" id="tsBtn" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true" style="font-weight:700">A<small>A</small></span> <span class="ts-label">Text size</span></button>
+    <button class="navbtn tsbtn" type="button" id="tsBtn" aria-label="Text size" aria-haspopup="true" aria-expanded="false"><span aria-hidden="true" style="font-weight:700">A<small>A</small></span> <span class="ts-label">Text size</span></button>
     <a class="navbtn share" href="https://tally.so/r/xVrP7o" target="_blank" rel="noopener">+ Share<span class="ts-hide">a recipe</span></a>
     <a class="navbtn" href="#/shopping" id="shopLink">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M6 6 5 3H2"/></svg>
@@ -1399,7 +1399,7 @@ function recipe(slug){
       <button class="btn" id="moreBtn" aria-haspopup="dialog">⋯ More</button>
     </div>
     <p class="hint" id="madeLine" style="margin:6px 2px 0" hidden></p>
-    <div id="readBar" class="readbar"><button class="btn primary" id="rdRead" title="Reads the steps out loud" aria-label="Read steps">🔊<span class="t"> Read steps</span><span class="s">Read</span></button><button class="btn" id="rdMic" aria-pressed="false" hidden title="Say read directions, next, repeat, or add a step" aria-label="Voice">🎤<span class="t"> Voice</span><span class="s">Mic off</span></button><button class="btn" id="rdHelp" aria-expanded="false" title="What can I say?" aria-label="Commands">❓<span class="t"> Commands</span></button><button class="btn" id="rdSugg" title="Review ideas you have saved for this recipe" aria-label="Suggestions">💡<span class="t"> Suggestions</span></button><span id="rdCtl" class="rdctl" hidden><button class="btn" id="rdPrev" aria-label="Previous step">⏮<span class="t"> Back</span><span class="s">Back</span></button><button class="btn" id="rdAgain" aria-label="Repeat this step">↻<span class="t"> Repeat</span><span class="s">Repeat</span></button><button class="btn" id="rdDone" aria-label="Mark this step done">✓<span class="t"> Done</span><span class="s">Done</span></button><button class="btn primary" id="rdNext" aria-label="Next step"><span class="t">Next </span>⏭<span class="s">Next</span></button><button class="btn" id="rdStop" aria-label="Stop reading">✕<span class="t"> Stop reading</span></button></span><span class="hint" id="rdWhere" style="flex-basis:100%"></span><form id="rdCmdForm" class="sugg-form" style="flex-basis:100%;margin-top:0"><input id="rdCmdText" type="text" autocomplete="off" enterkeyhint="go" placeholder="Type, or tap your keyboard’s 🎤: “next”, “add a step…”" aria-label="Type or dictate a command"><button class="btn sm" type="submit">Go</button></form><div id="rdCmds" class="hint" style="flex-basis:100%;line-height:1.7" hidden><strong>Tap 🎤 Voice, then say:</strong><br> Other ways to say it: "go on" or "continue" (Next) · "say that again" (Repeat) · "go back" or "previous" (Back) · "all set" or "finished" (Done) · "pause" or "hold on" (Stop)<br> After you say a step or note, I read it back. Say "save", "add more", "redo" or "cancel".<br>“Read directions” starts reading · “Next” · “Repeat” · “Back”<br>“Step 3”, “go to step 3” or just “3” jumps to that step · “Last step” · “Start over”<br>“Done” checks off the step you’re on · “Read the ingredients” · “How many steps”<br>“How much butter?” reads that amount (at the size you picked)<br>“Set a timer for 10 minutes” · “Start the timer” (uses the time in the step) · “How much time is left?” · “Stop the timer”<br><strong>To save an idea for later:</strong> “Add a step” (then say the step) · “Too much salt” · “Not enough sugar” · “Note …”<br>These go in <em>Suggestions</em> below, and nothing in the recipe changes until you approve it.<br>“Stop” ends reading · “Stop listening” turns the microphone off · “What can I say” reads this list.<br><strong>If 🎤 Voice won’t stay on:</strong> type in the box above, or tap the microphone key on your phone’s keyboard and speak into the box. · <a href="#/mic-test">Run the microphone test</a></div></div>
+    <div id="readBar" class="readbar"><button class="btn primary" id="rdRead" title="Reads the steps out loud" aria-label="Read steps">🔊<span class="t"> Read steps</span><span class="s">Read</span></button><button class="btn" id="rdMic" aria-pressed="false" hidden title="Say read directions, next, repeat, or add a step" aria-label="Voice">🎤<span class="t"> Voice</span><span class="s">Mic off</span></button><button class="btn" id="rdHelp" aria-expanded="false" title="What can I say?" aria-label="Commands">❓<span class="t"> Commands</span></button><button class="btn" id="rdSugg" title="Review ideas you have saved for this recipe" aria-label="Suggestions">💡<span class="t"> Suggestions</span></button><span id="rdCtl" class="rdctl" hidden><button class="btn" id="rdPrev" aria-label="Back one step">⏮<span class="t"> Back</span><span class="s">Back</span></button><button class="btn" id="rdAgain" aria-label="Repeat this step">↻<span class="t"> Repeat</span><span class="s">Repeat</span></button><button class="btn" id="rdDone" aria-label="Mark this step done">✓<span class="t"> Done</span><span class="s">Done</span></button><button class="btn primary" id="rdNext" aria-label="Next step"><span class="t">Next </span>⏭<span class="s">Next</span></button><button class="btn" id="rdStop" aria-label="Stop reading">✕<span class="t"> Stop reading</span></button></span><span class="hint" id="rdWhere" style="flex-basis:100%"></span><form id="rdCmdForm" class="sugg-form" style="flex-basis:100%;margin-top:0"><input id="rdCmdText" type="text" autocomplete="off" enterkeyhint="go" placeholder="Type, or tap your keyboard’s 🎤: “next”, “add a step…”" aria-label="Type or dictate a command"><button class="btn sm" type="submit">Go</button></form><div id="rdCmds" class="hint" style="flex-basis:100%;line-height:1.7" hidden><strong>Tap 🎤 Voice, then say:</strong><br> Other ways to say it: "go on" or "continue" (Next) · "say that again" (Repeat) · "go back" or "previous" (Back) · "all set" or "finished" (Done) · "pause" or "hold on" (Stop)<br> After you say a step or note, I read it back. Say "save", "add more", "redo" or "cancel".<br>“Read directions” starts reading · “Next” · “Repeat” · “Back”<br>“Step 3”, “go to step 3” or just “3” jumps to that step · “Last step” · “Start over”<br>“Done” checks off the step you’re on · “Read the ingredients” · “How many steps”<br>“How much butter?” reads that amount (at the size you picked)<br>“Set a timer for 10 minutes” · “Start the timer” (uses the time in the step) · “How much time is left?” · “Stop the timer”<br><strong>To save an idea for later:</strong> “Add a step” (then say the step) · “Too much salt” · “Not enough sugar” · “Note …”<br>These go in <em>Suggestions</em> below, and nothing in the recipe changes until you approve it.<br>“Stop” ends reading · “Stop listening” turns the microphone off · “What can I say” reads this list.<br><strong>If 🎤 Voice won’t stay on:</strong> type in the box above, or tap the microphone key on your phone’s keyboard and speak into the box. · <a href="#/mic-test">Run the microphone test</a></div></div>
     ${r.tip ? `<div class="tip">${md(r.tip)}</div>` : ''}
     ${r.glutenFree ? `<div class="gf-note"><strong>🌾 Gluten-free as written.</strong> ${r.gfCheck && r.gfCheck.length ? `Check the label and buy these labeled gluten-free: ${r.gfCheck.map(x=>esc(x)).join('; ')}.` : 'No ingredients here normally contain gluten.'} <a href="#/gluten-free">More gluten-free recipes</a></div>` : ''}
     <div class="r-body">
@@ -2216,7 +2216,22 @@ const TS_TEXT = r => (r.title+' '+(r.summary||'')).toLowerCase();
 // ---- 1. Metric units and oven temperatures ----
 function toUnits(t){
   if (store.get('units','us') !== 'metric') return t;
+  const lead = t.match(/^(?:about|approx(?:\.|imately)?|up to|scant|heaping|generous)\s+(?=[\d¼½¾⅓⅔⅛⅜⅝⅞])/i);
+  if (lead) return lead[0] + toUnits(t.slice(lead[0].length));
+  // "Chocolate bits (1 cup †)"
+  if (/^[^(\d¼½¾⅓⅔⅛]+\(/.test(t) && t.includes('†)')) return t.replace(/\(([^()]*?) †\)/g, (m0, x) => { const y = toUnits(x); return y === x ? m0 : '(' + y.replace(/\s*\(([^)]*)\)\s*$/, ', or $1') + ' †)'; });
   const a = takeQty(t); if (!a) return t;
+  const U = '(cups?|c\\.|tablespoons?|tbsps?\\.?|teaspoons?|tsps?\\.?|ounces?|oz\\.?|pounds?|lbs?\\.?|pints?|quarts?|sticks?)(?=[\\s,.)]|$)';
+  // "2 to 3 cups": change both ends. "¼ cup plus 2 tbsp": add them up.
+  const rg = t.slice(a.len).match(/^\s*(?:to|or|–|-)\s*(?=[\d¼½¾⅓⅔⅛])/);
+  if (rg) { const t2 = t.slice(a.len + rg[0].length), b = takeQty(t2), um = b && t2.slice(b.len).match(new RegExp('^\\s*' + U, 'i'));
+    if (!um) return t;
+    const one = v => toUnits(fmtQty(v) + ' ' + um[1]).replace(/\s*\(.*$/, '').trim(), lo = one(a.v), hi = one(b.v);
+    return (lo.split(' ')[1] === hi.split(' ')[1] ? lo.split(' ')[0] : lo) + '–' + hi + t2.slice(b.len + um[0].length) + '  (' + t.slice(0, a.len + rg[0].length + b.len + um[0].length).trim() + ')'; }
+  const pl = t.slice(a.len).match(/^\s*(cups?|c\.|tablespoons?|tbsps?\.?)\s+(?:plus|\+)\s+/i);
+  if (pl) { const t2 = t.slice(a.len + pl[0].length), b = takeQty(t2), um = b && t2.slice(b.len).match(/^\s*(cups?|tablespoons?|tbsps?|teaspoons?|tsps?)\.?(?=[\s,.)]|$)/i);
+    const mls = u => /^c/i.test(u) ? 237 : /^t(bsp|ab)/i.test(u) ? 15 : 5;
+    if (um) return Math.round((a.v*mls(pl[1]) + b.v*mls(um[1]))/5)*5 + ' ml' + t2.slice(b.len + um[0].length) + '  (' + t.slice(0, a.len + pl[0].length + b.len + um[0].length).trim() + ')'; }
   const rest = t.slice(a.len), m = rest.match(/^\s*(cups?|c\.|c(?=\s)|tablespoons?|tbsps?\.?|T(?=[\s.])\.?|teaspoons?|tsps?\.?|t(?=[\s.])\.?|ounces?|oz\.?|pounds?|lbs?\.?|#|pints?|pts?\.?|quarts?|qts?\.?|sticks?)(?=[\s,.)]|$)/);
   if (!m) return t;
   const u = m[1].replace(/\.$/,''), v = a.v;
@@ -2409,7 +2424,7 @@ function quickPage(key){
   const cats = ['All', ...new Set(list.map(r=>r.category))]; let cat = 'All';
   app.innerHTML = `<a class="back" href="#/">← Home</a>
     <div class="r-head"><h1>${EASE[key].label} recipes</h1><p class="summary">${list.length} recipes. ${key==='crowd' ? 'Recipes whose card says they serve 10 or more.' : key==='freezer' ? 'Kinds of dishes that usually freeze well, plus any card that says it freezes. Each recipe has freezing tips.' : 'These labels are estimated from the number of ingredients and steps and the times in the steps, so use your judgment.'}</p></div>
-    <div class="chips" style="margin-bottom:8px">${Object.keys(EASE).map(k=>`<a class="chip" href="#/quick/${k}" aria-pressed="${k===key}" style="text-decoration:none">${EASE[k].label}</a>`).join('')}</div>
+    <div class="chips" style="margin-bottom:8px">${Object.keys(EASE).map(k=>`<a class="chip" href="#/quick/${k}" ${k===key?'aria-current="page"':''} style="text-decoration:none">${EASE[k].label}</a>`).join('')}</div>
     <div class="chips" id="qc">${cats.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}</div>
     <div class="grid" id="qg" style="margin:16px 0 48px"></div>`;
   const draw = () => { document.getElementById('qg').innerHTML = list.filter(r=>cat==='All'||r.category===cat).map(r=>cardHTML(r,true)).join(''); document.querySelectorAll('#qc .chip').forEach(b=>b.setAttribute('aria-pressed', b.dataset.c===cat)); };
@@ -2855,7 +2870,7 @@ function askRecipeFacts(r, q){
   if (intent.has && !intent.time) {
     const ing = ING_TEXT(r), words = askTokens(q).map(askStem).filter(w => w.length > 2 && !askTokens(r.title).map(askStem).includes(w) && !/(contain|include|allerg|recip|have|dairy|gluten|free|nut)/.test(w));
     const checks = [];
-    if (/nuts?\b/.test(q) && !/peanut|walnut|pecan|almond|cashew/.test(q.replace(/\bnuts?\b/,''))) { const m = ing.match(/walnut|pecan|almond|cashew|peanut|hazelnut|pistachio|macadamia|pine nut|chopped nuts|nuts/); checks.push(m ? `Yes, it uses nuts (${m[0]}).` : 'No nuts appear in the ingredient list.'); }
+    if (/nuts?\b/.test(q) && !/peanut|walnut|pecan|almond|cashew/.test(q.replace(/\bnuts?\b/,''))) { const m = ing.match(/walnut|pecan|almond|cashew|peanut|hazelnut|pistachio|macadamia|pine nut|chopped nuts|nuts/); checks.push(m ? `Yes, it uses nuts (${m[0]}).` : 'No nuts appear in the ingredient list. If it’s for an allergy, check every label too.'); }
     words.forEach(w => { const re = new RegExp('\\b' + w.replace(/[^a-z]/g,'')); checks.push(re.test(ing) ? `Yes, it lists <strong>${esc(w)}</strong> in the ingredients.` : `No <strong>${esc(w)}</strong> in the ingredient list.`); });
     if (/gluten/.test(q)) checks.push(r.glutenFree ? 'It is marked gluten-free as written.' : 'It is not marked gluten-free, so it likely contains flour or another gluten source.');
     if (checks.length) { parts.push(checks.slice(0,4).join('<br>')); any = true; }
@@ -2863,6 +2878,8 @@ function askRecipeFacts(r, q){
   if (intent.ing || !any) { parts.push('<strong>Ingredients:</strong> ' + esc(((r.ingredients||[]).flatMap(g=>g.items)).slice(0, 12).join('; ')) + (((r.ingredients||[]).flatMap(g=>g.items)).length > 12 ? '…' : '')); }
   return {h, t: parts.join('<br><br>') + `<br><br><a href="#/recipe/${r.slug}">Open the full recipe →</a>`, raw:true};
 }
+const MEATY = /\b(beef|pork|chickens?|turkey|ham|bacon|sausages?|hamburg(er)?s?|lamb|fish|shrimp|tuna|salmon|crab(meat)?|lobster|scallops?|clams?|oysters?|mussels|bologna|pepperoni|veal|hot dogs?|frankfurters?|kielbasa|linguica|salami|prosciutto|pancetta|chorizo|cod|haddock|halibut|swordfish|sole|anchov(y|ies)|steaks?|roasts?|(spare)?ribs|duck|venison|meatballs?|ground (round|chuck)|corned|pastrami|lard|gelatin|jell-?o|worcestershire|oyster sauce|fish sauce|(?<!vegetable )bouillon|consomm[eé])\b/i;
+const ASK_MAINS = ['Soups & Stews','Chicken & Turkey','Beef, Pork & Ham','Fish & Seafood','Casseroles & Main Dishes','Pasta & Rice','Sandwiches & Pizza'];
 function askFinder(q, toks){
   const mods = []; let list = R.filter(r => !r.guide); const rest = [];
   const lowq = ' ' + q + ' ';
@@ -2875,11 +2892,13 @@ function askFinder(q, toks){
   if (/gluten.?free|celiac/.test(q)) { list = list.filter(r => r.glutenFree); mods.push('gluten-free'); }
   if (/\b(healthy|healthier|light|low.?calorie|low.?fat|diet|smartpoints?)\b/.test(q)) { list = list.filter(r => r.healthy); mods.push('healthy'); }
   if (/grilled cheese|melts?\b/.test(q)) { list = list.filter(r => r.grilled); mods.push('grilled cheese'); }
-  if (/\b(vegetarian|meatless|no meat)\b/.test(q)) { list = list.filter(r => !/\b(beef|pork|chicken|turkey|ham|bacon|sausage|hamburg|lamb|fish|shrimp|tuna|salmon|crab|lobster|scallop|clam|bologna|pepperoni)\b/.test(ING_TEXT(r))); mods.push('meatless'); }
+  if (/\b(vegetarian|veggie|meatless|no meat|without meat)\b/.test(q)) { list = list.filter(r => !MEATY.test(ING_TEXT(r)) && !/\b(beef|chicken|steak|ham|bacon)\b/i.test(r.title)); mods.push('meatless'); }
+  if (/\b(dinners?|suppers?|main (dish(es)?|courses?|meals?)|mains|entrees?)\b/.test(q)) { list = list.filter(r => ASK_MAINS.includes(r.category)); mods.push('main dishes'); }
+  HOLIDAYS.forEach(x => { if (new RegExp('\\b' + x.name.toLowerCase().split(/[^a-z]/)[0]).test(q)) { list = list.filter(r => (r.holidays||[]).includes(x.key)); mods.push(x.name); } });
   const catWords = [];
   const ing = [];
   toks.forEach(w => {
-    if (/^(feed|feeds|people|serve|serves|quick|fast|speedy|easy|simple|beginner|healthy|healthier|light|crowd|party|potluck|freezer|freeze|gluten|free|celiac|vegetarian|meatless|diet|weeknight|ahead|make|ahead|low|calorie|fat|meat|smartpoint|smartpoints|grilled|cheese|melt|melts)$/.test(w) && !(w==='cheese' && !/grilled cheese/.test(q))) return;
+    if (/^(feed|feeds|people|serve|serves|quick|fast|speedy|easy|simple|beginner|healthy|healthier|light|crowd|party|potluck|freezer|freeze|gluten|free|celiac|vegetarian|veggie|meatless|diet|weeknight|dinners?|suppers?|main|mains|course|entrees?|leftovers?|idea|ideas|christmas|thanksgiving|easter|halloween|hanukkah|valentine|holiday|holidays|ahead|make|ahead|low|calorie|fat|meat|smartpoint|smartpoints|grilled|cheese|melt|melts)$/.test(w) && !(w==='cheese' && !/grilled cheese/.test(q))) return;
     const c = ASK_CATS.find(x => x[0].test(w)); if (c) { catWords.push(c); return; }
     if (w.length > 2) ing.push(askStem(w));
   });
@@ -2887,11 +2906,12 @@ function askFinder(q, toks){
   let softNote = '';
   soft.forEach(s => { const l2 = list.filter(r => easeTags(r).some(t=>t.key===s[0])); if (l2.length) { list = l2; mods.push(s[1]); } else softNote += (softNote?', ':'') + s[1]; });
   let relaxed = false, results = list;
-  const test = (r, w) => new RegExp('\\b' + w.replace(/[^a-z0-9]/g,'')).test(TS_TEXT(r) + ' ' + ING_TEXT(r));
+  const wre = w => { const x = w.replace(/[^a-z0-9]/g,''); return new RegExp('\\b' + x + (x.length < 4 ? '(?:s|es)?\\b' : '')); }; // "ham" should not find "hamburg"
+  const test = (r, w) => wre(w).test(TS_TEXT(r) + ' ' + ING_TEXT(r));
   if (ing.length) {
     results = list.filter(r => ing.every(w => test(r, w)));
     if (!results.length && ing.length > 1) { results = list.map(r => [r, ing.filter(w => test(r, w)).length]).filter(x => x[1] >= Math.max(1, ing.length - 1)).sort((a,b)=>b[1]-a[1]).map(x=>x[0]); relaxed = true; }
-    results = results.map(r => [r, ing.reduce((s,w) => s + (new RegExp('\\b' + w.replace(/[^a-z0-9]/g,'')).test(TS_TEXT(r)) ? 2 : 0) + (test(r,w)?1:0), 0)]).sort((a,b)=>b[1]-a[1] || a[0].title.localeCompare(b[0].title)).map(x=>x[0]);
+    results = results.map(r => [r, ing.reduce((s,w) => s + (wre(w).test(TS_TEXT(r)) ? 2 : 0) + (test(r,w)?1:0), 0)]).sort((a,b)=>b[1]-a[1] || a[0].title.localeCompare(b[0].title)).map(x=>x[0]);
   } else if (!mods.length && !softNote) return null;
   else results = list.slice().sort((a,b)=>a.title.localeCompare(b.title));
   return {results, ing, mods, relaxed, softNote};
@@ -2902,7 +2922,11 @@ function askAnswer(raw){
   const conv = askConvert(q) || askScale(q);
   if (conv) cards.push(conv);
   askSwapAnswers(q).forEach(t => cards.push({h:'A handy swap', t}));
-  if (!cards.length) { const f = ASK_FAQ.filter(x => x[0].test(q) && /(how|temp|done|safe|long|cook|when|soft|soggy|thaw|freez|reheat|boil|store|keep|ready|degrees|hard)/.test(q)); if (f.length && !/(recipe|make|ideas|with|using)/.test(q.replace(/(how do i|how long)/g,''))) f.slice(0,2).forEach(x => cards.push({h:'Kitchen know-how', t:x[1], raw:true})); }
+  if (!cards.length && /\bsticks?\b/.test(q) && /butter|margarine|oleo/.test(q) && /how|cup|tablespoon|tbsp|ounce|oz|gram/.test(q)) cards.push({h:'Conversion', t:'1 stick of butter = ½ cup = 8 tablespoons = 4 ounces (about 113 grams).'});
+  const keepQ = /\b(keep|keeps|last|lasts|store|stored|storing|good for|thaw|defrost|freez\w*|frozen|leftovers?)\b/.test(q);
+  if (!cards.length && keepQ && /\b(keep|keeps|last|lasts|store|stored|storing|good for)\b/.test(q) && !/freez|frozen|cook(ie|ies)\b|cakes?\b|breads?\b|muffin|brownie|candy|fudge|pies?\b|spice|flour|butter|eggs?\b|cheese/.test(q) && toks.length < 5) cards.push({h:'Kitchen know-how', t:'Most cooked food, including turkey, chicken, soups and casseroles, keeps 3 to 4 days in the fridge. Refrigerate it within 2 hours of cooking, and freeze what you won’t get to in time.'});
+  if (!cards.length && /\b(keep|store|storing|stored|last)\b/.test(q) && /cookies?\b/.test(q)) cards.push({h:'Kitchen know-how', t:'Let cookies cool all the way, then keep them in an airtight container at room temperature. Store crisp and soft kinds separately so the crisp ones stay crisp. Freeze any you won’t eat soon.'});
+  if (!cards.length) { const f = ASK_FAQ.filter(x => !(keepQ && /^(\(ground|chicken\||pork\||fish\|)/.test(x[0].source))).filter(x => x[0].test(q) && /(how|temp|done|safe|long|cook|when|soft|soggy|thaw|freez|reheat|boil|store|keep|ready|degrees|hard)/.test(q)); if (f.length && !/(recipe|make|ideas|with|using)/.test(q.replace(/(how do i|how long)/g,''))) f.slice(0,2).forEach(x => cards.push({h:'Kitchen know-how', t:x[1], raw:true})); }
   const recs = askFindRecipes(q, toks), rec = recs[0];
   if (rec && !cards.length && /(how long|bake|temperature|temp\b|degrees|oven|calorie|smartpoint|points|nutrition|fat|protein|carb|sodium|sugar|fiber|serve|serving|feeds|how many people|contain|include|\bhas\b|\bhave\b|allerg|nuts?|dairy|gluten|who|credit|gave|wrote|ingredient|what.s in|what goes in|what do i need)/.test(q)) recs.slice().reverse().forEach(x => cards.unshift(askRecipeFacts(x, q)));
   let fin = null;
