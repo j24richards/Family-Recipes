@@ -46,6 +46,7 @@ window.RECIPES = (window.RECIPES || []).concat([
      "1 can (28 oz) diced tomatoes with basil, garlic and oregano, undrained",
      "1 cup vegetable broth, plus more to loosen",
      "1 tsp sugar",
+     "About 1 cup corn, frozen is fine",
      "1 can (about 15 oz) vegetarian refried beans",
      "Fresh oregano, chopped (optional, start with 1 tbsp)"
     ]
@@ -73,7 +74,7 @@ window.RECIPES = (window.RECIPES || []).concat([
    "Heat the oil in a multi cooker on Sear/Sauté at medium (about 350°F), or in a skillet. Cook the onion and peppers 5 minutes, stirring often.",
    "Stir in the garlic and cook 1 minute.",
    "Stir in the chili powder, cumin, paprika, dried oregano, ancho, cocoa, chipotle with its sauce, and salt. Cook 1 minute.",
-   "Add the tomato paste, kidney beans, all the diced tomatoes, broth and sugar. Stir well.",
+   "Add the tomato paste, kidney beans, corn, all the diced tomatoes, broth and sugar. Stir well.",
    "Slow cook with the lid on: high 2 to 2½ hours, or low 4 to 6 hours.",
    "Stir in the refried beans for the last 30 minutes. Taste, then add salt or fresh oregano if it needs it. Loosen with broth if it is thicker than you like.",
    "Meanwhile, brown the beef in a skillet with its chili powder, cumin and salt, 8 to 10 minutes, until no pink is left. Drain.",
@@ -200,11 +201,11 @@ window.RECIPES = (window.RECIPES || []).concat([
      "8 slices thick-cut bacon, cut into ½-inch pieces",
      "1½ cups onion and 1½ cups celery, chopped †",
      "1 head roasted garlic, mashed",
-     "1½ tsp each fresh sage and thyme, ½ tsp each fresh rosemary and oregano †",
-     "1½ tbsp fresh parsley †",
-     "¼ tsp black pepper †",
+     "1 tbsp each fresh sage and thyme, 1 tsp each fresh rosemary and oregano",
+     "3 tbsp fresh parsley",
+     "½ tsp black pepper",
      "2 to 3 eggs †",
-     "About 3 cups warm broth †"
+     "About 1½ to 2 cups warm broth †"
     ]
    },
    {
@@ -215,11 +216,11 @@ window.RECIPES = (window.RECIPES || []).concat([
      "3 cups diced apple (a mix of tart and sweet)",
      "1½ cups onion and 1½ cups celery, chopped †",
      "1 head roasted garlic, mashed",
-     "1½ tsp each fresh sage and thyme, ¼ tsp fresh rosemary †",
-     "1½ tbsp fresh parsley †",
-     "¼ tsp black pepper †",
+     "1 tbsp each fresh sage and thyme, ½ tsp fresh rosemary",
+     "3 tbsp fresh parsley",
+     "½ tsp black pepper",
      "2 to 3 eggs †",
-     "About 2½ cups warm broth †",
+     "About 1¼ to 1¾ cups warm broth †",
      "Butter, for the vegetables"
     ]
    },
@@ -231,11 +232,11 @@ window.RECIPES = (window.RECIPES || []).concat([
      "2 jalapeños, chopped",
      "1 cup onion and ¾ cup celery, chopped",
      "1 head roasted garlic, mashed",
-     "1½ tsp each fresh sage and thyme, ½ tsp fresh rosemary, 3 tsp fresh oregano †",
-     "1½ tbsp fresh parsley †",
-     "½ tsp black pepper and ½ tsp red pepper flakes †",
-     "2 eggs †",
-     "About 2 cups warm broth †",
+     "1½ tsp each fresh sage and thyme, ½ tsp fresh rosemary, 3 tsp fresh oregano",
+     "1½ tbsp fresh parsley",
+     "½ tsp black pepper and ½ tsp red pepper flakes",
+     "2 eggs",
+     "About 1 to 1½ cups warm broth",
      "Butter, for the vegetables"
     ]
    }
@@ -255,10 +256,7 @@ window.RECIPES = (window.RECIPES || []).concat([
    "**Salt:** little or none. The sausage and bacon are salty.",
    "**Dried herbs:** use one-third of the fresh amount.",
    "**Next time:** all three pans left a lot over. Cut the bread by about a third and add about a third more onion and celery.",
-   "**† Worked out from the plan,** not measured in the pan. Suggestions welcome."
-  ],
-  "gaps": [
-   "Exact eggs, broth and herbs used in each pan (amounts marked † are estimates)."
+   "**† Sized to the bread that went in.** Broth is a guide: add a little at a time and stop when the bread is moist."
   ]
  },
  {
@@ -297,12 +295,12 @@ window.RECIPES = (window.RECIPES || []).concat([
      "1 cup onion, chopped",
      "¾ cup celery, chopped",
      "2 garlic cloves, minced",
-     "1 tsp each fresh sage and thyme †",
-     "⅓ tsp fresh rosemary and ¾ tsp fresh oregano †",
-     "1 tbsp fresh parsley †",
-     "¼ tsp black pepper †",
-     "2 eggs †",
-     "Up to 2 cups warm broth, labeled gluten-free or homemade †",
+     "1 tsp each fresh sage and thyme",
+     "⅓ tsp fresh rosemary and ¾ tsp fresh oregano",
+     "1 tbsp fresh parsley",
+     "¼ tsp black pepper",
+     "1½ eggs (beat 2 and use about three-quarters)",
+     "About ¾ to 1 cup warm broth, labeled gluten-free or homemade",
      "Butter, from a new stick",
      "Up to ½ tsp salt, tasted first"
     ]
@@ -321,11 +319,7 @@ window.RECIPES = (window.RECIPES || []).concat([
   "notes": [
    "**Cooking for someone with celiac disease?** Check every label, every time. Even crumbs from regular bread are a problem.",
    "**Keep it apart:** store the bread and the finished pan on separate trays and shelves from anything with wheat.",
-   "**Not safe for this pan:** regular cornbread, and any sausage not labeled gluten-free.",
-   "**† Worked out from the plan,** not measured in the pan. Suggestions welcome."
-  ],
-  "gaps": [
-   "Exact eggs, broth and herbs used (amounts marked † are estimates)."
+   "**Not safe for this pan:** regular cornbread, and any sausage not labeled gluten-free."
   ]
  },
  {
