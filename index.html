@@ -630,7 +630,7 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#8e5328;--accent-soft:#f1
 <script src="veggies.js?v=20261224"></script>
 <script src="mains.js?v=20261224b"></script>
 <script src="family.js?v=20261127"></script>
-<script src="gluten-free.js?v=20261127"></script>
+<script src="gluten-free.js?v=20261225"></script>
 <script src="people.js?v=20261127"></script>
 <script src="serves-est.js?v=20261224"></script>
 <script src="holiday-tags.js?v=20261224g"></script>
@@ -1423,7 +1423,7 @@ function recipe(slug){
       ${(r.fromBox || r.credit) ? `<p class="credit">${r.credit ? `${r.section==='found' ? 'From' : 'From the kitchen of'} ${(()=>{ const pk = window.PEOPLE_API ? PEOPLE_API.keyFor(r) : ''; return pk ? `<a class="personlink" href="#/people/${pk}"><strong>${esc(r.credit)}</strong></a>` : `<strong>${esc(r.credit)}</strong>`; })()}${r.creditUnsure?' <span class="unsure">(name hard to read)</span>':''}${r.creditNote?` <span class="unsure">· ${esc(r.creditNote)}</span>`:''}` : 'From the family recipe box'}${r.cardNote ? ` · card says <em>“${esc(r.cardNote)}”</em>` : ''}${r.box ? `<br><a class="boxlabel" href="#/${boxRoute(r.box)}${r.boxSection ? '/'+boxKey(r.boxSection) : ''}">📇 Original card: Box ${esc(r.box)}${r.boxSection ? ', behind the “'+esc(r.boxSection)+'” divider' : ''}</a>` : ''}</p>` : ''}
       ${r.source ? `<p class="credit">Source: ${r.source.url ? `<a href="${esc(r.source.url)}" target="_blank" rel="noopener">${esc(r.source.text)}</a>` : esc(r.source.text)}</p>` : ''}
       ${(r.holidays||[]).length ? `<p class="hol-line">${r.holidays.map(x=>HOLIDAY_BY_KEY[x]?`<a href="#/holidays/${x}">${HOLIDAY_BY_KEY[x].emoji} ${esc(HOLIDAY_BY_KEY[x].name)}</a>`:"").join(" ")}</p>` : ""}
-      <div class="facts"><span id="yieldFact">${yieldFactHtml(r,1)}</span>${easeTags(r).map(t=>`<a class="tag ease" href="#/quick/${t.key}">${t.label}</a>`).join('')}${r.time?`<span>${esc(r.time)}</span>`:''}</div>
+      <div class="facts"><span id="yieldFact">${yieldFactHtml(r,1)}</span>${easeTags(r).map(t=>`<a class="tag ease" href="#/quick/${t.key}">${t.label}</a>`).join('')}${r.time?`<span>${esc(r.time)}</span>`:stepTimeText(r)?`<span class="steptime">⏱ ${stepTimeText(r)}</span>`:''}</div>
     </div>
     <div class="actions">
       <button class="btn ${isFav(slug)?'faved':''}" id="favBtn" aria-pressed="${isFav(slug)}">${isFav(slug)?'♥ Favorited':'♡ Favorite'}</button>
@@ -1796,7 +1796,7 @@ function shopping(){
     ${total ? `<div class="actions"><button class="btn" id="clearChecks">Uncheck all</button><button class="btn" id="clearAll">Clear list</button><button class="btn" onclick="window.print()">Print</button></div>` : ''}
     <div class="panel" style="margin:16px 0 48px">
       ${extra.length ? `<div class="shop-group"><h3>My own items</h3><ul class="checklist">${extra.map((x,n)=>`<li><label><input type="checkbox" data-x="${n}" ${x.done?'checked':''}><span>${esc(x.t)}</span></label> <button class="linkbtn" data-xrm="${n}" aria-label="Remove ${esc(x.t)}">Remove</button></li>`).join('')}</ul></div>` : ''}
-      ${view === 'combined' ? `<details class="shopk-box" id="shopkBox" ${shopKOpen?'open':''}><summary>Change amounts or remove a recipe<span class="muted">${slugs.map(s => esc(R.find(x=>x.slug===s).title) + ' ' + kLabel(shopK(s))).join(' · ')}</span></summary><ul class="shopk-list">${slugs.map(s => { const r = R.find(x=>x.slug===s); return `<li><a href="#/recipe/${s}">${esc(r.title)}</a><span class="shopk-row">${shopKHtml(s, r.title)} <button class="linkbtn" data-rm="${s}">Remove</button></span></li>`; }).join('')}</ul></details><div class="shop-group"><h3>Everything you need <span class="muted" style="font-weight:400;font-size:.85rem">(same items added together from ${slugs.length} recipes)</span></h3><ul class="checklist">${shopCombined(slugs).map(c => { const k = 'c:' + c.key; return `<li><label><input type="checkbox" data-k="${esc(k)}" ${got[k]?'checked':''}><span>${esc(c.text)}${c.from.length > 1 ? ` <span class="muted" style="font-size:.82rem" title="${esc(c.lines.join('\n'))}">· ${c.from.length} recipes</span>` : ''}</span></label></li>`; }).join('')}</ul></div>` : slugs.map(s => { const r = R.find(x=>x.slug===s); let n=0; return `
+      ${view === 'combined' ? `<details class="shopk-box" id="shopkBox" ${shopKOpen?'open':''}><summary>Change amounts or remove a recipe<span class="muted">${slugs.map(s => esc(R.find(x=>x.slug===s).title) + ' ' + kLabel(shopK(s))).join(' · ')}</span></summary><ul class="shopk-list">${slugs.map(s => { const r = R.find(x=>x.slug===s); return `<li><a href="#/recipe/${s}">${esc(r.title)}</a><span class="shopk-row">${shopKHtml(s, r.title)} <button class="linkbtn" data-rm="${s}">Remove</button></span></li>`; }).join('')}</ul></details><div class="shop-group"><h2 style="font-size:1.1rem">Everything you need <span class="muted" style="font-weight:400;font-size:.85rem">(same items added together from ${slugs.length} recipes)</span></h2><ul class="checklist">${shopCombined(slugs).map(c => { const k = 'c:' + c.key; return `<li><label><input type="checkbox" data-k="${esc(k)}" ${got[k]?'checked':''}><span>${esc(c.text)}${c.from.length > 1 ? ` <span class="muted" style="font-size:.82rem" title="${esc(c.lines.join('\n'))}">· ${c.from.length} recipes</span>` : ''}</span></label></li>`; }).join('')}</ul></div>` : slugs.map(s => { const r = R.find(x=>x.slug===s); let n=0; return `
         <div class="shop-group">
           <h3><a href="#/recipe/${s}">${esc(r.title)}</a> <button class="linkbtn" data-rm="${s}">Remove</button></h3>
           <p class="shopk-row">${shopKHtml(s, r.title)}</p>
@@ -2417,6 +2417,34 @@ const EASE = { quick:{label:'⚡ Quick', name:'Quick (about 30 minutes)'}, easy:
 function statedMins(t){
   let tot = 0; String(t||'').toLowerCase().replace(/(\d+)?\s*([½¼¾])?(?:\s*(?:to|-|–)\s*(\d+)\s*([½¼¾])?)?\s*(hours?|minutes?|min\b)/g, (m0, a, f, b, g, u) => { const v = b || g ? (+b||0) + (UF[g]||0) : (+a||0) + (UF[f]||0); tot += u[0] === 'h' ? v*60 : v; return ''; });
   return tot;
+}
+// Most cards don't give a total time. Add up the times written in the steps instead of guessing.
+// Leaves out second choices ("or 2 hours at 325°"), "every 10 minutes", "up to 6 hours" and "2 hours before serving".
+function stepMins(r){
+  let tot = 0;
+  (r.steps||[]).forEach(st => String(st).split(/(?<=[.;!])\s+/).forEach(sn => {
+    const re = /(\d+(?:\s*[½¼¾])?|[½¼¾])\s*(?:(?:to|-|–|or)\s*(\d+(?:\s*[½¼¾])?|[½¼¾])\s*)?(minutes?|mins?|hours?|hrs?)\b/gi; let m, seen = 0;
+    while ((m = re.exec(sn))) {
+      const pre = sn.slice(0, m.index).toLowerCase(), post = sn.slice(m.index + m[0].length).toLowerCase();
+      const waits = /(?:chill|refrigerate|freeze|stand|sit|cool|marinate|rest|rise)[^,.]{0,28}$/.test(pre);
+      if (/(?:every|check(?:ing)?(?: at| after)?|up to|more than|less than|\bor(?: [a-z]+){0,3})\s*(?:about |another )?$/.test(pre)) continue;
+      if (/^\s*(?:ahead|per (?:pound|lb)|or so|a pound|earlier)/.test(post) || (/^\s*(?:before|longer)/.test(post) && !waits)) continue;
+      if (seen && /^\s*(?:at|in a) \d{3}/.test(post)) continue;
+      const q = takeQty(String(m[2]||m[1]).trim()); if (!q) continue;
+      tot += q.v * (/^h/i.test(m[3]) ? 60 : 1); seen++;
+    }
+  }));
+  return tot;
+}
+function stepTimeText(r){
+  if (r.guide || r.category === 'Kitchen Tips') return '';
+  const m = stepMins(r); if (m < 10) return '';
+  const all = (r.steps||[]).join(' ').toLowerCase(), wait = /overnight/.test(all) ? 'an overnight wait' : all.split(/[.;]/).some(x => /\b(chill|refrigerate|freeze|let rise|rise until|until doubled)\b/.test(x) && !/\d+\s*(?:to \d+\s*)?(?:min|hour|hr)/.test(x)) ? (/\bris(?:e|en|ing)\b|doubled/.test(all) ? 'rising time' : 'chilling time') : '';
+  // A baking or simmering step with no time written down means the real total is longer.
+  const untimed = all.split(/[.;]/).some(x => /\b(bake|roast|simmer|cook|fry|sauté|saute|brown|boil)\b/.test(x) && !/\d+\s*(?:[½¼¾]\s*)?(?:to \d+\s*)?(?:min|hour|hr)|[½¼¾] (?:min|hour)/.test(x) && !/preheat|cooked|boiling|\bdon.t cook\b/.test(x));
+  const n = m >= 180 ? Math.round(m/30)*30 : m >= 60 ? Math.round(m/5)*5 : Math.round(m), h = Math.floor(n/60), mm = n%60;
+  const t = n >= 1200 ? 'a day' : h ? (mm === 30 ? h + '½ hours' : h + (h > 1 ? ' hours' : ' hour') + (mm ? ' ' + mm + ' min' : '')) : mm + ' min';
+  return `${untimed ? 'At least' : 'About'} ${t} cooking and waiting, plus prep${wait ? ' and ' + wait : ''} (est.)`;
 }
 function easeTags(r){
   if (r._ease) return r._ease;

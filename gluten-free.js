@@ -7,10 +7,14 @@ var GF = {
   "1 cup beef broth",
   "Chili powder (most are fine, but some blends add wheat)"
  ],
- "corn-hash-corned-beef": [],
+ "corn-hash-corned-beef": [
+  "Corned beef"
+ ],
  "artichoke-appetizer": [],
  "baked-chicken-sour-cream": [],
- "aztec-chili": [],
+ "aztec-chili": [
+  "Chili powder (most are fine, but some blends add wheat)"
+ ],
  "hamburg-soup": [],
  "weight-watchers-milk-shakes": [],
  "strawberry-orange-cooler": [],
@@ -78,7 +82,9 @@ var GF = {
   "1 pkg (6 oz) semisweet chocolate pieces"
  ],
  "marinated-mushrooms": [],
- "creamy-tarragon-dip": [],
+ "creamy-tarragon-dip": [
+  "Salad dressing, if you use it in place of mayo"
+ ],
  "veg-dip-mary-wills": [
   "1 tsp Beau Monde seasoning"
  ],
@@ -103,13 +109,17 @@ var GF = {
  "loaded-hash-brown-egg-bake": [
   "4 slices deli ham, chopped (omit for vegetarian)"
  ],
- "chicken-fajitas": [],
+ "chicken-fajitas": [
+  "Chili powder (most are fine, but some blends add wheat)",
+  "Tortillas, if you serve them (corn, not flour)"
+ ],
  "baked-beans": [
   "½ lb salt pork, washed & scored (or bacon)"
  ],
  "raspberry-chicken": [],
  "beef-skillet-fiesta": [
-  "1¼ cups bouillon (1 cube dissolved in 1¼ cups boiling water)"
+  "1¼ cups bouillon (1 cube dissolved in 1¼ cups boiling water)",
+  "Chili powder (most are fine, but some blends add wheat)"
  ],
  "italian-sausage-zucchini-soup": [
   "1 lb. Italian sweet or hot sausage, casings removed",
@@ -168,6 +178,7 @@ var GF = {
  "bean-dip": [],
  "chili-con-queso-dip": [
   "1 lb Velveeta, chopped up",
+  "Chili powder (most are fine, but some blends add wheat)",
   "Bland chips, such as Tostitos original flavor, to serve"
  ],
  "chicken-bites": [],
@@ -193,6 +204,7 @@ var GF = {
   "Crackers, if serving with them (use gluten-free crackers, or just the apple slices)"
  ],
  "barbs-dip": [
+  "Salad dressing, if you use it in place of mayonnaise",
   "1 (2¼-oz) can deviled ham"
  ],
  "jalapeno-pepper-appetizers": [
