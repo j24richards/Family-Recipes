@@ -628,11 +628,12 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#8e5328;--accent-soft:#f1
 <script src="cards21.js?v=20261127"></script>
 <script src="own-recipes.js?v=20261224g"></script>
 <script src="veggies.js?v=20261224"></script>
+<script src="mains.js?v=20261224"></script>
 <script src="family.js?v=20261127"></script>
 <script src="gluten-free.js?v=20261127"></script>
 <script src="people.js?v=20261127"></script>
 <script src="serves-est.js?v=20261224"></script>
-<script src="holiday-tags.js?v=20261224e"></script>
+<script src="holiday-tags.js?v=20261224f"></script>
 <script src="card-estimates.js?v=20261224b"></script>
 <script src="safety-notes.js?v=20261224"></script>
 <script>
@@ -2915,6 +2916,7 @@ const ASK_FAQ = [
 function askStem(w){ return w.replace(/(ies)$/,'y').replace(/(es)$/, w.length > 4 ? '' : 'es').replace(/s$/, w.length > 3 ? '' : 's'); }
 function askTokens(q){ return q.toLowerCase().replace(/[^a-z0-9\s']/g,' ').split(/\s+/).map(w=>w.replace(/'s$/,'').replace(/^'|'$/g,'')).filter(w => w && !ASK_STOP.has(w)); }
 const ASK_CATS = [
+  [/^seafood$/, r=>r.category==='Fish & Seafood', 'fish and seafood'],
   [/^(soups?|stews?|chowders?|chili)$/, r=>r.category==='Soups & Stews', 'soups and stews'],
   [/^(cookies?)$/, r=>r.category==='Cookies', 'cookies'],
   [/^(cakes?|cupcakes?)$/, r=>r.category==='Cakes', 'cakes'],
@@ -3028,6 +3030,16 @@ function askFinder(q, toks){
     results = results.map(r => [r, ing.reduce((s,w) => s + (wre(w).test(TS_TEXT(r)) ? 2 : 0) + (test(r,w)?1:0), 0)]).sort((a,b)=>b[1]-a[1] || a[0].title.localeCompare(b[0].title)).map(x=>x[0]);
   } else if (!mods.length && !softNote) return null;
   else results = list.slice().sort((a,b)=>a.title.localeCompare(b.title));
+  // A recipe with every word in its name comes first, so "lobster roll" is not treated as bread or "crab cakes" as cake.
+  const key = toks.filter(w => w.length > 2);
+  const phrase = askStem(q.replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim());
+  const whole = r => phrase.includes(' ') && r.title.toLowerCase().includes(phrase);
+  if (key.length > 1 || phrase.includes(' ')) {
+    const wr = key.map(w => wre(askStem(w)));
+    let named = R.filter(r => !r.guide && (whole(r) || (key.length > 1 && wr.every(x => x.test(r.title.toLowerCase())))));
+    if (mods.includes('gluten-free')) named = named.filter(r => r.glutenFree);
+    if (named.length) { if (relaxed) { results = []; relaxed = false; } named.sort((a,b)=>whole(b)-whole(a) || a.title.length-b.title.length); results = named.concat(results.filter(r => !named.includes(r))); }
+  }
   return {results, ing, mods, relaxed, softNote};
 }
 function askAnswer(raw){

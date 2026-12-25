@@ -8,7 +8,8 @@ const H = {
   'barbecued-chicken-patricia-nixon','barbequed-chicken-breasts-marinade','grilled-orange-chicken-strips','grilled-chicken-fajitas-tyson-rolls','grilled-chicken-and-tomato-sandwich','chicken-kebabs-pineapple','chicken-surabaja','grilled-turkey-saltimbocca',
   'chicken-marinade-weber','california-citrus-marinade-heinz','ginger-teriyaki-marinade-heartland','chinese-marinade-for-chicken-bill-berg','orange-beef-marinade-schwans','italian-marinade-for-beef','marinade-soy-ketchup-jane-smith','rib-ticklin-marinade-or-mop',
   'basic-barbecue-sauce-james-beard','barbecue-sauce-chili-sauce-onion','barbecue-sauce-mom-richards','barbecue-sauce-for-chicken-southern-living','lemon-barbecue-sauce-americas-best-recipes','quick-and-easy-grilling-sauce-right-today',
-  'grilled-parmesan-corn-cob','herbed-corn-on-the-cob-kathys','campfire-potatoes'
+  'grilled-parmesan-corn-cob','herbed-corn-on-the-cob-kathys','campfire-potatoes',
+  'grilled-swordfish','slow-cooker-pulled-pork','all-purpose-bbq-rub'
  ],
  easter: [
   'marmalade-glazed-baked-ham-good-housekeeping','scalloped-potatoes-lowell-sun','pineapple-glaze-for-ham-sue-campbell',
