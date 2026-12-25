@@ -1,4 +1,4 @@
-// Seafood, dinners and basics found online (Cookbook Shelf, not family recipes). Each one links to its source. Wording is our own.
+// Seafood, dinners, basics, Southern, Mexican and egg rolls found online (Cookbook Shelf, not family recipes). Each one links to its source. Wording is our own.
 // Loads after veggies.js and before family.js.
 (function(){
 window.RECIPES = (window.RECIPES || []).concat([
@@ -1016,6 +1016,880 @@ window.RECIPES = (window.RECIPES || []).concat([
   ],
   "glutenFree": true,
   "gfCheck": []
+ },
+ {
+  "slug": "chicken-sausage-gumbo",
+  "section": "found",
+  "title": "Chicken and Sausage Gumbo",
+  "subtitle": "With a Dark Roux",
+  "category": "Soups & Stews",
+  "tags": [
+   "southern",
+   "cajun",
+   "louisiana",
+   "chicken",
+   "sausage",
+   "comfort"
+  ],
+  "serves": "8",
+  "time": "About 3 hours 20 minutes, mostly simmering",
+  "summary": "Louisiana gumbo built on a slow-cooked, chocolate-brown roux.",
+  "source": {
+   "text": "The Recipe Critic",
+   "url": "https://therecipecritic.com/chicken-and-sausage-gumbo/"
+  },
+  "ingredients": [
+   {
+    "items": [
+     "1 cup flour",
+     "1 cup vegetable oil",
+     "1 lb cooked andouille or smoked sausage, cut in ¼-inch slices",
+     "1 cup diced celery",
+     "1½ cups diced green bell pepper",
+     "1½ cups diced onion",
+     "2 tbsp minced garlic",
+     "6 cups chicken broth",
+     "3 bay leaves",
+     "½ tsp Cajun or Creole seasoning, plus more to taste",
+     "¼ tsp dried thyme",
+     "Salt and black pepper",
+     "4 cups shredded cooked chicken",
+     "Cooked rice, sliced green onions and hot sauce, to serve"
+    ]
+   }
+  ],
+  "steps": [
+   "Chop everything first, because the roux can’t be left alone.",
+   "Stir the flour and oil in a heavy 6 to 8-quart pot over medium-low heat. Keep stirring for 30 to 60 minutes, until it’s the color of dark chocolate. It gets very hot, so don’t let it splash. If you see black specks, it burned and you need to start over.",
+   "Turn the heat to medium. Add the sausage, celery, pepper and onion and cook about 5 minutes. Add the garlic for 1 minute.",
+   "Slowly stir in the broth, then the bay leaves, seasoning, thyme, salt and pepper. Simmer uncovered on medium-low about 1 hour.",
+   "Add the chicken and simmer 45 to 60 minutes more. Take out the bay leaves and serve over rice."
+  ],
+  "notes": [
+   "**Thicker?** Stir in 1 to 2 tbsp cornstarch mixed with 2 tbsp cold water for the last 5 to 10 minutes.",
+   "**Shortcut:** A rotisserie chicken works well here."
+  ]
+ },
+ {
+  "slug": "jambalaya",
+  "section": "found",
+  "title": "Jambalaya",
+  "subtitle": "With Chicken, Sausage and Shrimp",
+  "category": "Pasta & Rice",
+  "tags": [
+   "southern",
+   "cajun",
+   "louisiana",
+   "rice",
+   "shrimp",
+   "chicken",
+   "sausage",
+   "one pot"
+  ],
+  "serves": "6 to 8",
+  "time": "About 55 minutes",
+  "summary": "One pot of Cajun-seasoned rice with chicken, andouille and shrimp.",
+  "source": {
+   "text": "Gimme Some Oven",
+   "url": "https://www.gimmesomeoven.com/jambalaya-recipe/"
+  },
+  "ingredients": [
+   {
+    "items": [
+     "3 tbsp olive oil, divided",
+     "1 lb boneless, skinless chicken, cut bite-size",
+     "Salt and black pepper",
+     "14 oz andouille sausage, sliced",
+     "1 medium onion, diced",
+     "2 small bell peppers, diced",
+     "2 celery ribs, diced",
+     "1 jalapeño, seeded and finely chopped",
+     "4 garlic cloves, minced",
+     "1½ cups long-grain white rice, rinsed",
+     "2 tbsp Cajun seasoning",
+     "½ tsp dried thyme",
+     "1 bay leaf",
+     "1 can (14 oz) crushed tomatoes",
+     "3 to 3½ cups chicken broth",
+     "1 lb large raw shrimp, peeled and deveined",
+     "1 to 2 tsp lemon juice (optional)",
+     "Green onions, parsley and hot sauce, to serve"
+    ]
+   }
+  ],
+  "steps": [
+   "Heat 1 tbsp of the oil in a Dutch oven over medium-high. Season the chicken lightly and brown it 4 to 5 minutes, until no longer pink inside. Set aside.",
+   "Brown the sausage 2 to 3 minutes and set it with the chicken.",
+   "Add the rest of the oil and cook the onion, peppers, celery and jalapeño 5 to 6 minutes. Add the garlic for 30 seconds.",
+   "Stir in the rice, Cajun seasoning, thyme and bay leaf for 1 minute.",
+   "Add the tomatoes and 3 cups of the broth. Bring to a simmer, cover and cook on medium-low 18 to 20 minutes, until the rice is tender. Add the last ½ cup of broth if it gets dry.",
+   "Stir in the shrimp, chicken and sausage. Turn off the heat, cover and let it steam 4 to 5 minutes, until the shrimp are pink all the way through. If they aren’t, put the pot back on low for a few minutes.",
+   "Take out the bay leaf, add the lemon juice and taste for salt."
+  ],
+  "notes": [
+   "**Seasoning:** Some Cajun blends are very salty. Start with 1 tbsp if yours lists salt first.",
+   "**Serving count is our estimate.** The original doesn’t give one."
+  ],
+  "glutenFree": true,
+  "gfCheck": [
+   "sausage",
+   "Cajun seasoning",
+   "chicken broth"
+  ]
+ },
+ {
+  "slug": "shrimp-and-grits",
+  "section": "found",
+  "title": "Shrimp and Grits",
+  "subtitle": "With Bacon and Cheddar",
+  "category": "Fish & Seafood",
+  "tags": [
+   "southern",
+   "seafood",
+   "shrimp",
+   "grits",
+   "comfort"
+  ],
+  "serves": "4",
+  "time": "About 50 minutes",
+  "summary": "Cajun-spiced shrimp and bacon in a savory sauce over cheesy grits.",
+  "source": {
+   "text": "Once Upon a Chef",
+   "url": "https://www.onceuponachef.com/recipes/shrimp-and-grits.html"
+  },
+  "ingredients": [
+   {
+    "name": "Shrimp",
+    "items": [
+     "4 slices bacon, diced",
+     "1½ lbs jumbo raw shrimp, peeled and deveined",
+     "1 tsp Cajun seasoning",
+     "½ tsp salt",
+     "2 tbsp butter",
+     "1 bunch scallions, sliced, light and dark parts separated",
+     "1 large celery rib, finely diced",
+     "1 small red bell pepper, finely diced",
+     "2 garlic cloves, finely chopped",
+     "3 tbsp flour",
+     "2 cups chicken broth",
+     "1 tbsp Worcestershire sauce",
+     "½ tsp hot sauce"
+    ]
+   },
+   {
+    "name": "Grits",
+    "items": [
+     "4 cups milk",
+     "¾ tsp salt",
+     "1 cup quick-cooking grits",
+     "¾ cup shredded cheddar"
+    ]
+   }
+  ],
+  "steps": [
+   "Cook the bacon in a large nonstick skillet over medium heat about 7 minutes, until crisp. Add the shrimp, Cajun seasoning and salt, turn up to medium-high and cook about 2 minutes, until mostly pink. Move it all to a bowl.",
+   "In the same skillet, melt the butter and cook the light scallions, celery, pepper and garlic about 4 minutes. Stir in the flour, then the broth, Worcestershire and hot sauce. Boil, then simmer 5 to 7 minutes, until a little thick. Take it off the heat.",
+   "Bring the milk and salt to a boil, watching that it doesn’t foam over. Whisk in the grits, turn to low and simmer about 5 minutes, whisking often. Stir in the cheese and cover.",
+   "Bring the sauce back to a simmer. Add the shrimp and bacon with their juices and cook 2 to 3 minutes, until the shrimp are cooked through.",
+   "Stir in some dark scallions and serve over the grits."
+  ],
+  "notes": [
+   "**Grits type matters:** Stone-ground grits take much longer and more liquid, so follow the bag if you use them."
+  ]
+ },
+ {
+  "slug": "buttermilk-fried-chicken",
+  "section": "found",
+  "title": "Buttermilk Fried Chicken",
+  "subtitle": "",
+  "category": "Chicken & Turkey",
+  "tags": [
+   "southern",
+   "chicken",
+   "fried",
+   "sunday dinner"
+  ],
+  "serves": "4 to 6",
+  "time": "About 1 hour 20 minutes, plus at least 4 hours to marinate",
+  "summary": "Bone-in chicken soaked in seasoned buttermilk and fried until crackling.",
+  "source": {
+   "text": "Once Upon a Chef",
+   "url": "https://www.onceuponachef.com/recipes/fried-chicken.html"
+  },
+  "ingredients": [
+   {
+    "name": "Marinade",
+    "items": [
+     "2 cups buttermilk",
+     "2 tbsp hot sauce",
+     "2 tsp garlic powder",
+     "2 tsp onion powder",
+     "1 tsp salt",
+     "3½ to 4 lbs bone-in chicken, in 8 pieces"
+    ]
+   },
+   {
+    "name": "Breading",
+    "items": [
+     "2½ cups flour",
+     "½ cup cornstarch",
+     "1½ tsp salt",
+     "1 tsp black pepper",
+     "1 tsp garlic powder",
+     "1 tsp onion powder",
+     "1 tsp smoked paprika",
+     "1 tsp dried thyme",
+     "3 large eggs",
+     "About 3 quarts peanut or vegetable oil, for frying"
+    ]
+   }
+  ],
+  "steps": [
+   "Mix the marinade, add the chicken and refrigerate at least 4 hours or overnight.",
+   "Take the chicken out about 30 minutes before frying. Lift it out, pat it dry and save the buttermilk.",
+   "Whisk the eggs into the saved buttermilk. Mix the dry breading ingredients. Coat each piece in the flour mix, then the egg mix, then the flour again, pressing it on. Rest on a baking sheet 15 minutes. Throw out the leftover egg mix and flour.",
+   "Pour the oil 2½ inches deep in a Dutch oven of at least 5½ quarts. Heat over medium to 350°F. Never leave it alone. If it ever catches fire, turn off the heat and put the lid on. Never use water.",
+   "Fry 3 or 4 pieces at a time, white and dark meat separately, keeping the oil at 310 to 325°F. White meat takes 8 to 12 minutes, dark 10 to 14.",
+   "Breasts should read 165°F and thighs and drumsticks 175 to 180°F. If the crust gets dark too soon, finish on a rack in a 325°F oven. Bring the oil back to 350°F between batches.",
+   "Rest on a rack 10 minutes before serving."
+  ],
+  "notes": [
+   "**Big breasts?** Cut them in half crosswise so they cook evenly.",
+   "**Keep warm** in a 200°F oven up to 45 minutes."
+  ]
+ },
+ {
+  "slug": "red-beans-and-rice",
+  "section": "found",
+  "title": "Red Beans and Rice",
+  "subtitle": "Louisiana Style",
+  "category": "Pasta & Rice",
+  "tags": [
+   "southern",
+   "cajun",
+   "louisiana",
+   "beans",
+   "rice",
+   "sausage"
+  ],
+  "serves": "6",
+  "time": "About 2¼ hours, plus an overnight soak",
+  "summary": "Creamy red beans simmered with andouille, peppers and spices, over rice.",
+  "source": {
+   "text": "Budget Bytes",
+   "url": "https://www.budgetbytes.com/2010/03/louisiana-red-beans-rice/"
+  },
+  "ingredients": [
+   {
+    "items": [
+     "1 lb dry red beans",
+     "2 tbsp cooking oil",
+     "14 oz andouille sausage, sliced",
+     "1 yellow onion, diced",
+     "1 green bell pepper, diced",
+     "3 celery ribs, diced",
+     "4 garlic cloves, minced",
+     "2 tsp smoked paprika",
+     "1 tsp dried oregano",
+     "1 tsp dried thyme",
+     "½ tsp garlic powder",
+     "½ tsp onion powder",
+     "¼ tsp cayenne",
+     "¼ tsp black pepper",
+     "2 bay leaves",
+     "9 cups water, divided",
+     "1 tsp salt, plus up to 2 tsp more to taste",
+     "¼ cup chopped parsley",
+     "1½ cups long-grain white rice",
+     "3 green onions, sliced"
+    ]
+   }
+  ],
+  "steps": [
+   "Soak the beans overnight in the fridge in twice as much water.",
+   "Brown the sausage in the oil in a large pot and set aside. Cook the onion, pepper, celery and garlic in the same pot until soft. Add the spices and bay leaves for 1 minute.",
+   "Drain and rinse the beans. Add them with 6 cups of the water, cover and bring to a boil.",
+   "Turn to medium-low, but keep it boiling, for 1 hour. Stir now and then, until the beans are tender.",
+   "Mash some beans against the side of the pot. Simmer uncovered 30 minutes to thicken.",
+   "Meanwhile, boil the rice with the other 3 cups of water, cover and simmer on low 15 minutes. Rest 5 minutes off the heat.",
+   "Stir the sausage and parsley into the beans. Add the salt a little at a time, take out the bay leaves, and serve over the rice with green onions."
+  ],
+  "notes": [
+   "**Not in a slow cooker:** Dry red beans need a real boil to be safe to eat."
+  ],
+  "glutenFree": true,
+  "gfCheck": [
+   "sausage"
+  ]
+ },
+ {
+  "slug": "biscuits-and-sausage-gravy",
+  "section": "found",
+  "title": "Biscuits and Sausage Gravy",
+  "subtitle": "",
+  "category": "Breakfast & Brunch",
+  "tags": [
+   "southern",
+   "breakfast",
+   "biscuits",
+   "sausage",
+   "comfort"
+  ],
+  "serves": "8",
+  "time": "About 40 minutes",
+  "summary": "Flaky buttermilk biscuits under creamy, peppery sausage gravy.",
+  "source": {
+   "text": "Cooking Classy",
+   "url": "https://www.cookingclassy.com/biscuits-and-sausage-gravy/"
+  },
+  "ingredients": [
+   {
+    "name": "Biscuits",
+    "items": [
+     "2 cups flour",
+     "1 tbsp baking powder",
+     "2 tsp sugar",
+     "¼ tsp baking soda",
+     "½ tsp salt",
+     "7 tbsp cold unsalted butter, cubed",
+     "1 cup cold buttermilk",
+     "1 tbsp butter, melted"
+    ]
+   },
+   {
+    "name": "Gravy",
+    "items": [
+     "1 lb pork breakfast sausage",
+     "⅓ cup flour",
+     "1 tsp black pepper",
+     "3 cups whole milk",
+     "Salt",
+     "2 tbsp butter, only if needed"
+    ]
+   }
+  ],
+  "steps": [
+   "Heat the oven to 450°F and line a baking sheet with parchment.",
+   "Whisk the dry biscuit ingredients. Work in the cold butter until the pieces are pea-size, then stir in the buttermilk just until it holds together.",
+   "On a floured counter, roll the dough into a rectangle and fold it in half. Do that twice more. Pat it to about 9½ by 4¾ inches and cut 8 squares, pressing straight down.",
+   "Bake 10 to 13 minutes, until golden. Brush with the melted butter.",
+   "While they bake, brown the sausage in a large skillet over medium-high heat, breaking it up, until no pink is left. Add the 2 tbsp butter if the pan looks dry.",
+   "Turn to medium. Stir in the flour and pepper for 1 to 2 minutes. Whisk in the milk and simmer until thick.",
+   "Taste for salt and spoon over split biscuits."
+  ],
+  "notes": [
+   "**Time is our estimate.** The original says 20 minutes, which is quick for biscuits from scratch."
+  ]
+ },
+ {
+  "slug": "slow-cooker-carnitas",
+  "section": "found",
+  "title": "Slow Cooker Carnitas",
+  "subtitle": "",
+  "category": "Beef, Pork & Ham",
+  "tags": [
+   "mexican",
+   "pork",
+   "slow cooker",
+   "tacos",
+   "feeds a crowd"
+  ],
+  "serves": "8",
+  "time": "8 to 10 hours on low, mostly unattended",
+  "summary": "Mexican pulled pork with orange, lime and cumin, crisped under the broiler.",
+  "source": {
+   "text": "Kristine’s Kitchen",
+   "url": "https://kristineskitchenblog.com/carnitas/"
+  },
+  "ingredients": [
+   {
+    "items": [
+     "4 lbs boneless pork shoulder",
+     "1 tbsp dried oregano",
+     "2 tsp cumin",
+     "1 tsp chili powder",
+     "2 tsp salt",
+     "1 tsp black pepper",
+     "½ cup orange juice",
+     "¼ cup lime juice",
+     "1 yellow onion, chopped",
+     "4 garlic cloves, minced",
+     "Warm corn tortillas, onion, cilantro, avocado and lime, to serve"
+    ]
+   }
+  ],
+  "steps": [
+   "Set the pork fat side up in a slow cooker, 5 quarts or larger. Mix the seasonings and rub them all over.",
+   "Pour the juices around the pork, not over it. Add the onion and garlic.",
+   "Cook on low 8 to 10 hours or high 5 to 6, until it shreds easily.",
+   "Shred the pork and throw out the big pieces of fat.",
+   "Spread it on a rimmed baking sheet with a little of the juice. Broil 5 to 10 minutes, watching it, until the edges crisp. Serve in tortillas."
+  ],
+  "notes": [
+   "**Freezer:** Keeps up to 3 months. Freeze it before broiling."
+  ],
+  "glutenFree": true,
+  "gfCheck": [
+   "chili powder"
+  ]
+ },
+ {
+  "slug": "red-chicken-enchiladas",
+  "section": "found",
+  "title": "Chicken Enchiladas",
+  "subtitle": "With Homemade Red Sauce",
+  "category": "Chicken & Turkey",
+  "tags": [
+   "mexican",
+   "tex-mex",
+   "chicken",
+   "enchiladas",
+   "comfort"
+  ],
+  "serves": "5",
+  "time": "About 50 minutes, including resting",
+  "summary": "Chicken and cheddar rolled in tortillas under a quick homemade red sauce.",
+  "source": {
+   "text": "The Country Cook",
+   "url": "https://www.thecountrycook.net/chicken-enchiladas-red-enchilada-sauce/"
+  },
+  "ingredients": [
+   {
+    "name": "Red sauce",
+    "items": [
+     "3 tbsp butter",
+     "2 tbsp chili powder",
+     "1 tsp garlic powder",
+     "1 tsp onion powder",
+     "1 tsp cumin",
+     "3 tbsp cornstarch",
+     "2 cups chicken broth",
+     "½ cup tomato sauce",
+     "2 tsp sugar",
+     "½ tsp salt"
+    ]
+   },
+   {
+    "name": "Enchiladas",
+    "items": [
+     "1 lb cooked chicken, shredded",
+     "3 cups shredded cheddar, divided",
+     "½ cup sour cream",
+     "¼ cup chopped cilantro",
+     "10 small (6-inch) flour or corn tortillas"
+    ]
+   }
+  ],
+  "steps": [
+   "Melt the butter in a saucepan over medium-low. Cook the chili powder, garlic powder, onion powder and cumin up to 1 minute. Whisk in the cornstarch for 1 minute, then slowly whisk in the broth.",
+   "Whisk in the tomato sauce, sugar and salt and simmer until thick.",
+   "Heat the oven to 350°F. Mix the chicken, 1 cup of the cheddar, the sour cream, cilantro and ¼ cup of the sauce.",
+   "Spread 1 cup of sauce in a 9x13-inch dish. Put about ¼ cup of filling in each tortilla, roll it up and set it seam side down.",
+   "Cover with the rest of the sauce and cheese. Bake 20 to 25 minutes, until bubbly. Rest 10 minutes."
+  ],
+  "notes": [
+   "**Corn tortillas** crack when cold. Warm them first so they roll."
+  ]
+ },
+ {
+  "slug": "beef-and-bean-burritos",
+  "section": "found",
+  "title": "Beef and Bean Burritos",
+  "subtitle": "",
+  "category": "Beef, Pork & Ham",
+  "tags": [
+   "mexican",
+   "tex-mex",
+   "beef",
+   "ground beef",
+   "beans",
+   "quick"
+  ],
+  "serves": "6 burritos",
+  "time": "About 30 minutes",
+  "summary": "Beef, beans, rice, cheese and salsa rolled up and baked until the outside crisps.",
+  "source": {
+   "text": "The Cookie Rookie",
+   "url": "https://thecookierookie.com/beef-burritos"
+  },
+  "ingredients": [
+   {
+    "items": [
+     "1 lb lean ground beef",
+     "½ yellow onion, chopped",
+     "1 oz taco seasoning (1 packet)",
+     "2 tbsp minced cilantro",
+     "6 burrito-size flour tortillas",
+     "1 can (16 oz) refried beans, warmed",
+     "2 cups cooked rice",
+     "1½ cups shredded Mexican cheese blend",
+     "1 cup salsa"
+    ]
+   }
+  ],
+  "steps": [
+   "Heat the oven to 375°F and line a baking sheet with parchment.",
+   "Brown the beef and onion in a large skillet over medium-high until no pink is left. Drain, then stir in the taco seasoning for 1 minute and add the cilantro.",
+   "Spread beans on each tortilla. Add rice, beef, cheese and salsa. Fold in the sides, roll tightly and set seam side down.",
+   "Bake 5 to 10 minutes, until the cheese melts and the tortillas are a little crisp."
+  ],
+  "notes": [
+   "**Freezer:** Wrap in foil and freeze up to 3 months. Thaw overnight in the fridge, then heat at 350°F until hot in the middle."
+  ]
+ },
+ {
+  "slug": "pozole-rojo",
+  "section": "found",
+  "title": "Pozole Rojo",
+  "subtitle": "Red Pork and Hominy Stew",
+  "category": "Soups & Stews",
+  "tags": [
+   "mexican",
+   "pork",
+   "hominy",
+   "feeds a crowd",
+   "comfort"
+  ],
+  "serves": "12",
+  "time": "About 5 hours, mostly simmering",
+  "summary": "Mexican pork and hominy soup in a red chile broth, piled with crunchy toppings.",
+  "source": {
+   "text": "¡Hola! Jalapeño",
+   "url": "https://www.holajalapeno.com/pozole-rojo-pork-and-hominy-stew/"
+  },
+  "ingredients": [
+   {
+    "name": "Pork and broth",
+    "items": [
+     "4 lbs pork shoulder, bone-in if you can",
+     "1 large white onion, sliced",
+     "6 garlic cloves, peeled",
+     "1 tbsp kosher salt",
+     "3 bay leaves",
+     "1 tbsp dried Mexican oregano"
+    ]
+   },
+   {
+    "name": "Red chile soup",
+    "items": [
+     "2 dried ancho chiles, stems and seeds removed",
+     "2 dried guajillo chiles, stems and seeds removed",
+     "1 large white onion, chopped",
+     "3 garlic cloves, chopped",
+     "1 tsp cumin",
+     "2 whole cloves",
+     "1 tsp kosher salt",
+     "2 tbsp vegetable oil",
+     "2 cans (25 oz each) white hominy, drained and rinsed"
+    ]
+   },
+   {
+    "name": "Toppings",
+    "items": [
+     "Shredded cabbage, sliced radishes, minced onion, cilantro, avocado, lime wedges and tortilla chips"
+    ]
+   }
+  ],
+  "steps": [
+   "Put the pork and everything in its list in a large soup pot. Cover with water by 2 inches and bring to a boil. Skim the foam, cover and simmer 3 to 4 hours, until very tender.",
+   "Toast the chiles in a dry pan until fragrant, without burning them. Soak in hot water 30 minutes.",
+   "Blend the chiles with the chopped onion, garlic, cumin, cloves, salt and about ½ cup of the soaking water until smooth.",
+   "Take out the pork, shred it and throw out the fat and bone. Strain the broth and wipe out the pot.",
+   "Heat the oil in the pot over medium. Carefully pour in the chile sauce, which will spatter, and cook 5 to 15 minutes, stirring, until it darkens.",
+   "Add the pork, broth and hominy and simmer about 30 minutes. Taste for salt and serve with the toppings."
+  ],
+  "notes": [
+   "**Keeps** 5 days in the fridge or 3 months in the freezer.",
+   "**Dried chiles** are in the Mexican section of most supermarkets. Wash your hands after touching them."
+  ],
+  "glutenFree": true,
+  "gfCheck": [
+   "tortilla chips"
+  ]
+ },
+ {
+  "slug": "mexican-street-corn",
+  "section": "found",
+  "title": "Mexican Street Corn",
+  "subtitle": "Elote",
+  "category": "Vegetables & Sides",
+  "tags": [
+   "mexican",
+   "corn",
+   "grill",
+   "side dish",
+   "vegetable",
+   "summer"
+  ],
+  "serves": "4",
+  "time": "About 30 minutes",
+  "summary": "Grilled corn brushed with lime mayo and rolled in salty Cotija cheese.",
+  "source": {
+   "text": "Cookie and Kate",
+   "url": "https://cookieandkate.com/elote-recipe/"
+  },
+  "ingredients": [
+   {
+    "items": [
+     "4 ears corn, husked",
+     "¼ cup mayonnaise",
+     "1½ tsp lime juice",
+     "½ tsp chili powder, plus more to sprinkle",
+     "Pinch of cayenne (optional)",
+     "¼ tsp kosher salt",
+     "½ cup finely grated Cotija cheese (2 oz)",
+     "2 tbsp finely chopped cilantro"
+    ]
+   }
+  ],
+  "steps": [
+   "Grill the corn over medium-high heat about 10 to 15 minutes, turning now and then, until tender and charred in spots.",
+   "Mix the mayonnaise, lime juice, chili powder, cayenne and salt. In another bowl, mix the cheese and cilantro.",
+   "Brush the corn with the mayo, then sprinkle the cheese over it on a plate, turning to coat.",
+   "Dust with a little more chili powder and eat it warm."
+  ],
+  "notes": [
+   "**Grill time is our estimate.** The original starts with corn that’s already grilled.",
+   "**No Cotija?** Feta is the closest swap."
+  ],
+  "glutenFree": true,
+  "gfCheck": [
+   "chili powder"
+  ]
+ },
+ {
+  "slug": "air-fryer-pork-egg-rolls",
+  "section": "found",
+  "title": "Pork Egg Rolls",
+  "subtitle": "In the Air Fryer",
+  "category": "Appetizers & Dips",
+  "tags": [
+   "egg rolls",
+   "asian",
+   "pork",
+   "air fryer",
+   "finger food",
+   "game day"
+  ],
+  "serves": "8 egg rolls",
+  "time": "About 40 minutes",
+  "summary": "Crisp egg rolls with pork, cabbage, ginger and garlic. No deep frying.",
+  "source": {
+   "text": "Spend with Pennies",
+   "url": "https://www.spendwithpennies.com/air-fryer-egg-rolls/"
+  },
+  "ingredients": [
+   {
+    "items": [
+     "1 lb ground pork",
+     "2 garlic cloves, minced",
+     "1 tbsp grated fresh ginger",
+     "4 cups coleslaw mix, or finely chopped cabbage and carrots",
+     "2 tbsp soy sauce",
+     "2 green onions, sliced",
+     "8 wrappers for egg rolls",
+     "1 tbsp flour, mixed with a little water into a paste",
+     "Vegetable oil or cooking spray"
+    ]
+   }
+  ],
+  "steps": [
+   "Brown the pork in a skillet until no pink is left and drain it. Add the garlic and ginger for 1 minute.",
+   "Add the coleslaw mix and cook 5 to 6 minutes, until tender. Stir in the soy sauce and green onions.",
+   "Drain off any liquid and let the filling cool. Hot or wet filling makes soggy rolls that tear.",
+   "Set a wrapper like a diamond, with a point toward you. Put about ⅓ cup of filling in the middle. Fold the bottom point up over it, fold in both sides, and roll it up snugly. Seal the last point with the flour paste.",
+   "Brush or spray the rolls all over with oil. Air fry 3 or 4 at a time at 390°F for 8 minutes, turn, and cook 3 minutes more, until crisp and brown."
+  ],
+  "notes": [
+   "**Wrappers** are usually in the produce section, near the tofu. Keep the stack under a damp towel while you work.",
+   "**Serve with** sweet and sour sauce or hot mustard.",
+   "**Freezer:** Freeze on a tray first, then bag them.",
+   "**Cooling the filling is our added step.**"
+  ]
+ },
+ {
+  "slug": "fresh-shrimp-spring-rolls",
+  "section": "found",
+  "title": "Fresh Shrimp Spring Rolls",
+  "subtitle": "With Peanut Sauce",
+  "category": "Appetizers & Dips",
+  "tags": [
+   "spring rolls",
+   "asian",
+   "vietnamese",
+   "shrimp",
+   "seafood",
+   "finger food",
+   "summer"
+  ],
+  "serves": "10 rolls",
+  "time": "About 35 minutes",
+  "summary": "Shrimp, noodles, herbs and crunchy vegetables in soft rice paper. Served cold, not fried.",
+  "source": {
+   "text": "Jessica Gavin",
+   "url": "https://jessicagavin.com/fresh-shrimp-spring-rolls-with-peanut-dipping-sauce"
+  },
+  "ingredients": [
+   {
+    "name": "Spring rolls",
+    "items": [
+     "6 oz thin rice noodles",
+     "10 jumbo raw shrimp, peeled and deveined",
+     "10 round rice paper wrappers",
+     "5 leaves Boston lettuce, halved",
+     "1 cup shredded carrots",
+     "1 cup shredded red cabbage",
+     "1 cup bean sprouts",
+     "20 mint leaves",
+     "½ cup cilantro leaves"
+    ]
+   },
+   {
+    "name": "Peanut sauce",
+    "items": [
+     "½ cup hoisin sauce",
+     "¼ cup peanut butter",
+     "¼ cup water",
+     "1 tbsp rice vinegar",
+     "1 tbsp chopped peanuts"
+    ]
+   }
+  ],
+  "steps": [
+   "Boil the noodles 4 to 6 minutes, or as the package says. Drain and rinse with cold water.",
+   "Boil the shrimp 1 to 1½ minutes, until pink and no longer see-through in the middle. Give big ones a little longer. Drain, chill and slice in half lengthwise.",
+   "Whisk the sauce ingredients, saving the peanuts for the top. Thin with more water if you like.",
+   "Dip one rice paper in cool water 15 to 20 seconds and lay it on a damp towel. It will still feel a little stiff, but it softens as you work.",
+   "Lay lettuce over the bottom third. Add 2 to 3 tbsp noodles and a little carrot, cabbage and sprouts.",
+   "Roll halfway, fold in the sides, and lay 2 shrimp halves and a few herb leaves along the crease. Keep rolling, snugly, to the end. Set it seam side down."
+  ],
+  "notes": [
+   "**Eat them soon.** They’re best within an hour or two. You can wrap each one in plastic and chill up to a day, but the rice paper gets firm.",
+   "**Your first one may tear.** That usually means it soaked too long.",
+   "**Allergies:** The sauce has peanuts."
+  ]
+ },
+ {
+  "slug": "southwest-egg-rolls",
+  "section": "found",
+  "title": "Southwest Egg Rolls",
+  "subtitle": "With Avocado Ranch",
+  "category": "Appetizers & Dips",
+  "tags": [
+   "egg rolls",
+   "tex-mex",
+   "southwest",
+   "chicken",
+   "air fryer",
+   "finger food",
+   "game day"
+  ],
+  "serves": "12 egg rolls",
+  "time": "About 30 minutes",
+  "summary": "Chicken, beans, corn and cheese in a crisp wrapper, with a creamy avocado dip.",
+  "source": {
+   "text": "Persnickety Plates",
+   "url": "https://www.persnicketyplates.com/wprm_print/southwestern-egg-rolls-recipe"
+  },
+  "ingredients": [
+   {
+    "name": "Egg rolls",
+    "items": [
+     "1½ cups finely chopped cooked chicken",
+     "1 cup shredded Colby Jack",
+     "½ cup corn, drained",
+     "½ cup black beans, rinsed and drained",
+     "½ cup chopped baby spinach",
+     "¼ cup diced red bell pepper",
+     "1 tbsp diced pickled jalapeño",
+     "1½ tbsp taco seasoning",
+     "1 tsp onion powder",
+     "12 wrappers for egg rolls",
+     "Olive oil spray"
+    ]
+   },
+   {
+    "name": "Avocado ranch",
+    "items": [
+     "1 small avocado, mashed smooth",
+     "½ cup sour cream",
+     "¼ cup buttermilk",
+     "1 tbsp dry ranch seasoning"
+    ]
+   }
+  ],
+  "steps": [
+   "Stir the dip ingredients until smooth and chill.",
+   "Mix all the filling ingredients.",
+   "Set a wrapper like a diamond and wet the edges with water. Put about 2 tbsp of filling in the middle. Fold the bottom point up, tuck in the sides and roll tightly.",
+   "Spray with oil. Air fry 5 or 6 at a time at 390°F for 6 minutes. Turn, spray again and cook 4 minutes more, until golden.",
+   "Cut in half and serve with the dip."
+  ],
+  "notes": [
+   "**Leftovers** keep 3 days. Crisp them in the air fryer at 350°F for about 5 minutes."
+  ]
+ },
+ {
+  "slug": "pulled-pork-egg-rolls",
+  "section": "found",
+  "title": "Pulled Pork Egg Rolls",
+  "subtitle": "With Tangy White Sauce",
+  "category": "Appetizers & Dips",
+  "tags": [
+   "egg rolls",
+   "southern",
+   "pork",
+   "air fryer",
+   "leftovers",
+   "finger food",
+   "game day"
+  ],
+  "serves": "12 egg rolls",
+  "time": "About 30 minutes",
+  "summary": "Leftover pulled pork, coleslaw and cheese in a crisp wrapper.",
+  "source": {
+   "text": "I Am Homesteader",
+   "url": "https://iamhomesteader.com/pulled-pork-egg-rolls/"
+  },
+  "ingredients": [
+   {
+    "name": "Egg rolls",
+    "items": [
+     "3 cups shredded pulled pork",
+     "½ cup barbecue sauce",
+     "1½ cups coleslaw, drained",
+     "1½ cups shredded Monterey Jack",
+     "12 wrappers for egg rolls",
+     "Cooking spray"
+    ]
+   },
+   {
+    "name": "White sauce",
+    "items": [
+     "½ cup mayonnaise",
+     "3 tbsp cider vinegar",
+     "½ tsp Worcestershire sauce",
+     "¼ tsp prepared horseradish",
+     "¼ tsp salt",
+     "¼ tsp black pepper",
+     "¼ tsp garlic salt",
+     "¼ tsp onion powder",
+     "¼ tsp cayenne"
+    ]
+   }
+  ],
+  "steps": [
+   "Stir the sauce ingredients together and chill.",
+   "Warm the pork until steaming hot, then let it cool a little, since the egg rolls cook fast.",
+   "On each wrapper, put a heaping tablespoon of coleslaw, ¼ cup pork, 2 tsp barbecue sauce and a heaping tablespoon of cheese.",
+   "Wet the edges. Fold the bottom corner over the filling, fold in the sides, roll tightly and press to seal.",
+   "Heat the air fryer to 400°F. Spray the rolls and cook in one layer 2 to 3 minutes. Turn, spray and cook 2 to 3 minutes more, until golden and hot inside."
+  ],
+  "notes": [
+   "**No air fryer?** Bake at 425°F about 20 minutes, turning halfway.",
+   "**Uses up** the Slow Cooker Pulled Pork.",
+   "**Warming the pork first is our added step.**"
+  ]
  }
 ]);
 })();

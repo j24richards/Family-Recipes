@@ -628,12 +628,12 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#8e5328;--accent-soft:#f1
 <script src="cards21.js?v=20261127"></script>
 <script src="own-recipes.js?v=20261224g"></script>
 <script src="veggies.js?v=20261224"></script>
-<script src="mains.js?v=20261224"></script>
+<script src="mains.js?v=20261224b"></script>
 <script src="family.js?v=20261127"></script>
 <script src="gluten-free.js?v=20261127"></script>
 <script src="people.js?v=20261127"></script>
 <script src="serves-est.js?v=20261224"></script>
-<script src="holiday-tags.js?v=20261224f"></script>
+<script src="holiday-tags.js?v=20261224g"></script>
 <script src="card-estimates.js?v=20261224b"></script>
 <script src="safety-notes.js?v=20261224"></script>
 <script>
@@ -3023,7 +3023,7 @@ function askFinder(q, toks){
   soft.forEach(s => { const l2 = list.filter(r => easeTags(r).some(t=>t.key===s[0])); if (l2.length) { list = l2; mods.push(s[1]); } else softNote += (softNote?', ':'') + s[1]; });
   let relaxed = false, results = list;
   const wre = w => { const x = w.replace(/[^a-z0-9]/g,''); return new RegExp('\\b' + x + (x.length < 4 ? '(?:s|es)?\\b' : '')); }; // "ham" should not find "hamburg"
-  const test = (r, w) => wre(w).test(TS_TEXT(r) + ' ' + ING_TEXT(r));
+  const test = (r, w) => wre(w).test(TS_TEXT(r) + ' ' + (r.subtitle||'').toLowerCase() + ' ' + (r.tags||[]).join(' ').toLowerCase() + ' ' + ING_TEXT(r));
   if (ing.length) {
     results = list.filter(r => ing.every(w => test(r, w)));
     if (!results.length && ing.length > 1) { results = list.map(r => [r, ing.filter(w => test(r, w)).length]).filter(x => x[1] >= Math.max(1, ing.length - 1)).sort((a,b)=>b[1]-a[1]).map(x=>x[0]); relaxed = true; }
@@ -3043,7 +3043,7 @@ function askFinder(q, toks){
   return {results, ing, mods, relaxed, softNote};
 }
 function askAnswer(raw){
-  const q = raw.toLowerCase().replace(/[“”]/g,'"').replace(/[’‘]/g,"'").trim();
+  const q = raw.toLowerCase().replace(/[“”]/g,'"').replace(/[’‘]/g,"'").trim().replace(/\b(mexican|tex-?mex|southern|cajun|creole|asian|chinese|italian)[ -](food|foods|cooking|cuisine|style|flavors?)\b/g,'$1');
   const toks = askTokens(q), cards = [];
   const conv = askConvert(q) || askScale(q);
   if (conv) cards.push(conv);
