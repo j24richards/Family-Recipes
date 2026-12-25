@@ -355,7 +355,7 @@ header.site .secnav{display:flex;justify-content:flex-start;gap:4px;height:auto;
 /* shopping */
 .shop-group{margin-bottom:18px}
 .shop-group h3{display:flex;justify-content:space-between;align-items:center;font-family:Fraunces,Georgia,serif;text-transform:none;letter-spacing:0;font-size:1.05rem;color:var(--ink)}
-.linkbtn{background:none;border:0;color:var(--accent);font-size:.85rem;padding:0}
+.linkbtn{background:none;border:0;color:var(--accent);font-size:.85rem;padding:7px 2px}.sheet:focus{outline:none}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;padding:24px 0 40px}
 .install{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 18px;color:var(--ink);font-size:.92rem}
 .install[hidden]{display:none}
@@ -714,6 +714,10 @@ function searchScore(r, terms){
     total += sc; kinds.push(sc >= 10 ? 'title' : sc === 6 ? 'who' : sc === 4 ? 'ing' : 'rest');
   }
   searchScore.kind = kinds.every(k=>k==='title') ? 'title' : kinds.includes('who') ? 'who' : kinds.includes('ing') ? 'ing' : 'rest';
+  // Best fits first: the exact name, then names that contain the whole search, then short names mostly about it.
+  if (searchScore.kind === 'title') { const q = terms.join(' '), w = title.match(/[a-z\u00c0-\u024f0-9]+/g) || [];
+    if (w.join(' ') === q) total += 20; else if (terms.length > 1 && title.includes(q)) total += 4;
+    if (w.length && q.split(' ').length / w.length >= .5) total += 1; }
   return total;
 }
 // ---- Spelling help: a word that finds nothing is swapped for the closest word used in the recipes ----
@@ -782,8 +786,17 @@ function searchTerms(q, pool){
   // Keep the phrase after all if the separate words would find fewer recipes.
   const count = t => pool.reduce((n, r) => n + (searchScore(r, t) > 0 ? 1 : 0), 0);
   if (words.length > 1 && terms.length && count([searchTerms.shown]) > count(terms)) return [searchTerms.shown];
+  // Nothing has every word? Drop words like "easy" or "dinner", then try leaving out one word.
+  if (terms.length > 1 && !count(terms)) {
+    const core = terms.filter(w => !GENERIC.has(w));
+    if (core.length && core.length < terms.length && count(core)) { searchTerms.shown = core.join(' '); return core; }
+    const use = core.length > 1 ? core : terms;
+    const best = use.map((w, i) => use.filter((x, j) => j !== i)).map(t => [t, count(t), Math.max(...pool.map(r => searchScore(r, t)))]).filter(x => x[1]).sort((a, b) => b[2] - a[2] || a[1] - b[1])[0];
+    if (best) { searchTerms.shown = best[0].join(' '); return best[0]; }
+  }
   return terms.length ? terms : fixed;
 }
+const GENERIC = new Set('easy quick simple best good great recipe recipes dinner dinners supper lunch breakfast meal meals side sides dish dishes idea ideas homemade healthy family favorite classic fast weeknight night make made'.split(' '));
 const spellNote = () => { const q = String(state.q).toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/\s+/g,' ').trim(); return searchTerms.shown && searchTerms.shown !== q ? `<p class="spell" role="status">Nothing matched “${esc(q)}”, so this shows <strong>${esc(searchTerms.shown)}</strong>.</p>` : ''; };
 // Wait for a short pause in typing before searching, so each letter doesn't redraw the list.
 const pause = (fn, ms) => { let t; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; };
@@ -2163,13 +2176,35 @@ function favoritesPage(){
 
 // ---- Pop-up sheet used by collections and the meal plan ----
 function sheet(title, inner){
-  closeSheet();
+  const old = document.getElementById('sheet');
+  if (old) old.remove(); else { sheetFrom = document.activeElement; try { history.pushState({sheet:1}, ''); } catch(e) {} } // so the phone's back button closes the pop-up
   const d = document.createElement('div'); d.className = 'sheet-wrap'; d.id = 'sheet';
-  d.innerHTML = `<div class="sheet" role="dialog" aria-label="${esc(title)}"><div class="sheet-head"><h2>${esc(title)}</h2><button type="button" class="sheet-x" aria-label="Close">✕</button></div><div class="sheet-body">${inner}</div></div>`;
+  d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(title)}"><div class="sheet-head"><h2>${esc(title)}</h2><button type="button" class="sheet-x" aria-label="Close">✕</button></div><div class="sheet-body">${inner}</div></div>`;
   d.addEventListener('click', e => { if (e.target === d || e.target.closest('.sheet-x')) closeSheet(); });
-  document.body.appendChild(d); return d;
+  document.body.appendChild(d); d.firstElementChild.focus({preventScroll:true}); return d;
 }
-function closeSheet(){ const d = document.getElementById('sheet'); if (d) d.remove(); }
+let sheetFrom = null;
+// leaving = true (or a click event) when a link is about to open another page
+function closeSheet(leaving){
+  const d = document.getElementById('sheet'); if (!d) return; d.remove();
+  if (leaving) return;
+  if (sheetFrom && sheetFrom.isConnected) sheetFrom.focus({preventScroll:true});
+  if (history.state && history.state.sheet) history.back();
+}
+window.addEventListener('popstate', e => {
+  const open = document.getElementById('sheet'), here = !!(e.state && e.state.sheet);
+  if (open && !here) { open.remove(); if (sheetFrom && sheetFrom.isConnected) sheetFrom.focus({preventScroll:true}); }
+  else if (!open && here) history.back(); // skip the spot a pop-up left behind
+});
+document.addEventListener('keydown', e => {
+  const d = document.getElementById('sheet'); if (!d) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeSheet(); return; }
+  if (e.key !== 'Tab') return;
+  const f = [...d.querySelectorAll('button,a[href],input,select,textarea')].filter(x => x.offsetParent); if (!f.length) return;
+  const a = document.activeElement, first = f[0], last = f[f.length-1];
+  if (e.shiftKey && (a === first || !f.includes(a))) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && (a === last || !d.contains(a))) { e.preventDefault(); first.focus(); }
+});
 function toast(msg){ let t = document.getElementById('toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 2200); }
 
 // ---- Collections (named lists, saved on this device) ----
@@ -2576,12 +2611,15 @@ function ingredientsPage(key){
 }
 
 // ---- 6. You might also like ----
+const NAME_SKIP = new Set('with and the for from baked roasted grilled easy style sauce creamy fresh quick best simple classic good homemade sauteed sautéed fried mixed cream sweet salad soup casserole cake cookies bread hot cold in of la au bites fryer air three ways one two bowl bowls supreme special famous old fashioned dough dill'.split(' '));
+const nameWords = r => r._nw || (r._nw = [...new Set((r.title.toLowerCase().replace(/sweet potato/g, 'sweetpotato').match(/[a-z\u00c0-\u024f]{3,}/g) || []).map(w => w.replace(/ies$/, 'y').replace(/oes$/, 'o').replace(/s$/, '')).filter(w => !NAME_SKIP.has(w) && !NAME_SKIP.has(w + 's')))]);
 function alsoLikeHtml(r){
   const mine = mainsOf(r), seed = [...r.slug].reduce((a,c)=>a*31+c.charCodeAt(0)|0, 7);
   const scored = R.filter(x => x !== r && x.slug !== r.slug && x.title !== r.title).map(x => {
     let sc = 0; if (x.category === r.category) sc += 2;
     const xm = mainsOf(x); mine.forEach(k => { if (xm.includes(k)) sc += 3; });
     if (x.credit && r.credit && x.credit === r.credit) sc += 2;
+    const tw = nameWords(x); sc += Math.min(2, nameWords(r).filter(w => tw.includes(w)).length) * 2.5;
     if (x.box && x.box === r.box) sc += .5;
     const h = [...x.slug].reduce((a,c)=>a*33+c.charCodeAt(0)|0, seed); return {x, sc: sc + ((h>>>0)%100)/1000};
   }).filter(o => o.sc >= 3).sort((a,b)=>b.sc-a.sc).slice(0,4).map(o=>o.x);
@@ -3141,7 +3179,7 @@ function micTest(){
 function route(){
   const h = location.hash.replace(/^#\/?/, '');
   document.title = 'Family Recipes';
-  app.classList.remove('home-searching'); closeSheet();
+  app.classList.remove('home-searching'); closeSheet(true);
   const tab = h==='' ? 'home' : h==='search' ? 'search' : h.startsWith('box-') ? 'boxes' : (h==='favorites'||h.startsWith('collections')) ? 'favorites' : h==='shopping' ? 'shopping' : '';
   document.querySelectorAll('.tabbar a').forEach(a => a.setAttribute('aria-current', a.dataset.tab===tab ? 'page' : 'false'));
   if(h === 'search') { home(); const qi = document.getElementById('q'); if (qi) { qi.focus(); qi.scrollIntoView({block:'center'}); } updateShopCount(); updateFavCount(); return; }
