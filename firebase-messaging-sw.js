@@ -35,7 +35,7 @@ self.addEventListener('fetch', event => {
     const saved = () => cache.match(req).then(hit => hit || cache.match(req, { ignoreSearch: true })).then(hit => hit || (req.mode === 'navigate' ? cache.match('index.html', { ignoreSearch: true }).then(x => x || cache.match('./')) : null));
     const net = fetch(req).then(res => {
       if (res && res.ok && res.type === 'basic') {
-        const copy = res.clone(), copy2 = req.mode === 'navigate' ? res.clone() : null;
+        const copy = res.clone(), copy2 = req.mode === 'navigate' && /\/(?:index\.html)?$/.test(url.pathname) ? res.clone() : null; // only the real home page, not admin.html or the r/ share pages
         event.waitUntil((async () => {
           try { await cache.delete(req, { ignoreSearch: true }); await cache.put(req, copy); if (copy2) await cache.put('index.html', copy2); } catch (e) {}
         })());
@@ -51,7 +51,11 @@ self.addEventListener('fetch', event => {
     // Slow signal: after 5 seconds use the saved copy if there is one, otherwise keep waiting for the network.
     const slow = new Promise(resolve => setTimeout(resolve, 5000)).then(() => saved()).then(hit => hit || net);
     try { return await Promise.race([net, slow]); }
-    catch (e) { const hit = await saved(); if (hit) return hit; throw e; }
+    catch (e) {
+      // A texted recipe link (r/<name>.html) opened with no signal: go to the recipe in the saved copy.
+      const sp = req.mode === 'navigate' && url.pathname.match(/^(.*\/)r\/([a-z0-9-]+)\.html$/);
+      if (sp) return Response.redirect(url.origin + sp[1] + '#/recipe/' + sp[2], 302);
+      const hit = await saved(); if (hit) return hit; throw e; }
   })());
 });
 

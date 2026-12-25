@@ -2496,8 +2496,12 @@ function freezeHtml(r){
 }
 
 // ---- Recipe page: More sheet and Tips & notes ----
+// Each recipe has a small page at r/<slug>.html so a texted link shows its own name and description.
+// A recipe that doesn't have one yet still shares the regular link.
 function moreSheet(r){
-  const slug = r.slug;
+  const slug = r.slug, base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  let shareUrl = base + '#/recipe/' + slug;
+  try { fetch(base + 'r/' + slug + '.html', { method: 'HEAD' }).then(x => { if (x.ok) shareUrl = base + 'r/' + slug + '.html'; }).catch(() => {}); } catch(e){}
   const d = sheet('More', `<div class="morelist">
     <button type="button" data-m="print">🖨️ <span>Print this recipe</span></button>
     <button type="button" data-m="share">📤 <span>Send to someone</span></button>
@@ -2512,7 +2516,7 @@ function moreSheet(r){
     else if (m === 'plan') planSheet(slug);
     else if (m === 'reset') { store.set('chk:'+slug, {}); closeSheet(); recipeKeepScroll(slug); toast('Check marks cleared'); }
     else if (m === 'share') {
-      const url = location.href.split('#')[0].split('?')[0] + '#/recipe/' + slug;
+      const url = shareUrl;
       try { if (navigator.share) { await navigator.share({ title: r.title, text: r.title + ' from our Family Recipes', url }); closeSheet(); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
       try { await navigator.clipboard.writeText(url); closeSheet(); toast('Link copied. Paste it in a text or email.'); } catch(e){ prompt('Copy this link:', url); }
     }
