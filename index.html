@@ -1620,7 +1620,7 @@ function recipe(slug){
       if (!m) return 0; let v = /^\d/.test(m[1]) ? parseFloat(m[1]) : NUM_WORDS[m[1]]; if (!v) return 0; if (m[2] || m[4]) v += .5;
       const u = m[3]; return Math.round(v * (/^h/.test(u) ? 3600 : /^s/.test(u) ? 1 : 60)); }
     function stepDuration(n){ const s = steps[n] || ''; const m = s.match(/(\d+(?:\s*[½¼¾])?)\s*(?:(?:to|-|–|or)\s*(\d+)\s*)?(minutes?|mins?\.?|hours?|hrs?\.?)\b/i); if (!m) return 0;
-      const f = {'½':.5,'¼':.25,'¾':.75}; const raw = (m[2] || m[1]).trim(); const mm = raw.match(/^(\d+)?\s*([½¼¾])?$/); const v = mm ? (+(mm[1]||0) + (f[mm[2]]||0)) : parseFloat(raw); return Math.round(v * (/^h/i.test(m[3]) ? 3600 : 60)); }
+      const f = {'½':.5,'¼':.25,'¾':.75}; const raw = m[1].trim(); const mm = raw.match(/^(\d+)?\s*([½¼¾])?$/); const v = mm ? (+(mm[1]||0) + (f[mm[2]]||0)) : parseFloat(raw); return Math.round(v * (/^h/i.test(m[3]) ? 3600 : 60)); }
     function timerCmd(t){
       if (!/\btimers?\b|\btime left\b|\bhow much time\b|\bhow long (?:is )?left\b/.test(t)) return false;
       if (/\b(stop|cancel|clear|end|turn off|silence|kill)\b/.test(t)) { if (!TIMERS.length) { speak('There are no timers running.'); return true; }
@@ -1753,7 +1753,7 @@ function shopParse(it){
   if (/^\d+\s*-\s*(?:to|or)\s*\d/i.test(raw) || /^[\d¼½¾⅓⅔⅛ ]+\+ ?[\d¼½¾⅓⅔⅛]/.test(raw) || /^\S+ (?:eggs?|carrots|grapefruit|pounds?|lbs?\.?) (?:plus|or|and) \d/i.test(raw)) return {q:null, fam:'', unit:'', name:raw, key:raw.toLowerCase()};
   const segs = s.split('(')[0].split(/,|;/).map(x => x.toLowerCase().replace(/\bmarg\.?(?=\s|$)/g,'margarine').replace(/^of\s+/,'').replace(SHOP_DROP,' ').replace(/[.&]/g,' ').replace(/^\s*(and|or)\b/,'').replace(/\s+/g,' ').trim());
   let name = segs.find(x => x) || '';
-  const key = name.split(' ').map(w => w.replace(/ies$/,'y').replace(/(ch|sh|ss|x)es$/,'$1').replace(/oes$/,'o').replace(/s$/,'')).join(' ');
+  const key = name.split(' ').map(w => w.replace(/ies$/,'y').replace(/(ch|sh|ss|x)es$/,'$1').replace(/oes$/,'o').replace(/s$/,'').replace(/^leave$/,'leaf')).join(' ');
   return {q, fam, unit, name: name || String(it), key: key || String(it).toLowerCase()};
 }
 function shopAmount(q, fam, unit){
@@ -1762,10 +1762,10 @@ function shopAmount(q, fam, unit){
   const um = unit.match(/^(\S+)( \(.*)?$/); // "can (14 oz)" -> "2 cans (14 oz)"
   return fmtQty(q) + (um ? ' ' + um[1] + (q > 1 && !/s$/.test(um[1]) ? (/(ch|sh|x)$/.test(um[1]) ? 'es' : 's') : '') + (um[2] || '') : '');
 }
-const shopPlural = (name, q) => q > 1 && !/s$/.test(name) ? name.replace(/(\w+)$/, w => /[^aeiou]y$/.test(w) ? w.slice(0,-1) + 'ies' : /(ch|sh|x)$/.test(w) ? w + 'es' : w + 's') : name;
+const shopPlural = (name, q) => q > 1 && /^(clove|sprig|piece|drop|slice|pinch|dash|strip) /.test(name) ? name.replace(/^\S+/, w => w + (/sh$|ch$/.test(w) ? 'es' : 's')) : q > 1 && !/s$|s in |\b(?:slices?|sprigs?|drops?|dash(?:es)?|pieces?|pinch(?:es)?|ground|dried) |(?:oregano|parsley|basil|thyme|prosciutto|garlic|bok choy)$/.test(name) ? name.replace(/([a-zñ]+)(?= in |$)/i, w => (NOUNS.find(n => n[0] === w) || [])[1] || (/[^aeiou]y$/.test(w) ? w.slice(0,-1) + 'ies' : /(ch|sh|x)$/.test(w) ? w + 'es' : w + 's')) : name;
 function shopCombined(slugs){
   const groups = new Map();
-  slugs.forEach(s => { const r = R.find(x => x.slug === s); if (!r) return; const k = shopK(s); r.ingredients.flatMap(g => g.items).forEach(it => { if (/^\s*$/.test(it)) return; const p = shopParse(it); if (p.q !== null) p.q *= k;
+  slugs.forEach(s => { const r = R.find(x => x.slug === s); if (!r) return; const k = shopK(s); r.ingredients.flatMap(g => g.items).forEach(it => { if (/^\s*$/.test(it)) return; const p = shopParse(it); if (/^(?:(?:boiling|ice|tap|lukewarm|very) )*water$/.test(p.name)) return; /* nobody shops for water */ if (p.q !== null) p.q *= k;
     let g = groups.get(p.key); if (!g) { g = {name: p.name, amts: {}, loose: [], from: new Set(), lines: []}; groups.set(p.key, g); }
     g.from.add(r.title); g.lines.push(shopLine(it, k) + ' (' + r.title + ')');
     if (p.q !== null) { const k = p.fam + '|' + p.unit; g.amts[k] = (g.amts[k] || 0) + p.q; } else g.loose.push(shopLine(it, k)); }); });
@@ -1865,6 +1865,15 @@ function cupText(v, abbr){
   const base = [.75, .5, .25, 0].find(x => x <= f + .01), cups = whole + base, tb = (f - base) * 16;
   return `${fmtQty(cups)} ${abbr ? 'c' : (cups > 1 ? 'cups' : 'cup')}` + (tb > .2 ? ` + ${fmtQty(tb)} tbsp` : '');
 }
+// "3 medium yellow onion, chopped" → onions; "1 garlic cloves" → clove. Only plain counted foods, never "1 cup onion".
+const NOUNS = [['onion','onions'],['pepper','peppers'],['clove','cloves'],['leaf','leaves'],['carrot','carrots'],['tomato','tomatoes'],['cucumber','cucumbers'],['orange','oranges'],['banana','bananas'],['shallot','shallots'],['potato','potatoes'],['stalk','stalks'],['rib','ribs'],['avocado','avocados'],['chile','chiles'],['chili','chilies'],['jalapeño','jalapeños'],['scallion','scallions'],['eggplant','eggplants'],['parsnip','parsnips'],['turnip','turnips'],['pear','pears'],['peach','peaches'],['lemon','lemons'],['lime','limes'],['apple','apples'],['breast','breasts'],['chicken','chickens'],['fillet','fillets'],['tortilla','tortillas'],['wrapper','wrappers'],['bun','buns'],['strip','strips'],['cube','cubes'],['packet','packets'],['shell','shells'],['crust','crusts'],['bulb','bulbs'],['loaf','loaves'],['leek','leeks'],['beet','beets']];
+const NOT_COUNTED = /\b(cups?|c|tsps?|tbsps?|lbs?|oz|pounds?|ounces?|teaspoons?|tablespoons?|qts?|quarts?|pints?|sticks?|cans?|pkgs?|packages?|box(?:es)?|jars?|bags?|envelopes?|dash(?:es)?|pinch(?:es)?|bottles?|cartons?|gallons?|bunch(?:es)?|heads?|slices?|sprigs?|containers?|recipes?|batch(?:es)?|t|g|ml|inch|of|and|or|to|bell)\b/i;
+function nounForm(rest, many, wasMany){
+  const m = rest.match(/^(\s+)((?:[a-zé-]+ ){0,4}?)([a-zñ]+)(?=\s*(?:,|\(|$|†))/i); if (!m) return rest;
+  if (NOT_COUNTED.test(m[2].replace(/\bbell\b/i, ''))) return rest;
+  const n = NOUNS.find(x => x[many ? 0 : 1] === m[3].toLowerCase()); if (!n || (!many && !wasMany)) return rest;
+  return m[1] + m[2] + n[many ? 1 : 0] + rest.slice(m[0].length);
+}
 function scaleItem(it, k){
   if (k === 1) return it;
   // "3- to 4-lb pot roast" is a size, not a count; twice as much is two roasts
@@ -1909,6 +1918,8 @@ function scaleItem(it, k){
     const m = rest.slice(cw.length).match(new RegExp('^(' + many + '|' + one + ')(?![a-z])' + (PRODUCE.test(one) ? '(?=\\s*(?:,|\\(|$|or\\b|†)|\\s+(?:fresh|of)\\b)' : ''), 'i')); // "1 lemon, sliced" but not "8 lemon slices"
     if (m) { rest = cw + (plural ? many : one) + rest.slice(cw.length + m[0].length); break; }
   }
+  if (Math.abs(v) <= 1 + 1e-9 && !r) rest = rest.replace(/^(\s+)lbs(?=[\s.,]|$)/i, '$1lb').replace(/^(\s+)pounds(?=[\s,]|$)/i, '$1pound');
+  rest = nounForm(rest, plural, a.v > 1 || !!r);
   rest = scaleInner(rest, k);
   if (/^\s+(?:[a-z-]+\s+)?egg/i.test(rest) && Math.abs(v - Math.round(v)) > .01) rest += ' (beat, then use part)';
   return out + rest;
@@ -2281,9 +2292,9 @@ function timerBtns(step){
   const out = [], re = /(\d+(?:\s*[½¼¾])?|[½¼¾])\s*(?:(?:to|-|–|or)\s*(\d+)\s*)?(minutes?|mins?\.?|hours?|hrs?\.?)\b/gi; let m;
   const num = x => { x = String(x).trim(); const f = {'½':.5,'¼':.25,'¾':.75}; const mm = x.match(/^(\d+)?\s*([½¼¾])?$/); return mm ? (+(mm[1]||0) + (f[mm[2]]||0)) : +x; };
   while ((m = re.exec(step)) && out.length < 3) {
-    const v = num(m[2] || m[1]); if (!v) continue;
+    const v = num(m[1]); if (!v) continue; // for "9 to 12 minutes", ring at 9 so it can be checked before it overcooks
     const secs = Math.round(v * (/^h/i.test(m[3]) ? 3600 : 60)); if (secs < 30 || secs > 6*3600) continue;
-    const label = (m[2] || m[1]).trim() + ' ' + (/^h/i.test(m[3]) ? (v<=1?'hour':'hours') : 'min');
+    const label = m[1].trim() + ' ' + (/^h/i.test(m[3]) ? (v<=1?'hour':'hours') : 'min');
     out.push(`<button type="button" class="timer-btn" data-timer="${secs}" data-label="${esc(label)}">⏱ ${esc(label)}</button>`);
   }
   return out.length ? `<span class="timers">${out.join('')}</span>` : '';
@@ -2363,7 +2374,7 @@ function toUnits(t){
 }
 function toTemp(t){
   if (store.get('units','us') !== 'metric') return t;
-  return t.replace(/\b(2[0-9]{2}|[34][0-9]{2}|500)\s*(°\s*F?|º\s*F?|degrees(?:\s*F)?|F\b)/g, (all, n) => all + ' (' + (Math.round((n-32)*5/9/5)*5) + '°C)')
+  return t.replace(/\b(1[0-9]{2})\s*°\s*F\b/g, (all, n) => all + ' (' + Math.round((n-32)*5/9) + '°C)').replace(/\b(2[0-9]{2}|[34][0-9]{2}|500)\s*(°\s*F?|º\s*F?|degrees(?:\s*F)?|F\b)/g, (all, n) => all + ' (' + (Math.round((n-32)*5/9/5)*5) + '°C)')
           .replace(/\b(at|oven to|oven at|preheat to|preheat oven to|heat oven to|bake at)\s+(2[0-9]{2}|[34][0-9]{2}|500)\b(?!\s*(°|º|degrees|F\b))/gi, (all, w, n) => all + '°F (' + (Math.round((n-32)*5/9/5)*5) + '°C)');
 }
 
@@ -2402,12 +2413,18 @@ function minutesIn(r){
   return tot;
 }
 const EASE = { quick:{label:'⚡ Quick', name:'Quick (about 30 minutes)'}, easy:{label:'👍 Easy', name:'Easy (few ingredients and steps)'}, ahead:{label:'🕒 Make-ahead', name:'Make-ahead'}, freezer:{label:'❄️ Freezer-friendly', name:'Freezer-friendly'}, crowd:{label:'👨‍👩‍👧‍👦 Feeds a crowd', name:'Feeds a crowd (10 or more)'} };
+// "About 1 hour 10 minutes" → 70; "About 15 to 25 minutes" → 25. 0 when the recipe doesn't say.
+function statedMins(t){
+  let tot = 0; String(t||'').toLowerCase().replace(/(\d+)?\s*([½¼¾])?(?:\s*(?:to|-|–)\s*(\d+)\s*([½¼¾])?)?\s*(hours?|minutes?|min\b)/g, (m0, a, f, b, g, u) => { const v = b || g ? (+b||0) + (UF[g]||0) : (+a||0) + (UF[f]||0); tot += u[0] === 'h' ? v*60 : v; return ''; });
+  return tot;
+}
 function easeTags(r){
   if (r._ease) return r._ease;
   const ni = (r.ingredients||[]).flatMap(g=>g.items).length, ns = (r.steps||[]).length, all = (r.steps||[]).concat(r.notes||[]).join(' ').toLowerCase(), mins = minutesIn(r);
   const out = [];
+  const stated = statedMins(r.time);
   const slow = /overnight|refrigerate|chill|marinate|let rise|rise until|freeze|hours/.test(all);
-  if (ns && ns <= 6 && ni <= 10 && mins <= 30 && !slow && !['Gifts from the Kitchen','Kitchen Tips','Jams, Pickles & Relishes','Drinks'].includes(r.category)) out.push({key:'quick', label:EASE.quick.label});
+  if ((stated ? stated <= 30 : ns && ns <= 6 && ni <= 10 && mins <= 30 && !slow) && !['Gifts from the Kitchen','Kitchen Tips','Jams, Pickles & Relishes','Drinks'].includes(r.category)) out.push({key:'quick', label:EASE.quick.label});
   if (ns && ns <= 4 && ni <= 7) out.push({key:'easy', label:EASE.easy.label});
   if (/overnight|make ahead|make-ahead|day ahead|can be made|freezes well|freeze|refrigerate (?:several|for|until|overnight)|chill (?:several|for|overnight)/.test(all)) out.push({key:'ahead', label:EASE.ahead.label});
   if (freezeInfo(r)) out.push({key:'freezer', label:EASE.freezer.label});
@@ -2483,20 +2500,47 @@ function tipsHtml(r, slug){
 }
 
 // ---- Make it a meal (pairings) ----
+// Things filed under sides or desserts that aren't one on their own.
+const NOT_SIDE = /jelly|relish|sauce|dressing|marinade|conserve|chutney|spread|butter\b|croutons|stuffing|bread bowls?|tofu|main dish|pickle|vinaigrette|topping|seasoning|\boil\b|\bmix\b|friendship|bishops|raspberry rave|rhubarb/i;
+const SWEET_BREAD = /banana|pumpkin|cranberry|scone|muffin|doughnut|donut|sweet|coffee|zucchini|date|apple|berry|nut\b|ginger|lemon|orange|cinnamon|raisin|sticky|chocolate|pineapple|pizza|tea bread|bunny|cocoa|peach|poppy|crescents?/i;
+const NOT_DESSERT = /sauce|frosting|icing|filling|glaze|crust|topping|syrup|play dough|coating|\bmix\b|\bjam\b|pastry$|grilled cheese|safe meringue|knox blox|chilled .*soup|walnuts$|pecans$|sugared nuts|pops(?:icles)?\b|squash pudding|coffee cake|chanukah|shamrock|birthday|gelatin/i;
+// Filed with the mains, but served as a side or used in something else.
+const NOT_MAIN = /topping|\bstock\b|soup mix|fruit soup|blueberry-orange|creamed onions|country potatoes|potato puff|baked beans|^rice pilaf$|^mixed rice pilaf|basmati|^(?:brown|orange|far east|mideastern style|rizotte) rice|rice noodle pilaf|lemon barley|^couscous/i;
+const STARCH = /potato|\brice\b|barley|risotto|pilaf|macaroni|\bpasta\b|ziti|kugel|noodles?|home fries|bulgur|quinoa|polenta/i;
+const VEG = /potato|cabbage|slaw|broccoli|zucchini|squash|corn(?!ed)|carrot|tomato|onion|spinach|eggplant|cauliflower|beans?\b|mushroom|turnip|pepper|leek|kale|apple/gi;
+// Main dish → words that make a side or dessert a better match.
+const PAIR_FIT = [
+  [/mexican|tex-mex|tacos?\b|burrito|enchilada|fajita|carnitas|tamale|chilaquiles|quesadilla/, /corn|rice|bean|guacamole|avocado|salsa|slaw|south-of/, /lime|lemon|pineapple|mango|chocolate|caramel/],
+  [/southern|cajun|gumbo|fried chicken|barbec|pulled pork|bbq|ribs/, /slaw|corn|bean|greens|cabbage|potato salad|kale|sweet potato|biscuit/, /peach|pecan pie|cobbler|apple|banana|key lime/],
+  [/italian|parmesan|parmigiana|spaghetti|lasagn|ravioli|cacciatore|scampi/, /salad|broccoli|spinach|zucchini|eggplant|garlic|green bean/, /ricotta|almond|lemon|biscotti|chocolate|cheesecake/],
+  [/asian|teriyaki|chinese|thai|stir.?fr|soy|ginger|sesame/, /rice|spinach|slaw|cucumber|green bean|broccoli|snow pea/, /lemon|orange|almond|ginger|pineapple|coconut/],
+  [/turkey|ham\b|pot roast|roast|meat ?loaf|pork chop|stew|corned beef/, /potato|carrot|green bean|squash|turnip|brussels|beets|peas|corn|biscuit/, /apple|pumpkin|pecan pie|crisp|gingerbread|bread pudding/]
+];
+const PAIR_SANDWICH = [null, /salad|slaw|fries|onion rings/, /cookie|brownie|bars?\b|apple/];
+const PAIR_FISH = [null, /slaw|lemon|potato|asparagus|green bean|salad|corn|peas|rice/, /lemon|lime|blueberry|strawberry|raspberry/];
 const MAIN_CATS = ['Chicken & Turkey','Beef, Pork & Ham','Fish & Seafood','Casseroles & Main Dishes','Pasta & Rice','Sandwiches & Pizza','Soups & Stews'];
 const SIDE_CATS = ['Vegetables & Sides','Salads & Dressings','Breads & Muffins','Pasta & Rice'];
 function pairings(r){
-  if (!MAIN_CATS.includes(r.category)) return null;
+  if (!MAIN_CATS.includes(r.category) || NOT_MAIN.test(r.title)) return null;
   const seed = [...r.slug].reduce((a,c)=>a*31+c.charCodeAt(0)|0, 11 + (MEAL_SPIN[r.slug]||0)*7919);
-  const best = cats => { const pool = R.filter(x => cats.includes(x.category) && x.slug !== r.slug && !/gift|tip/i.test(x.category));
-    return pool.map(x => { let sc = 0; if (x.credit && x.credit === r.credit) sc += 3; if (x.box && x.box === r.box) sc += 1; if (x.section === r.section) sc += 1; if (seasonInfo().re.test(x.title.toLowerCase())) sc += 1;
-      const h = [...x.slug].reduce((a,c)=>a*33+c.charCodeAt(0)|0, seed); return {x, sc: sc + ((h>>>0)%1000)/1000}; }).sort((a,b)=>b.sc-a.sc).slice(0,1).map(o=>o.x)[0]; };
-  const side = best(r.category==='Soups & Stews' ? ['Breads & Muffins','Salads & Dressings'] : r.category==='Pasta & Rice' ? ['Salads & Dressings','Breads & Muffins','Vegetables & Sides'] : SIDE_CATS), dessert = best(SWEETS);
+  const t = (r.title + ' ' + (r.tags||[]).join(' ')).toLowerCase(), month = new Date().getMonth();
+  const fit = PAIR_FIT.find(f => f[0].test(t)) || (r.category==='Fish & Seafood' ? PAIR_FISH : r.category==='Sandwiches & Pizza' ? PAIR_SANDWICH : null);
+  const best = (pool, want) => pool.map(x => { let sc = 0, n = x.title.toLowerCase(); if (x.credit && x.credit === r.credit) sc += .25; if (x.section === 'family') sc += .15; if (seasonInfo().re.test(n)) sc += .15; if (want && want.test(n)) sc += .55;
+      let h = [...x.slug].reduce((a,c)=>Math.imul(a^c.charCodeAt(0), 16777619), seed); h = Math.imul(h^(h>>>16), 0x85ebca6b); h = Math.imul(h^(h>>>13), 0xc2b2ae35); h ^= h>>>16; return {x, sc: sc + ((h>>>0)%1000)/1000}; }).sort((a,b)=>b.sc-a.sc).map(o=>o.x)[0];
+  const soup = r.category==='Soups & Stews', starchy = r.category==='Pasta & Rice' || /\b(rice|pasta|noodles?|spaghetti|linguine|lasagn[ae]|macaroni|ziti|grits|tacos?|burritos?|enchiladas?|rolls|sandwich|burgers?)\b/.test(t);
+  const hasStarch = STARCH.test(r.title) || /potato|\brice\b|noodles?|macaroni|spaghetti|linguine|pasta|lasagn[ae]|shells|orzo|\bziti\b|grits|barley|couscous/.test(ING_TEXT(r).replace(/rice (?:vinegar|wine)|potato (?:chips|starch)/g, '')) || /spaghetti|linguine|lasagn|fettuccine|tagliarini/i.test(r.title);
+  const veg = (r.title.match(VEG)||[]).map(v => v.toLowerCase()), birdOrHam = /chicken|turkey|pork|\bham\b/i.test(r.title);
+  const sides = R.filter(x => x.slug !== r.slug && !x.guide && (soup ? ['Breads & Muffins','Salads & Dressings'] : starchy ? ['Salads & Dressings','Vegetables & Sides'] : SIDE_CATS).includes(x.category) && !NOT_SIDE.test(x.title) && !MEATY.test(x.title) && !(hasStarch && STARCH.test(x.title)) && !(x.title.match(VEG)||[]).some(v => veg.includes(v.toLowerCase()))
+    && !(r.category==='Sandwiches & Pizza' && /mashed|mash\b|risotto|kugel|scalloped|delmonico|do-ahead|baked beans|pea beans|stuffed|pudding|cream/i.test(x.title))
+    && (birdOrHam || !/cranberries/i.test(x.title))
+    && !(x.category==='Breads & Muffins' && SWEET_BREAD.test(x.title)) && !(x.category==='Pasta & Rice' && !/rice|pilaf|noodles/i.test(x.title)));
+  const sweets = R.filter(x => SWEETS.includes(x.category) && x.category !== 'Frostings, Fillings & Sweet Sauces' && !NOT_DESSERT.test(x.title) && (month === 11 || !/christmas|eggnog|candy cane/i.test(x.title)));
+  const side = best(sides, fit && fit[1]), dessert = best(sweets, fit && fit[2]);
   return [side, dessert].filter(Boolean);
 }
 function mealHtml(r){
   const p = pairings(r); if (!p || !p.length) return '';
-  return `<section class="meal"><h2>🍽️ Make it a meal</h2><p class="hint">A side and a dessert from the family recipes that go nicely with this.</p>
+  return `<section class="meal"><h2>🍽️ Make it a meal</h2><p class="hint">A side and a dessert that go well with this. Tap “Show other ideas” for more.</p>
     <div class="meal-row"><div class="meal-item main"><span class="ml">Main</span><strong>${esc(r.title)}</strong></div>${p.map((x,i)=>`<a class="meal-item" href="#/recipe/${x.slug}"><span class="ml">${i===0 && !SWEETS.includes(x.category) ? (x.category==='Breads & Muffins'?'Bread':x.category==='Salads & Dressings'?'Salad':'Side') : 'Dessert'}</span><strong>${esc(x.title)}</strong>${x.credit?`<span class="muted">${esc(x.credit)}</span>`:''}</a>`).join('')}</div>
     <div class="actions"><button class="btn" id="mealShop">🛒 Add the whole meal to my list</button><button class="btn" id="mealPlan">📅 Plan the whole meal</button><button class="btn" id="mealOther">🔄 Show other ideas</button></div></section>`;
 }
