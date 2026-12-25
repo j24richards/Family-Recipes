@@ -3,6 +3,47 @@
 (function(){
 window.RECIPES = (window.RECIPES || []).concat([
  {
+  "slug": "sweet-potato-bites",
+  "section": "family",
+  "credit": "Jordan",
+  "creditNote": "Jordan's own recipe",
+  "title": "Air Fryer Sweet Potato Bites",
+  "subtitle": "An Easy Finger Food",
+  "category": "Appetizers & Dips",
+  "tags": [
+   "sweet potato",
+   "air fryer",
+   "finger food",
+   "appetizer",
+   "vegetarian"
+  ],
+  "serves": "4 to 6 people, as a snack †",
+  "time": "About 45 minutes",
+  "summary": "Sweet potatoes rubbed with olive oil and a little salt, air fried until soft, then cut into cubes to pick up and eat.",
+  "ingredients": [
+   {
+    "items": [
+     "2 large sweet potatoes",
+     "1 to 2 tbsp olive oil †",
+     "A little salt"
+    ]
+   }
+  ],
+  "steps": [
+   "Scrub the sweet potatoes and pat them dry. Leave the skin on, since it holds the cubes together. Cut them in half lengthwise.",
+   "Rub the outside all over with olive oil and sprinkle with a little salt.",
+   "Set them cut side down in the air fryer, with a foil-lined tray underneath for drips.",
+   "Air fry at 400°F for about 35 minutes, until a fork sinks right in.",
+   "Let them rest 5 minutes so they firm up a little, then cut into bite-size cubes. Serve warm."
+  ],
+  "notes": [
+   "**They brown fast.** If the cut side is getting dark, turn it down to 375°F or pull them about 5 minutes early.",
+   "**† Our estimate.** The oil and the serving count weren’t measured."
+  ],
+  "glutenFree": true,
+  "gfCheck": []
+ },
+ {
   "slug": "smoky-chipotle-chili",
   "section": "family",
   "credit": "Jordan",

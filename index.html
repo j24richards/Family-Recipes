@@ -5,10 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Family Recipes</title>
 <meta name="description" content="Our family's go-to recipes, some our own and others we've found.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Family Recipes">
+<meta property="og:title" content="Family Recipes">
+<meta property="og:description" content="Our family's go-to recipes, some our own and others we've found.">
+<meta property="og:url" content="https://j24richards.github.io/Family-Recipes/">
+<meta property="og:image" content="https://j24richards.github.io/Family-Recipes/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo-90.webp" type="image/webp">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest-site.json">
-<meta name="theme-color" content="#b4532a">
+<meta name="theme-color" content="#a14a26">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Recipes">
@@ -617,13 +626,13 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#8e5328;--accent-soft:#f1
 <script src="cards19.js?v=20261127"></script>
 <script src="cards20.js?v=20261127"></script>
 <script src="cards21.js?v=20261127"></script>
-<script src="own-recipes.js?v=20261224f"></script>
+<script src="own-recipes.js?v=20261224g"></script>
 <script src="veggies.js?v=20261224"></script>
 <script src="family.js?v=20261127"></script>
 <script src="gluten-free.js?v=20261127"></script>
 <script src="people.js?v=20261127"></script>
 <script src="serves-est.js?v=20261224"></script>
-<script src="holiday-tags.js?v=20261224"></script>
+<script src="holiday-tags.js?v=20261224e"></script>
 <script src="card-estimates.js?v=20261224b"></script>
 <script src="safety-notes.js?v=20261224"></script>
 <script>
@@ -830,17 +839,23 @@ const ALL_HOLIDAYS = [
   { key:'thanksgiving', on:true,  name:'Thanksgiving', emoji:'🦃', note:'The big table: sides, breads and pies.' },
   { key:'christmas',    on:true,  name:'Christmas', emoji:'🎄', note:'Cookies, breakfasts and the holiday dinner.' },
   { key:'new-years',    on:false, name:"New Year's", emoji:'🎆', note:'Appetizers and something warm for the first day of the year.' },
-  { key:'easter',       on:false, name:'Easter', emoji:'🐣', note:'Spring dinners, brunch and treats.' },
-  { key:'fourth-of-july', on:false, name:'Fourth of July', emoji:'🎇', note:'Cookout sides, salads and summer desserts.' }
+  { key:'easter',       on:true,  name:'Easter', emoji:'🐣', note:'Baked ham and scalloped potatoes, with asparagus, new carrots and Brussels sprouts.' },
+  { key:'fourth-of-july', on:true,  name:'Fourth of July', the:'The ', emoji:'🎇', note:'Barbecue and grilling: burgers, ribs, kabobs and chicken, plus the sauces and marinades to go with them.' }
 ];
 const HOLIDAYS = ALL_HOLIDAYS.filter(x => x.on);
 const HOLIDAY_BY_KEY = Object.fromEntries(HOLIDAYS.map(x=>[x.key,x]));
 // Next holiday on the calendar is shown first.
-function upcomingHoliday(){
-  const m = new Date().getMonth(), d = new Date().getDate();
-  const order = [['new-years',0,1],['easter',3,20],['fourth-of-july',6,4],['thanksgiving',10,28],['christmas',11,25]].filter(([k]) => HOLIDAY_BY_KEY[k]);
-  for (const [k,mm,dd] of order) if (m < mm || (m === mm && d <= dd)) return k;
-  return (order[0] || [HOLIDAYS[0].key])[0];
+function upcomingHoliday(){ return nextHoliday().key; }
+// The next holiday that is turned on, and how many days away it is (0 = today).
+function nextHoliday(){
+  const n = new Date(), y0 = n.getFullYear(), today = new Date(y0, n.getMonth(), n.getDate());
+  const on = y => [['new-years', new Date(y,0,1)], ['easter', easterDate(y)], ['fourth-of-july', new Date(y,6,4)], ['thanksgiving', thanksgivingDate(y)], ['christmas', new Date(y,11,25)]];
+  const l = [...on(y0), ...on(y0+1)].filter(([k, d]) => HOLIDAY_BY_KEY[k] && d >= today);
+  return l.length ? { key:l[0][0], days: Math.round((l[0][1] - today) / 864e5) } : { key:HOLIDAYS[0].key, days:999 };
+}
+function easterDate(y){
+  const a=y%19, b=Math.floor(y/100), c=y%100, d=Math.floor(b/4), e=b%4, f=Math.floor((b+8)/25), g=Math.floor((b-f+1)/3), h=(19*a+b-d-g+15)%30, i=Math.floor(c/4), k=c%4, l=(32+2*e+2*i-h-k)%7, m=Math.floor((a+11*h+22*l)/451), q=h+l-7*m+114;
+  return new Date(y, Math.floor(q/31)-1, q%31+1);
 }
 function holNavLabel(){ const n=document.getElementById('holNav'); if(n && HOLIDAYS.length===1) n.textContent = HOLIDAYS[0].name; }
 function holidaysPage(key){
@@ -895,7 +910,7 @@ function home(){
     ['#/family','📇','Family Recipe Box', secCount('family')+' recipes'],
     ['#/box-all','🗃️','Mom’s Recipe Boxes','All '+R.filter(r=>r.box).length+' cards'],
     ['#/shelf','📖','Cookbook Shelf', secCount('found')+' recipes'],
-    ['#/holidays/'+u.key, u.emoji, 'Holidays', esc(u.name)+' is next'],
+    ['#/holidays/'+u.key, u.emoji, 'Holidays', nextHoliday().days <= 60 ? esc(u.name)+(nextHoliday().days ? ' is next' : ' is today') : HOLIDAYS.map(x => esc(x.name)).join(', ')],
     ['#/plan','📅','This Week’s Meals','Plan the week'],
     ['#/pantry','🥕','What’s in the Fridge?','Pick what you have']
   ];
@@ -1809,7 +1824,8 @@ function fmtQty(v){
   if (!whole && !best[1]) return '⅛';
   return (whole || '') + best[1];
 }
-const COUNT_UNITS = [['can','cans'],['stick','sticks'],['square','squares'],['jar','jars'],['package','packages'],['envelope','envelopes'],['box','boxes'],['bar','bars'],['egg yolk','egg yolks'],['egg white','egg whites'],['egg','eggs'],['clove','cloves'],['carton','cartons'],['container','containers'],['bag','bags'],['loaf','loaves'],['slice','slices'],['bottle','bottles'],['head','heads'],['bunch','bunches'],['pint','pints'],['quart','quarts']];
+const COUNT_UNITS = [['can','cans'],['stick','sticks'],['square','squares'],['jar','jars'],['package','packages'],['envelope','envelopes'],['box','boxes'],['bar','bars'],['egg yolk','egg yolks'],['egg white','egg whites'],['egg','eggs'],['clove','cloves'],['carton','cartons'],['container','containers'],['bag','bags'],['loaf','loaves'],['slice','slices'],['bottle','bottles'],['head','heads'],['bunch','bunches'],['pint','pints'],['quart','quarts'],['onion','onions'],['shallot','shallots'],['sprig','sprigs'],['carrot','carrots'],['beet','beets'],['leek','leeks'],['lemon','lemons'],['lime','limes'],['apple','apples']];
+const PRODUCE = /^(?:onion|shallot|carrot|beet|leek|lemon|lime|apple)$/;
 const TB_FRAC = [0,.25,1/3,.5,2/3,.75];
 // Scale later amounts in the same line ("sifted with 1 tsp soda", "or 1 tsp dried", "(½ cup)"), but never package sizes like "(12 oz)".
 const QN = String.raw`(?:\d+\s+)?\d+\/\d+|\d*[¼½¾⅓⅔⅛⅜⅝⅞]|\d+(?:\.\d+)?`;
@@ -1876,7 +1892,7 @@ function scaleItem(it, k){
   const plural = v > 1 || !!r;
   const cw = rest.match(/^(\s*(?:\([^)]*\)\s*)?(?:(?:large|medium|small|extra-large|jumbo|whole|fresh)\s+)?)/i)[0];
   for (const [one, many] of COUNT_UNITS) {
-    const m = rest.slice(cw.length).match(new RegExp('^(' + many + '|' + one + ')(?![a-z])', 'i'));
+    const m = rest.slice(cw.length).match(new RegExp('^(' + many + '|' + one + ')(?![a-z])' + (PRODUCE.test(one) ? '(?=\\s*(?:,|\\(|$|or\\b|†)|\\s+(?:fresh|of)\\b)' : ''), 'i')); // "1 lemon, sliced" but not "8 lemon slices"
     if (m) { rest = cw + (plural ? many : one) + rest.slice(cw.length + m[0].length); break; }
   }
   rest = scaleInner(rest, k);
@@ -2077,13 +2093,13 @@ const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h*31 + s.
 function pickList(w){
   const now = new Date(), m = now.getMonth(), hr = now.getHours() + now.getMinutes()/60, dow = now.getDay(), wkend = dow === 0 || dow === 6;
   const period = hr < 10.5 ? 'morning' : hr < 15 ? 'midday' : 'evening';
-  const dateKey = now.toISOString().slice(0,10) + period;
-  const hk = upcomingHoliday(), hol = HOLIDAY_BY_KEY[hk];
+  const dateKey = [now.getFullYear(), m + 1, now.getDate()].join('-') + period;
+  const nh = nextHoliday(), hk = nh.key, hol = nh.days <= 30 ? HOLIDAY_BY_KEY[hk] : null; // only talk about a holiday in the month before it
   const favs = favList();
   const cold = w && w.t <= 42, cool = w && w.t > 42 && w.t <= 60, hot = w && w.t >= 78;
   const wet = w && ['rainy','snowy','stormy'].includes(w.wx);
   const season = m>=8&&m<=10 ? 'fall' : (m===11||m<=1) ? 'winter' : m<=4 ? 'spring' : 'summer';
-  const SEASON_RE = { fall:/pumpkin|apple|cranberr|squash|maple|cinnamon|molasses|nutmeg/i, winter:/chocolate|cranberr|ginger|molasses|nut|cinnamon|maple/i, spring:/lemon|asparagus|rhubarb|strawberr|egg|spinach/i, summer:/corn|tomato|berr|peach|lemon|zucchini|cucumber|cabbage/i };
+  const SEASON_RE = { fall:/pumpkin|apple|cranberr|squash|maple|cinnamon|molasses|nutmeg/i, winter:/chocolate|cranberr|gingerbread|molasses|cinnamon|maple|chowder|stew|chili\b|pot roast|cocoa/i, spring:/lemon|asparagus|rhubarb|strawberr|egg|spinach/i, summer:/corn|tomato|berr|peach|lemon|zucchini|cucumber|cabbage/i };
   const scored = R.map(r => {
     let s = 0; const why = [];
     const add = (n, text) => { s += n; if (n > 0 && text) why.push([n, text]); };
@@ -2100,8 +2116,10 @@ function pickList(w){
       if (hot) { if (cat === 'Salads & Dressings') add(3.5, `${where}, keep it light`); if (cat === 'Drinks') add(3, `${where}, time for something cold`); if (cat === 'Soups & Stews') s -= 2.5; if (cat === 'Casseroles & Main Dishes') s -= 2; if (cat === 'Meats & Seafood') add(1, `${where}, good grilling weather`); }
       if (wet) { if (cat === 'Soups & Stews' || cat === 'Casseroles & Main Dishes') add(1.5, `${w.wx} out, stay in and cook`); if (cat === 'Breads & Muffins' || SWEETS.includes(cat)) add(1, `${w.wx} out, a good day to bake`); }
     }
+    if (/topping|seasoning|\bmix(es)?\b|marinade/i.test(r.title)) s -= 5; // not a meal on its own
+    if (season === 'winter' && cat === 'Salads & Dressings') s -= 1.5;
     if (SEASON_RE[season].test(txt)) add(2, { fall:'fall flavors are in season', winter:'a winter-kitchen favorite', spring:'a fresh spring flavor', summer:'a taste of summer' }[season]);
-    if (hol && (r.holidays||[]).includes(hk)) add(5, `${hol.name} is coming up`);
+    if (hol && (r.holidays||[]).includes(hk)) add(5, `${hol.the||''}${hol.name} is ${nh.days ? 'coming up' : 'today'}`);
     if (wkend && (cat === 'Breads & Muffins' || SWEETS.includes(cat) || cat === 'Casseroles & Main Dishes')) add(.8, 'a weekend for slow cooking');
     if (favs.includes(r.slug)) add(1, 'one of your favorites');
     s += (hash(r.slug + dateKey) % 100) / 100 * 1.6;
@@ -2344,7 +2362,7 @@ function swapsHtml(r){
 
 // ---- 3. Quick, easy, make-ahead (estimated from the recipe) ----
 function minutesIn(r){
-  let tot = 0; (r.steps||[]).forEach(st => { const re = /(\d+(?:\s*[½¼¾])?)\s*(?:(?:to|-|–|or)\s*(\d+)\s*)?(minutes?|mins?|hours?|hrs?)\b/gi; let m; while ((m = re.exec(st))) { const v = parseFloat(m[2]||m[1]) || 0; tot += /^h/i.test(m[3]) ? v*60 : v; } });
+  let tot = 0; (r.steps||[]).forEach(st => { const re = /(\d+(?:\s*[½¼¾])?|[½¼¾])\s*(?:(?:to|-|–|or)\s*(\d+(?:\s*[½¼¾])?|[½¼¾])\s*)?(minutes?|mins?|hours?|hrs?)\b/gi; let m; while ((m = re.exec(st))) { const q = takeQty(String(m[2]||m[1]).trim()), v = q ? q.v : 0; tot += /^h/i.test(m[3]) ? v*60 : v; } });
   return tot;
 }
 const EASE = { quick:{label:'⚡ Quick', name:'Quick (about 30 minutes)'}, easy:{label:'👍 Easy', name:'Easy (few ingredients and steps)'}, ahead:{label:'🕒 Make-ahead', name:'Make-ahead'}, freezer:{label:'❄️ Freezer-friendly', name:'Freezer-friendly'}, crowd:{label:'👨‍👩‍👧‍👦 Feeds a crowd', name:'Feeds a crowd (10 or more)'} };
@@ -2481,7 +2499,7 @@ function quickPage(key){
   document.title = EASE[key].name + ' · Family Recipes';
   const cats = ['All', ...new Set(list.map(r=>r.category))]; let cat = 'All';
   app.innerHTML = `<a class="back" href="#/">← Home</a>
-    <div class="r-head"><h1>${EASE[key].label} recipes</h1><p class="summary">${list.length} recipes. ${key==='crowd' ? 'Recipes whose card says they serve 10 or more.' : key==='freezer' ? 'Kinds of dishes that usually freeze well, plus any card that says it freezes. Each recipe has freezing tips.' : 'These labels are estimated from the number of ingredients and steps and the times in the steps, so use your judgment.'}</p></div>
+    <div class="r-head"><h1>${EASE[key].label} recipes</h1><p class="summary">${list.length} recipes. ${key==='crowd' ? 'Recipes that serve about 10 or more. Where the card didn’t say, the count is our estimate.' : key==='freezer' ? 'Kinds of dishes that usually freeze well, plus any card that says it freezes. Each recipe has freezing tips.' : 'These labels are estimated from the number of ingredients and steps and the times in the steps, so use your judgment.'}</p></div>
     <div class="chips" style="margin-bottom:8px">${Object.keys(EASE).map(k=>`<a class="chip" href="#/quick/${k}" ${k===key?'aria-current="page"':''} style="text-decoration:none">${EASE[k].label}</a>`).join('')}</div>
     <div class="chips" id="qc">${cats.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('')}</div>
     <div class="grid" id="qg" style="margin:16px 0 48px"></div>`;
@@ -2865,7 +2883,7 @@ const ASK_CATS = [
   [/^(pies?|crisps?|cobblers?|crostata)$/, r=>r.category==='Pies & Crisps', 'pies and crisps'],
   [/^(breads?|muffins?|biscuits?|rolls?)$/, r=>r.category==='Breads & Muffins', 'breads and muffins'],
   [/^(salads?|slaws?)$/, r=>r.category==='Salads & Dressings', 'salads'],
-  [/^(desserts?|sweets?|treats?)$/, r=>SWEETS.includes(r.category), 'desserts'],
+  [/^(desserts?|sweets|treats?)$/, r=>SWEETS.includes(r.category), 'desserts'],
   [/^(casseroles?)$/, r=>r.category==='Casseroles & Main Dishes', 'casseroles'],
   [/^(dips?|appetizers?|snacks?|starters?)$/, r=>r.category==='Appetizers & Dips', 'appetizers and dips'],
   [/^(drinks?|beverages?|cocktails?)$/, r=>r.category==='Drinks', 'drinks'],
@@ -2952,11 +2970,11 @@ function askFinder(q, toks){
   if (/grilled cheese|melts?\b/.test(q)) { list = list.filter(r => r.grilled); mods.push('grilled cheese'); }
   if (/\b(vegetarian|veggie|meatless|no meat|without meat)\b/.test(q)) { list = list.filter(r => !MEATY.test(ING_TEXT(r)) && !/\b(beef|chicken|steak|ham|bacon)\b/i.test(r.title)); mods.push('meatless'); }
   if (/\b(dinners?|suppers?|main (dish(es)?|courses?|meals?)|mains|entrees?)\b/.test(q)) { list = list.filter(r => ASK_MAINS.includes(r.category)); mods.push('main dishes'); }
-  HOLIDAYS.forEach(x => { if (new RegExp('\\b' + x.name.toLowerCase().split(/[^a-z]/)[0]).test(q)) { list = list.filter(r => (r.holidays||[]).includes(x.key)); mods.push(x.name); } });
+  HOLIDAYS.forEach(x => { if (x.key === 'fourth-of-july' ? /\b(4th|fourth) of july|\bjuly (4|fourth)|independence day/.test(q) : new RegExp('\\b' + x.name.toLowerCase().split(/[^a-z]/)[0]).test(q)) { list = list.filter(r => (r.holidays||[]).includes(x.key)); mods.push(x.name); } });
   const catWords = [];
   const ing = [];
   toks.forEach(w => {
-    if (/^(feed|feeds|people|serve|serves|quick|fast|speedy|easy|simple|beginner|healthy|healthier|light|crowd|party|potluck|freezer|freeze|gluten|free|celiac|vegetarian|veggie|meatless|diet|weeknight|dinners?|suppers?|main|mains|course|entrees?|leftovers?|idea|ideas|christmas|thanksgiving|easter|halloween|hanukkah|valentine|holiday|holidays|ahead|make|ahead|low|calorie|fat|meat|smartpoint|smartpoints|grilled|cheese|melt|melts)$/.test(w) && !(w==='cheese' && !/grilled cheese/.test(q))) return;
+    if (/^(feed|feeds|people|serve|serves|quick|fast|speedy|easy|simple|beginner|healthy|healthier|light|crowd|party|potluck|freezer|freeze|gluten|free|celiac|vegetarian|veggie|meatless|diet|weeknight|dinners?|suppers?|main|mains|course|entrees?|leftovers?|idea|ideas|christmas|thanksgiving|easter|4th|fourth|july|independence|day|halloween|hanukkah|valentine|holiday|holidays|ahead|make|ahead|low|calorie|fat|meat|smartpoint|smartpoints|grilled|cheese|melt|melts)$/.test(w) && !(w==='cheese' && !/grilled cheese/.test(q))) return;
     const c = ASK_CATS.find(x => x[0].test(w)); if (c) { catWords.push(c); return; }
     if (w.length > 2) ing.push(askStem(w));
   });
