@@ -1,0 +1,35 @@
+# Keeps the small share pages in r/ up to date, so a texted recipe link shows that recipe's name.
+# Runs only when recipe files change. To turn it off, delete this file.
+name: Share pages
+on:
+  push:
+    branches: [main]
+    paths: ['*.js', 'index.html', '.github/workflows/share-pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: share-pages
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the pages
+        run: |
+          rm -rf r
+          node mkshare.js . r
+          test "$(ls r | wc -l)" -gt 1000
+      - name: Save them if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A r
+          git diff --cached --quiet && exit 0
+          git commit -m "Update share pages"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
