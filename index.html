@@ -673,7 +673,7 @@ const suggestLink = r => SUGGEST_URL + '?recipe=' + encodeURIComponent(r.title);
 const allText = r => [r.title, r.subtitle, r.summary, r.category, SWEETS.includes(r.category)?'dessert':'', r.boxSection, r.credit, r._who||"", r.creditNote||"", ...(r.tags||[]), ...r.ingredients.flatMap(g=>g.items)].join(' ').toLowerCase();
 
 // Old card words and their modern names, so either one finds the recipe.
-const SYN = [['hamburg','hamburger','ground beef','ground chuck'],['oleo','margarine'],['jello','jell-o','gelatin'],['confectioners','powdered sugar','icing sugar','10x'],['catsup','ketchup'],['scallion','green onion'],['frank','hot dog','wiener'],['zucchini','summer squash'],['shortening','crisco'],['evaporated milk','carnation'],['cornstarch','corn starch'],['garbanzo','chickpea'],['cilantro','coriander'],['bell pepper','green pepper'],['soda','baking soda'],['cool whip','whipped topping'],['velveeta','processed cheese'],['frosting','icing'],['casserole','hotdish'],['cookie','cookies','bar','bars'],
+const SYN = [['instant pot','instapot','pressure cooker'],['hamburg','hamburger','ground beef','ground chuck'],['oleo','margarine'],['jello','jell-o','gelatin'],['confectioners','powdered sugar','icing sugar','10x'],['catsup','ketchup'],['scallion','green onion'],['frank','hot dog','wiener'],['zucchini','summer squash'],['shortening','crisco'],['evaporated milk','carnation'],['cornstarch','corn starch'],['garbanzo','chickpea'],['cilantro','coriander'],['bell pepper','green pepper'],['soda','baking soda'],['cool whip','whipped topping'],['velveeta','processed cheese'],['frosting','icing'],['casserole','hotdish'],['cookie','cookies','bar','bars'],
   ['mac','macaroni'],['crockpot','crock pot','crock-pot','slow cooker'],['lasagne','lasagna'],['donut','doughnut'],['barbecue','barbeque','bbq'],['stroganoff','stroganov'],['worcester','worcestershire'],['tumeric','turmeric'],['omelet','omelette'],
   ['breadcrumb','bread crumb'],['piecrust','pie crust'],['gingersnap','ginger snap'],['meatloaf','meat loaf'],['cornbread','corn bread'],['cornmeal','corn meal','indian meal'],['cornflake','corn flake'],['cupcake','cup cake'],['fruitcake','fruit cake'],['buttermilk','butter milk'],['chickpea','chick pea','garbanzo'],['drumstick','drum stick'],['cheesecake','cheese cake'],['coleslaw','cole slaw'],['applesauce','apple sauce'],['shortcake','short cake']];
 // ---- Search scoring: title matches first, then ingredients, then the rest ----
@@ -708,13 +708,15 @@ function searchScore(r, terms){
     const res = termRes(t), hit = txt => res.some(re => re.test(txt));
     let sc = 0;
     if (hit(title)) sc = new RegExp('^' + reEsc(t), 'i').test(r.title) ? 12 : 10;
+    else if (INTENT[t]) sc = INTENT[t](r) ? 1 : 0; // "side" or "dinner" in a summary doesn't make it one
     else if (hit(who)) sc = 6;
     else if (hit(ing)) sc = 4;
     else if (hit(rest)) sc = 2;
     if (!sc) return 0;
-    total += sc; kinds.push(sc >= 10 ? 'title' : sc === 6 ? 'who' : sc === 4 ? 'ing' : 'rest');
+    total += sc; kinds.push(sc >= 10 ? 'title' : sc === 6 ? 'who' : sc === 4 ? 'ing' : sc === 2 ? 'rest' : 'fit');
   }
-  searchScore.kind = kinds.every(k=>k==='title') ? 'title' : kinds.includes('who') ? 'who' : kinds.includes('ing') ? 'ing' : 'rest';
+  const kk = kinds.filter(k => k !== 'fit');
+  searchScore.kind = !kk.length ? 'fit' : kk.every(k=>k==='title') ? 'title' : kk.includes('who') ? 'who' : kk.includes('ing') ? 'ing' : 'rest';
   // Best fits first: the exact name, then names that contain the whole search, then short names mostly about it.
   if (searchScore.kind === 'title') { const q = terms.join(' '), w = title.match(/[a-z\u00c0-\u024f0-9]+/g) || [];
     if (w.join(' ') === q) total += 20; else if (terms.length > 1 && title.includes(q)) total += 4;
@@ -763,13 +765,18 @@ function fixWord(t){
   if (_fix.size > 400) _fix.clear();
   _fix.set(t, out); return out;
 }
-const FILLER = new Set(['and','&','with','the','of','for','in','a','an','recipe','recipes','or','to','n']);
+const FILLER = new Set(['and','&','with','the','of','for','in','a','an','recipe','recipes','or','to','n','dish','dishes','idea','ideas']);
+// Everyday words that describe a kind of recipe rather than a word on the card: "easy dinner" finds quick main dishes.
+const INTENT = (() => { const quick = r => easeTags(r).some(t => t.key === 'quick'), easy = r => easeTags(r).some(t => t.key === 'quick' || t.key === 'easy'),
+  main = r => MAIN_CATS.includes(r.category) && !NOT_MAIN.test(r.title), side = r => r.category === 'Vegetables & Sides';
+  return {quick, fast:quick, weeknight:quick, easy, simple:easy, dinner:main, dinners:main, supper:main, main, mains:main, entree:main, side, sides:side}; })();
 // A phrase is searched as a whole only when several recipes use it; otherwise the words are matched one by one.
 function phraseHits(pool, q){ let n = 0; for (const r of pool) if (searchScore(r, [q]) > 0 && ++n >= 5) return true; return false; }
 // Turn what was typed into search terms: the whole phrase if enough recipes use it, otherwise the separate words.
 // searchTerms.shown is what was really searched for, after any spelling fix.
 function searchTerms(q, pool){
   q = q.toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/\s+/g,' ').trim(); searchTerms.shown = q; if (!q) return [];
+  q = q.replace(/\bmain (?:dish(?:es)?|course)\b/g, 'main').replace(/\bside (?:dish(?:es)?)\b/g, 'side');
   if (SYN.some(g => g.includes(q))) return [q];
   const words = q.split(' ').filter(Boolean);
   if (words.length > 1 && phraseHits(pool, q)) return [q];
@@ -1386,7 +1393,7 @@ function renderGrid(){
     if (!scored.length) { g.innerHTML = `<p class="empty">No recipes match “${esc(state.q)}”. Try fewer words or a different spelling.</p>`; return; }
     const q = esc(spellNote() ? searchTerms.shown : state.q.trim());
     const sec = (h, kind) => { const l = scored.filter(x => x[2] === kind); return l.length ? `<h2 class="cat-head">${h} <span class="n">${l.length}</span></h2>` + l.map(x => cardHTML(x[0], onHome)).join('') : ''; };
-    g.innerHTML = spellNote() + sec('Recipes named “' + q + '”', 'title') + sec('From “' + q + '”', 'who') + sec('Uses ' + q + ' as an ingredient', 'ing') + sec('Other matches', 'rest');
+    g.innerHTML = spellNote() + sec('Recipes named “' + q + '”', 'title') + sec('From “' + q + '”', 'who') + sec('Uses ' + q + ' as an ingredient', 'ing') + sec('Other matches', 'rest') + sec('Good fits for “' + q + '”', 'fit');
     return;
   }
   list = base.slice().sort((a,b)=>a.title.localeCompare(b.title));
@@ -1728,6 +1735,8 @@ function recipe(slug){
 const SHOP_VOL = {tsp:1, teaspoon:1, tbsp:3, tablespoon:3, tbs:3, cup:48, c:48, pint:96, pt:96, quart:192, qt:192, gallon:768};
 const SHOP_WT = {oz:1, ounce:1, lb:16, pound:16};
 const SHOP_DROP = /\b(chopped|finely|coarsely|minced|diced|sliced|thinly|thickly|grated|shredded|melted|softened|cubed|crushed|beaten|fresh|freshly|large|small|medium|packed|firmly|lightly|divided|peeled|seeded|cored|halved|quartered|rinsed|drained|cooked|uncooked|cold|warm|hot|room temperature|at room temperature|optional|about|plus more|or more|to taste|split|skinned|skinless|boned|boneless|trimmed|lg|lge|med|sm|extra)\b\.?/g;
+// Words in SHOP_DROP that are part of what you buy ("hot sauce", "crushed tomatoes", "extra-virgin") stay on the list.
+const SHOP_KEEP = /\b(?:hot (?:pepper sauce|sauce|peppers?|italian|sausage|dogs?|chili|salsa|fudge|cocoa|roll mix)|crushed (?:tomatoes|pineapple|red pepper(?: flakes)?|red chili|chili|graham|cornflakes|corn flakes|pretzels|ice)|extra[- ](?:virgin|sharp|large|lean|firm|thick|fine)|fully cooked|(?:small|large) curd|shredded wheat|split peas?)\b/g;
 function shopParse(it){
   let s = String(it).replace(/[†*]/g,'').trim(), q = null, unit = '', fam = '';
   // "About 1 cup corn" counts as 1 cup; "Chocolate bits (1 cup †)" counts as 1 cup chocolate bits
@@ -1751,7 +1760,7 @@ function shopParse(it){
   // Two-part lines and sizes ("1 egg plus 1 yolk", "3- to 4-lb roast") stay on their own line
   const raw = String(it);
   if (/^\d+\s*-\s*(?:to|or)\s*\d/i.test(raw) || /^[\d¼½¾⅓⅔⅛ ]+\+ ?[\d¼½¾⅓⅔⅛]/.test(raw) || /^\S+ (?:eggs?|carrots|grapefruit|pounds?|lbs?\.?) (?:plus|or|and) \d/i.test(raw)) return {q:null, fam:'', unit:'', name:raw, key:raw.toLowerCase()};
-  const segs = s.split('(')[0].split(/,|;/).map(x => x.toLowerCase().replace(/\bmarg\.?(?=\s|$)/g,'margarine').replace(/^of\s+/,'').replace(SHOP_DROP,' ').replace(/[.&]/g,' ').replace(/^\s*(and|or)\b/,'').replace(/\s+/g,' ').trim());
+  const segs = s.split('(')[0].split(/,|;/).map(x => x.toLowerCase().replace(/\bmarg\.?(?=\s|$)/g,'margarine').replace(/^of\s+/,'').replace(SHOP_KEEP, m => m.replace(/-/g,'_0_').replace(/ /g,'_')).replace(SHOP_DROP,' ').replace(/_0_/g,'-').replace(/_/g,' ').replace(/[.&]/g,' ').replace(/^\s*(and|or)\b/,'').replace(/\s+/g,' ').trim());
   let name = segs.find(x => x) || '';
   const key = name.split(' ').map(w => w.replace(/ies$/,'y').replace(/(ch|sh|ss|x)es$/,'$1').replace(/oes$/,'o').replace(/s$/,'').replace(/^leave$/,'leaf')).join(' ');
   return {q, fam, unit, name: name || String(it), key: key || String(it).toLowerCase()};
@@ -1838,14 +1847,19 @@ function fmtQty(v){
   if (!whole && !best[1]) return '⅛';
   return (whole || '') + best[1];
 }
-const COUNT_UNITS = [['can','cans'],['stick','sticks'],['square','squares'],['jar','jars'],['package','packages'],['envelope','envelopes'],['box','boxes'],['bar','bars'],['egg yolk','egg yolks'],['egg white','egg whites'],['egg','eggs'],['clove','cloves'],['carton','cartons'],['container','containers'],['bag','bags'],['loaf','loaves'],['slice','slices'],['bottle','bottles'],['head','heads'],['bunch','bunches'],['pint','pints'],['quart','quarts'],['onion','onions'],['shallot','shallots'],['sprig','sprigs'],['carrot','carrots'],['beet','beets'],['leek','leeks'],['lemon','lemons'],['lime','limes'],['apple','apples']];
+const COUNT_UNITS = [['teaspoon','teaspoons'],['tablespoon','tablespoons'],['ounce','ounces'],['pound','pounds'],['liter','liters'],['can','cans'],['stick','sticks'],['square','squares'],['jar','jars'],['package','packages'],['envelope','envelopes'],['box','boxes'],['bar','bars'],['egg yolk','egg yolks'],['egg white','egg whites'],['egg','eggs'],['clove','cloves'],['carton','cartons'],['container','containers'],['bag','bags'],['loaf','loaves'],['slice','slices'],['bottle','bottles'],['head','heads'],['bunch','bunches'],['pint','pints'],['quart','quarts'],['onion','onions'],['shallot','shallots'],['sprig','sprigs'],['carrot','carrots'],['beet','beets'],['leek','leeks'],['lemon','lemons'],['lime','limes'],['apple','apples']];
 const PRODUCE = /^(?:onion|shallot|carrot|beet|leek|lemon|lime|apple)$/;
 const TB_FRAC = [0,.25,1/3,.5,2/3,.75];
 // Scale later amounts in the same line ("sifted with 1 tsp soda", "or 1 tsp dried", "(½ cup)"), but never package sizes like "(12 oz)".
 const QN = String.raw`(?:\d+\s+)?\d+\/\d+|\d*[¼½¾⅓⅔⅛⅜⅝⅞]|\d+(?:\.\d+)?`;
 const INNER_Q = new RegExp(String.raw`(^|[\s,(])(${QN})(?:(\s*(?:to|–|-)\s*)(${QN}))?\s+(tsp\.?|tbsp\.?|teaspoons?|tablespoons?|cups?|c\.?|oz\.?|ounces?|lbs?\.?|pounds?|qts?\.?|quarts?|pints?|sticks?)(?![a-z])`, 'g');
 function scaleInner(rest, k){
-  return rest.split(/(\([^)]*\))/).map(part => (part.startsWith('(') && /oz|ounce|lb|pound|inch|"|”|\bg\b|ml|quart|qt/i.test(part)) ? part : part.replace(INNER_Q, (m0, pre, q1, sep, q2, unit) => {
+  const parts = rest.split(/(\([^)]*\))/);
+  return parts.map((part, i) => {
+    // "(about 2 lemons)" or "(or 1 tsp dried)" is the same amount another way, so it grows too. Container sizes and "each" stay.
+    const ab = part.match(/^\((about|or|roughly|approx\.?|approximately) ([\d¼½¾⅓⅔⅛⅜⅝⅞][^()]*)\)$/i);
+    if (ab && !/\beach\b|\bper\b|-inch|%|†|for the\b/i.test(ab[2]) && !/\b(?:cans?|jars?|packages?|pkgs?\.?|box(?:es)?|envelopes?|bags?|bottles?|cartons?|containers?|sticks?)\s*$/i.test(parts.slice(0, i).join(''))) return '(' + ab[1] + ' ' + scaleItem(ab[2], k) + ')';
+    return (part.startsWith('(') && /oz|ounce|lb|pound|inch|"|”|\bg\b|ml|quart|qt/i.test(part)) ? part : part.replace(INNER_Q, (m0, pre, q1, sep, q2, unit) => {
     const a = takeQty(q1), b = q2 ? takeQty(q2) : null; if (!a) return m0;
     const v = a.v * k;
     if (!b && /^(cups?|c\.?)$/i.test(unit)) return pre + cupText(v, !/^cup/i.test(unit));
@@ -1854,7 +1868,7 @@ function scaleInner(rest, k){
     if (b && /^cups?$/i.test(unit)) unit = 'cups';
     if (!b && /^(tsp\.?|teaspoons?)$/i.test(unit) && v >= 3 && Math.abs(v / 3 * 2 - Math.round(v / 3 * 2)) < .01) return pre + fmtQty(v / 3) + ' tbsp';
     return pre + fmtQty(v) + (b ? sep + fmtQty(b.v * k) : '') + ' ' + unit;
-  })).join('');
+  }); }).join('');
 }
 function cupText(v, abbr){
   // Cups: keep everyday fractions; odd amounts become cups + tablespoons so they can be measured.
@@ -2289,12 +2303,19 @@ function planPage(){
 
 // ---- Cooking timers ----
 function timerBtns(step){
-  const out = [], re = /(\d+(?:\s*[½¼¾])?|[½¼¾])\s*(?:(?:to|-|–|or)\s*(\d+)\s*)?(minutes?|mins?\.?|hours?|hrs?\.?)\b/gi; let m;
-  const num = x => { x = String(x).trim(); const f = {'½':.5,'¼':.25,'¾':.75}; const mm = x.match(/^(\d+)?\s*([½¼¾])?$/); return mm ? (+(mm[1]||0) + (f[mm[2]]||0)) : +x; };
+  const A = String.raw`(?:\d+\s+\d\/\d|\d\/\d|\d+(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])`;
+  const out = [], re = new RegExp('(' + A + ')\\s*(?:(?:to|-|–|or)\\s*(' + A + ')\\s*)?(minutes?|mins?\\.?|hours?|hrs?\\.?)(?![a-z])', 'gi'); let m;
+  const num = x => { x = String(x).trim(); const f = {'½':.5,'¼':.25,'¾':.75,'⅓':1/3,'⅔':2/3}; let mm;
+    if ((mm = x.match(/^(?:(\d+)\s+)?(\d)\/(\d)$/))) return (+(mm[1]||0)) + mm[2]/mm[3];
+    mm = x.match(/^(\d+)?\s*([½¼¾⅓⅔])?$/); return mm ? (+(mm[1]||0) + (f[mm[2]]||0)) : +x; };
   while ((m = re.exec(step)) && out.length < 3) {
     const v = num(m[1]); if (!v) continue; // for "9 to 12 minutes", ring at 9 so it can be checked before it overcooks
-    const secs = Math.round(v * (/^h/i.test(m[3]) ? 3600 : 60)); if (secs < 30 || secs > 6*3600) continue;
-    const label = m[1].trim() + ' ' + (/^h/i.test(m[3]) ? (v<=1?'hour':'hours') : 'min');
+    const hrs = /^h/i.test(m[3]);
+    let secs = Math.round(v * (hrs ? 3600 : 60)), label = m[1].trim().replace(/\s+/g, ' ') + ' ' + (hrs ? (v<=1?'hour':'hours') : 'min');
+    // "1 hour 15 minutes" is one timer, not two
+    const more = hrs && !m[2] && step.slice(re.lastIndex).match(/^\.?,?\s*(?:and\s+)?(\d+)\s*(?:minutes?|mins?\.?)(?![a-z])/i);
+    if (more) { secs += +more[1] * 60; label += ' ' + more[1] + ' min'; re.lastIndex += more[0].length; }
+    if (secs < 30 || secs > 6*3600) continue;
     out.push(`<button type="button" class="timer-btn" data-timer="${secs}" data-label="${esc(label)}">⏱ ${esc(label)}</button>`);
   }
   return out.length ? `<span class="timers">${out.join('')}</span>` : '';
@@ -2566,7 +2587,7 @@ function pairings(r){
     && !(r.category==='Sandwiches & Pizza' && /mashed|mash\b|risotto|kugel|scalloped|delmonico|do-ahead|baked beans|pea beans|stuffed|pudding|cream/i.test(x.title))
     && (birdOrHam || !/cranberries/i.test(x.title))
     && !(x.category==='Breads & Muffins' && SWEET_BREAD.test(x.title)) && !(x.category==='Pasta & Rice' && !/rice|pilaf|noodles/i.test(x.title)));
-  const sweets = R.filter(x => SWEETS.includes(x.category) && x.category !== 'Frostings, Fillings & Sweet Sauces' && !NOT_DESSERT.test(x.title) && (month === 11 || !/christmas|eggnog|candy cane/i.test(x.title)));
+  const sweets = R.filter(x => SWEETS.includes(x.category) && x.category !== 'Frostings, Fillings & Sweet Sauces' && x.category !== 'Candy & Treats' && !/fudge(?! (?:cake|pudding|pie|brownie|sauce))/i.test(x.title) && !NOT_DESSERT.test(x.title) && (month === 11 || !/christmas|eggnog|candy cane/i.test(x.title)));
   const side = best(sides, fit && fit[1]), dessert = best(sweets, fit && fit[2]);
   return [side, dessert].filter(Boolean);
 }

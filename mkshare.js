@@ -7,8 +7,9 @@ fs.mkdirSync(out,{recursive:true});let n=0;
 for(const r of window.RECIPES){
   const T=r.title.replace(/[*_`]/g,''),plain=String(r.summary||'').replace(/\*\*|[_`†]/g,'').trim();
   const from=r.section==='family'&&r.credit&&!r.creditUnsure?`From the kitchen of ${r.credit}.`.replace('..','.'):r.source&&r.source.url?`Source: ${r.source.text}.`:r.fromBox?'From the family recipe box.':'';
-  const from2=/from the kitchen of/i.test(plain)?'':from;
-  const D=[plain||(r.guide?'Kitchen tips.':(()=>{const i=(r.ingredients||[]).flatMap(g=>g.items).map(x=>x.replace(/\([^)]*\)|[*†]/g,'').split(',')[0].replace(/\s+/g,' ').trim()).filter(x=>x&&!/\b(salt|pepper|water|oil|spray)$/i.test(x));return i.length?'Made with '+i.slice(0,4).join(', ')+(i.length>4?' and more.':'.'):r.category+'.'})()),from2].filter(Boolean).join(' ');
+  const said=x=>{const n=String(x||'').split(/[,—(]/)[0].trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return !!n&&new RegExp('\\bfrom\\b[^.]*\\b'+n,'i').test(plain.replace(/[\u2018\u2019]/g,"'"))};
+  const from2=/from the kitchen of/i.test(plain)||(r.credit&&said(r.credit))||(!r.credit&&r.source&&said(r.source.text))||(from&&plain.toLowerCase().includes(from.replace(/\.$/,'').toLowerCase()))?'':from;
+  const D=[(plain&&!/[.!?]["”’)]?$/.test(plain)?plain+'.':plain)||(r.guide?'Kitchen tips.':(()=>{const i=(r.ingredients||[]).flatMap(g=>g.items).map(x=>x.replace(/\([^)]*\)|[*†]/g,'').split(',')[0].replace(/\s+/g,' ').trim()).filter(x=>x&&!/\b(salt|pepper|water|oil|spray)$/i.test(x));return i.length?'Made with '+i.slice(0,4).join(', ')+(i.length>4?' and more.':'.'):r.category+'.'})()),from2].filter(Boolean).join(' ');
   const go=BASE+'#/recipe/'+r.slug;
   fs.writeFileSync(path.join(out,r.slug+'.html'),`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
