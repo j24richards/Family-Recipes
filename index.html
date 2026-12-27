@@ -636,6 +636,7 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#8e5328;--accent-soft:#f1
 <script src="holiday-tags.js?v=20261224g"></script>
 <script src="card-estimates.js?v=20261224b"></script>
 <script src="safety-notes.js?v=20261224"></script>
+<script src="food-keeps.js?v=20261227"></script>
 <script>
 (function(){
 const R = window.RECIPES || [];
@@ -2849,6 +2850,7 @@ function morePage(){
       ['#/favorites','♥','Favorites & collections',''],
       ['#/shopping','🛒','Shopping list',''],
       ['#/staples','🧂','Pantry check','What are you out of?'],
+      ['#/keeps','🧊','How long food keeps','Pantry, fridge and freezer times from USDA'],
       ['#/backup','💾','Back up or move to a new phone','']
     ])}
     ${group('The family project', [
@@ -3147,6 +3149,7 @@ function askAnswer(raw){
   askSwapAnswers(q).forEach(t => cards.push({h:'A handy swap', t}));
   if (!cards.length && /\bsticks?\b/.test(q) && /butter|margarine|oleo/.test(q) && /how|cup|tablespoon|tbsp|ounce|oz|gram/.test(q)) cards.push({h:'Conversion', t:'1 stick of butter = ½ cup = 8 tablespoons = 4 ounces (about 113 grams).'});
   const keepQ = /\b(keep|keeps|last|lasts|store|stored|storing|good for|thaw|defrost|freez\w*|frozen|leftovers?)\b/.test(q);
+  if (!cards.length && keepQ && window.keepsAsk) { const k = window.keepsAsk(q); if (k) cards.push(k); }
   if (!cards.length && keepQ && /\b(keep|keeps|last|lasts|store|stored|storing|good for)\b/.test(q) && !/freez|frozen|cook(ie|ies)\b|cakes?\b|breads?\b|muffin|brownie|candy|fudge|pies?\b|spice|flour|butter|eggs?\b|cheese/.test(q) && toks.length < 5) cards.push({h:'Kitchen know-how', t:'Most cooked food, including turkey, chicken, soups and casseroles, keeps 3 to 4 days in the fridge. Refrigerate it within 2 hours of cooking, and freeze what you won’t get to in time.'});
   if (!cards.length && /\b(keep|store|storing|stored|last)\b/.test(q) && /cookies?\b/.test(q)) cards.push({h:'Kitchen know-how', t:'Let cookies cool all the way, then keep them in an airtight container at room temperature. Store crisp and soft kinds separately so the crisp ones stay crisp. Freeze any you won’t eat soon.'});
   if (!cards.length) { const f = ASK_FAQ.filter(x => !(keepQ && /^(\(ground|chicken\||pork\||fish\|)/.test(x[0].source))).filter(x => x[0].test(q) && /(how|temp|done|safe|long|cook|when|soft|soggy|thaw|freez|reheat|boil|store|keep|ready|degrees|hard)/.test(q)); if (f.length && !/(recipe|make|ideas|with|using)/.test(q.replace(/(how do i|how long)/g,''))) f.slice(0,2).forEach(x => cards.push({h:'Kitchen know-how', t:x[1], raw:true})); }
@@ -3304,6 +3307,7 @@ function route(){
   else if(h === 'stats') statsPage();
   else if(h === 'backup') backupPage();
   else if(h === 'staples') staplesPage();
+  else if(h === 'keeps' || h.startsWith('keeps/')) keepsPage(h.startsWith('keeps/') ? (() => { try { return decodeURIComponent(h.slice(6)); } catch(e) { return h.slice(6); } })() : '', setNav);
   else if(h === 'mic-test') micTest();
   else if(h === 'ask' || h.startsWith('ask/')) askPage(h.startsWith('ask/') ? (() => { try { return decodeURIComponent(h.slice(4)); } catch(e) { return h.slice(4); } })() : '');
   else if(h === 'more') morePage();
