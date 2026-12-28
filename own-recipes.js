@@ -44,6 +44,90 @@ window.RECIPES = (window.RECIPES || []).concat([
   "gfCheck": []
  },
  {
+  "slug": "air-fryer-cowboy-butter-broccoli",
+  "section": "family",
+  "credit": "Jordan",
+  "creditNote": "Jordan's own recipe",
+  "title": "Air Fryer Cowboy Butter Broccoli",
+  "subtitle": "Garlic, Dijon and Butter Seasoning",
+  "category": "Vegetables & Sides",
+  "tags": [
+   "broccoli",
+   "air fryer",
+   "side dish",
+   "vegetarian",
+   "cowboy butter"
+  ],
+  "serves": "4 to 6 people, as a side †",
+  "time": "About 30 minutes, cooked in 2 batches",
+  "summary": "Broccoli florets shaken in a zip-top bag with oil and Cowboy Butter seasoning, then air fried until the edges are crisp.",
+  "ingredients": [
+   {
+    "items": [
+     "2 heads broccoli, cut into florets about 1½ inches",
+     "2 tbsp oil",
+     "2 tsp Kinder's Cowboy Butter seasoning (or another garlic-butter seasoning)",
+     "Lemon wedge, for the end (optional)"
+    ]
+   }
+  ],
+  "steps": [
+   "Rinse the florets, then let them drain about 10 minutes or pat them dry. Wet broccoli steams instead of crisping.",
+   "Cut the biggest florets in half through the stem so the pieces are about the same size.",
+   "Put the florets in a large zip-top bag with the oil and seasoning. Close it and work it with your hands until every piece is coated.",
+   "Air fry at 400°F in a single layer, in 2 batches, for 10 to 12 minutes. Shake the basket once halfway.",
+   "Done when the edges are brown and crisp and a fork just goes into the stems. Squeeze a little lemon over it if you like."
+  ],
+  "notes": [
+   "**Don't add salt.** The seasoning is already salty.",
+   "**Cook it soon after seasoning,** within about 30 minutes, or the salt pulls water out and it won't crisp.",
+   "**Leftovers:** 3 to 4 days in the fridge. Reheat in the air fryer at 375°F for 4 to 5 minutes.",
+   "**Contains milk** (from the seasoning's butter flavor).",
+   "**† Our estimate.** The serving count wasn't measured."
+  ]
+ },
+ {
+  "slug": "air-fryer-buffalo-broccoli",
+  "section": "family",
+  "credit": "Jordan",
+  "creditNote": "Jordan's own recipe",
+  "title": "Air Fryer Buffalo Broccoli",
+  "subtitle": "With Dry Buffalo Seasoning",
+  "category": "Vegetables & Sides",
+  "tags": [
+   "broccoli",
+   "air fryer",
+   "side dish",
+   "vegetarian",
+   "buffalo"
+  ],
+  "serves": "4 to 6 people, as a side †",
+  "time": "About 30 minutes, cooked in 2 batches",
+  "summary": "Broccoli florets shaken in a zip-top bag with oil and dry buffalo seasoning, then air fried until crisp at the edges.",
+  "ingredients": [
+   {
+    "items": [
+     "2 heads broccoli, cut into florets about 1½ inches",
+     "2 tbsp oil",
+     "About 2 tsp dry buffalo seasoning †"
+    ]
+   }
+  ],
+  "steps": [
+   "Rinse the florets, then let them drain about 10 minutes or pat them dry. Wet broccoli steams instead of crisping.",
+   "Cut the biggest florets in half through the stem so the pieces are about the same size.",
+   "Put the florets in a large zip-top bag with the oil and seasoning. Close it and work it with your hands until every piece is coated.",
+   "Air fry at 400°F in a single layer, in 2 batches, for 10 to 12 minutes. Shake the basket once and check at 8 minutes, since some buffalo blends darken fast.",
+   "Done when the edges are brown and crisp and a fork just goes into the stems."
+  ],
+  "notes": [
+   "**Want it saucier?** Toss the cooked broccoli with a spoonful or two of buffalo wing sauce right out of the air fryer.",
+   "**Taste before salting.** Most buffalo seasonings already have salt.",
+   "**Leftovers:** 3 to 4 days in the fridge. Reheat in the air fryer at 375°F for 4 to 5 minutes.",
+   "**† Our estimate.** The seasoning amount and serving count weren't measured, and blends vary, so check your seasoning's label for gluten and milk."
+  ]
+ },
+ {
   "slug": "smoky-chipotle-chili",
   "section": "family",
   "credit": "Jordan",
