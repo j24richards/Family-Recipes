@@ -626,7 +626,8 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#8e5328;--accent-soft:#f1
 <script src="cards19.js?v=20261127"></script>
 <script src="cards20.js?v=20261127"></script>
 <script src="cards21.js?v=20261127"></script>
-<script src="own-recipes.js?v=20261227b"></script>
+<script src="own-recipes.js?v=20261230"></script>
+<script src="plans.js?v=20261230"></script>
 <script src="veggies.js?v=20261224"></script>
 <script src="mains.js?v=20261224b"></script>
 <script src="family.js?v=20261127"></script>
@@ -1455,6 +1456,8 @@ function recipe(slug){
       </section>
     </div>
     <div class="r-extra">
+        ${planLinkHtml(r)}
+        ${fewerDishesHtml(r.fewerDishes)}
         ${r.gaps && r.gaps.length ? `<div class="panel notes gaps"><h2>Missing from the card</h2><ul>${r.gaps.map(x=>`<li>${md(x)}</li>`).join('')}</ul>${SUGGEST_URL ? `<a class="btn primary" href="${suggestLink(r)}" target="_blank" rel="noopener" style="text-decoration:none">I know this — suggest a fill-in</a>` : '<p class="hint">Know the answer? Let the family know.</p>'}</div>` : ''}
         ${r.fromBox ? indexCardHtml(r) : ''}
         ${!r.fromBox && r.adjustments && r.adjustments.length ? `<div class="panel notes adj"><h2>Adjustments</h2><p class="hint">Later notes added to the card. The recipe above is the original.</p><ul>${r.adjustments.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div>` : ''}
@@ -2544,6 +2547,39 @@ function moreSheet(r){
     }
   });
 }
+// ---- Fewer dishes and Cook it together (plans.js) ----
+const PLANS = window.PLANS || [];
+function fewerDishesHtml(list){
+  return list && list.length ? `<div class="panel notes fewer"><h2>🧽 Fewer dishes</h2><ul>${list.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div>` : '';
+}
+function plansFor(r){ return PLANS.filter(p => p.slug === r.plan || (p.recipes||[]).includes(r.slug)); }
+function planLinkHtml(r){
+  const ps = plansFor(r);
+  return ps.length ? `<div class="panel notes together-link"><h2>⏱️ Cook it together</h2>${ps.map(p=>`<p><a href="#/together/${esc(p.slug)}"><strong>${esc(p.title)}</strong></a>: one timeline for making this with ${(p.recipes||[]).filter(x=>x!==r.slug).map(x=>{const o=R.find(y=>y.slug===x);return o?esc(o.title):'';}).filter(Boolean).join(' and ')}.</p>`).join('')}</div>` : '';
+}
+function togetherPage(slug){
+  setNav('');
+  const p = slug && PLANS.find(x => x.slug === slug);
+  if (!p) {
+    document.title = 'Cook it together · Family Recipes';
+    app.innerHTML = `<a class="back" href="#/more">← More</a>
+      <div class="r-head"><h1>⏱️ Cook it together</h1><p class="summary">Dinners where two or more recipes cook at the same time, with one timeline so everything finishes together.</p></div>
+      <div class="panel" style="margin:16px 0 48px">${PLANS.length ? `<ul class="checklist">${PLANS.map(x=>`<li><a href="#/together/${esc(x.slug)}"><strong>${esc(x.title)}</strong></a><br><span class="muted">${esc(x.summary||'')}</span></li>`).join('')}</ul>` : '<p class="muted">None yet.</p>'}</div>`;
+    return;
+  }
+  document.title = p.title + ' · Family Recipes';
+  const rs = (p.recipes||[]).map(x=>R.find(y=>y.slug===x)).filter(Boolean);
+  app.innerHTML = `<a class="back" href="#/together">← Cook it together</a>
+    <div class="r-head"><h1>${esc(p.title)}</h1>${p.credit?`<p class="muted">From ${esc(p.credit)}</p>`:''}<p class="summary">${md(p.summary||'')}</p>
+    <p class="hint">${[p.serves, p.total].filter(Boolean).map(esc).join(' · ')}</p></div>
+    <div class="panel notes"><h2>The recipes</h2><ul>${rs.map(r=>`<li><a href="#/recipe/${esc(r.slug)}">${esc(r.title)}</a></li>`).join('')}</ul></div>
+    ${p.equipment && p.equipment.length ? `<div class="panel notes"><h2>Set out</h2><ul>${p.equipment.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div>` : ''}
+    ${p.prep && p.prep.length ? `<div class="panel"><h2>Prep first</h2><ol class="steps">${p.prep.map(x=>`<li>${md(toTemp(x))}</li>`).join('')}</ol></div>` : ''}
+    <div class="panel"><h2>Timeline</h2><p class="hint">Minutes from when the first pan goes in. Amounts are on each recipe.</p><ol class="steps timeline">${(p.steps||[]).map(s=>`<li><strong>${esc(s.at)}</strong>${s.what?` · <span class="muted">${esc(s.what)}</span>`:''}<br>${md(toTemp(s.text))}${s.noTimer?'':timerBtns(s.text)}</li>`).join('')}</ol></div>
+    ${fewerDishesHtml(p.fewerDishes)}
+    ${p.notes && p.notes.length ? `<div class="panel notes" style="margin-bottom:48px"><h2>Notes</h2><ul>${p.notes.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div>` : ''}`;
+}
+
 function tipsHtml(r, slug){
   const note = store.get('note:'+slug, ''), sw = swapsHtml(r), fr = freezeHtml(r);
   const n = (sw?1:0) + (fr?1:0);
@@ -2851,6 +2887,7 @@ function morePage(){
       ['#/shopping','🛒','Shopping list',''],
       ['#/staples','🧂','Pantry check','What are you out of?'],
       ['#/keeps','🧊','How long food keeps','Pantry, fridge and freezer times from USDA'],
+      ['#/together','⏱️','Cook it together','One timeline for dinners with more than one recipe'],
       ['#/backup','💾','Back up or move to a new phone','']
     ])}
     ${group('The family project', [
@@ -3308,6 +3345,7 @@ function route(){
   else if(h === 'backup') backupPage();
   else if(h === 'staples') staplesPage();
   else if(h === 'keeps' || h.startsWith('keeps/')) keepsPage(h.startsWith('keeps/') ? (() => { try { return decodeURIComponent(h.slice(6)); } catch(e) { return h.slice(6); } })() : '', setNav);
+  else if(h === 'together' || h.startsWith('together/')) togetherPage(h.split('/')[1]);
   else if(h === 'mic-test') micTest();
   else if(h === 'ask' || h.startsWith('ask/')) askPage(h.startsWith('ask/') ? (() => { try { return decodeURIComponent(h.slice(4)); } catch(e) { return h.slice(4); } })() : '');
   else if(h === 'more') morePage();

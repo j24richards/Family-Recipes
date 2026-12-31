@@ -933,6 +933,186 @@ window.RECIPES = (window.RECIPES || []).concat([
    "**Storage:** 3–4 days in the fridge; the shredded chicken freezes well in its juices."
   ],
   "healthy": true
+ },
+ {
+  "slug": "smoky-roasted-cauliflower",
+  "section": "family",
+  "credit": "Jordan",
+  "creditNote": "Jordan's own recipe",
+  "title": "Smoky Roasted Cauliflower",
+  "subtitle": "High Heat, Smoked Paprika and Garlic",
+  "category": "Vegetables & Sides",
+  "plan": "stuffed-peppers-and-cauliflower-soup-night",
+  "tags": ["cauliflower", "oven", "roasted", "vegetarian", "gluten-free", "quick"],
+  "serves": "3 as a side",
+  "time": "About 40 minutes",
+  "summary": "Cauliflower florets tossed with olive oil, smoked paprika and garlic powder, then roasted at 425°F until the edges are golden. Some of it goes into the Quinoa-Stuffed Peppers.",
+  "ingredients": [
+   {
+    "items": [
+     "1 head cauliflower",
+     "3 tbsp olive oil",
+     "1 tsp salt",
+     "½ tsp black pepper",
+     "1 tsp garlic powder",
+     "1 tsp smoked paprika (regular paprika works)"
+    ]
+   }
+  ],
+  "steps": [
+   "Heat the oven to 425°F with racks in the upper-middle and lower-middle spots.",
+   "Pull off the leaves and break the head into florets about 1 to 2 inches across. Halve any bigger pieces so they cook evenly, and cut them flat on one side where you can.",
+   "Rinse, then pat the florets **completely dry** with a towel. Wet florets steam instead of browning.",
+   "Put them in a large bowl. Drizzle the oil over them in a circle, then toss 30 seconds until every piece is shiny.",
+   "Sprinkle on the salt, pepper, garlic powder and paprika. Toss 30 seconds more, until there are no dry spots.",
+   "Spread in a single layer on a rimmed baking sheet, flat side down, with a little space between pieces. Use a second sheet if they touch all over.",
+   "Roast on the upper rack 15 minutes.",
+   "Flip the pieces with a spatula so the browned sides face up and spread them back out. Roast 10 to 15 minutes more, until the edges are golden brown and a fork slides into the thickest stem."
+  ],
+  "fewerDishes": [
+   "Line the sheet with foil and lightly oil it. Nothing to scrub after.",
+   "Toss the pepper halves for the stuffed peppers in the same bowl afterward. The leftover oil and spice coats them for free."
+  ],
+  "notes": [
+   "**Don't use dried minced garlic here.** The flakes scorch and turn bitter at 425°F. Garlic powder works.",
+   "**Too small for the toaster oven.** A full head needs the big oven to brown instead of steam.",
+   "**Jordan's verdict:** amazing."
+  ]
+ },
+ {
+  "slug": "quinoa-stuffed-peppers",
+  "section": "family",
+  "credit": "Jordan",
+  "creditNote": "Jordan's own recipe",
+  "title": "Quinoa-Stuffed Peppers",
+  "subtitle": "With Roasted Cauliflower and Melted Cheese",
+  "category": "Casseroles & Main Dishes",
+  "plan": "stuffed-peppers-and-cauliflower-soup-night",
+  "tags": ["peppers", "quinoa", "cauliflower", "vegetarian", "meatless", "oven", "cheese", "make-ahead"],
+  "serves": "3 (2 halves each), with extra filling",
+  "time": "About 1 hour",
+  "summary": "Bell pepper halves roasted soft, packed with garlicky smoked-paprika quinoa, chopped roasted cauliflower and Mexican-blend cheese, then baked until the top browns.",
+  "ingredients": [
+   {
+    "name": "Peppers",
+    "items": [
+     "3 bell peppers (red, orange or yellow), halved lengthwise",
+     "1 tsp olive oil",
+     "¼ tsp salt",
+     "¼ tsp garlic powder"
+    ]
+   },
+   {
+    "name": "Quinoa",
+    "items": [
+     "1½ cups dry tri-color quinoa",
+     "3 cups chicken broth",
+     "1½ tsp dried minced garlic"
+    ]
+   },
+   {
+    "name": "Filling",
+    "items": [
+     "¾ tsp garlic powder",
+     "1½ tsp smoked paprika",
+     "¾ tsp cumin",
+     "A heaping ¼ tsp salt and ⅓ tsp black pepper",
+     "1½ cups Smoky Roasted Cauliflower, chopped into ½-inch pieces",
+     "1 cup shredded Mexican-blend cheese, divided"
+    ]
+   },
+   {
+    "name": "Yogurt sauce (optional)",
+    "items": [
+     "1 cup plain Greek yogurt",
+     "½ tsp dried minced garlic soaked in 1 tsp lemon juice or water for 5 minutes",
+     "¼ tsp salt",
+     "Pinch of cumin"
+    ]
+   }
+  ],
+  "steps": [
+   "Heat the oven to 425°F. Cut each pepper in half lengthwise through the stem and pull out the seeds and white ribs. If a half rocks, shave a thin slice off the bottom without cutting through.",
+   "Rub the halves inside and out with the oil. Set them cut side up on a foil-lined baking sheet and sprinkle the insides with the salt and garlic powder.",
+   "Roast on the lower rack 15 minutes, until just softening with slightly wrinkled skin. Take them out.",
+   "Tip out any juice that pooled inside, then set the halves cut side down to drain while the quinoa cooks.",
+   "Rinse the quinoa in a fine-mesh strainer under cold water 30 seconds, shaking it. This keeps it from tasting bitter.",
+   "Put the quinoa, broth and dried minced garlic in a 3-quart or bigger pot. Bring to a boil on high with the lid off, stirring once, about 5 minutes.",
+   "Stir once more, cover, and turn to low (barely bubbling). Cook 18 to 20 minutes without lifting the lid. Tri-color takes a little longer than white.",
+   "Tilt the pot. If liquid is still pooled in the bottom, cover and cook on low 2 minutes more. Then take it off the heat and rest it covered 5 minutes. Fluff with a fork.",
+   "Right in the pot, stir in the garlic powder, paprika, cumin, salt, pepper, chopped roasted cauliflower and ½ cup of the cheese, until the color is even. Taste and add a pinch of salt if it's flat.",
+   "Turn the pepper halves cut side up and dab the insides dry with a paper towel.",
+   "Spoon ⅓ to ½ cup of filling into each half. Press it down lightly so it fills the corners, then mound a little more on top.",
+   "Sprinkle the remaining ½ cup of cheese over the tops.",
+   "Bake on the middle rack at 425°F for 10 minutes, until the cheese is melted and browned at the edges. Rest 2 minutes.",
+   "Serve with a spoonful of the yogurt sauce on top and the rest of the roasted cauliflower on the side."
+  ],
+  "fewerDishes": [
+   "Season the quinoa and mix in the cheese and cauliflower right in the cooking pot. No mixing bowl.",
+   "Roast the peppers on foil, and bake them filled on the same sheet.",
+   "Season the pepper halves in the bowl you tossed the cauliflower in."
+  ],
+  "notes": [
+   "**Peppers release juice as they roast.** Draining them is what keeps the filling from going soggy.",
+   "**Extra filling** keeps 4 to 5 days in the fridge. Reheat in a covered skillet on medium-low with a splash of water.",
+   "**Light on protein.** Add a can of rinsed black beans or chickpeas to the filling, or browned ground turkey, to make it a fuller meal.",
+   "**Cheese:** Mexican blend was used. Sharp cheddar, Monterey Jack or pepper jack all work."
+  ]
+ },
+ {
+  "slug": "cauliflower-broccoli-cheese-soup",
+  "section": "family",
+  "credit": "Jordan",
+  "creditNote": "Jordan's own recipe",
+  "title": "Cauliflower Broccoli Cheese Soup",
+  "subtitle": "Instant Pot, Blended Smooth",
+  "category": "Soups & Stews",
+  "plan": "stuffed-peppers-and-cauliflower-soup-night",
+  "tags": ["soup", "cauliflower", "broccoli", "cheese", "pressure cooker", "instant pot", "make-ahead", "meal prep"],
+  "serves": "about 6",
+  "time": "About 40 minutes",
+  "summary": "A whole head of cauliflower, a bag of frozen broccoli, onion and peppers pressure cooked in chicken broth with plenty of garlic, then blended smooth with Mexican-blend cheese. Made to last a few days of lunches.",
+  "ingredients": [
+   {
+    "items": [
+     "2 tbsp olive oil or butter",
+     "1 onion, diced",
+     "1 green bell pepper, diced",
+     "1 red bell pepper, diced",
+     "1 head cauliflower, cut into florets, core chopped small",
+     "1 bag (12 oz) frozen broccoli florets",
+     "4½ cups chicken broth",
+     "2 tsp dried minced garlic",
+     "1¼ tsp salt, plus more to taste",
+     "¼ tsp black pepper",
+     "1 cup shredded Mexican-blend cheese †"
+    ]
+   }
+  ],
+  "steps": [
+   "Put the inner pot in a 6-quart Instant Pot and turn on Sauté at Normal heat. Add the oil or butter and wait 1 to 2 minutes, until it shimmers or foams.",
+   "Add the onion and both peppers. Stir every 30 to 60 seconds for 4 to 5 minutes, until the onion is soft and see-through.",
+   "Pour in ½ cup of the broth and scrape the bottom 30 seconds to loosen anything stuck. This prevents a burn warning. Press Cancel.",
+   "Add the cauliflower, chopped core and frozen broccoli (no need to thaw). Sprinkle in the dried garlic, salt and pepper and stir gently.",
+   "Pour in the remaining 4 cups of broth. It should sit below the top of the vegetables, which is fine: they release water as they cook. Keep everything under the ⅔ PC MAX line.",
+   "Lock the lid and set the valve to Sealing. Pressure Cook on High for 5 minutes. It takes about 15 minutes to come to pressure with frozen broccoli.",
+   "Quick release: turn the valve to Venting with a long spoon (Ultra: press the release button), keeping hands and face away from the steam. Open the lid tilted away from you once the float valve drops.",
+   "Blend until smooth. With an immersion blender, keep the blade fully under the soup. With a regular blender, fill it no more than halfway, take out the center cap, and hold a folded towel over the hole.",
+   "Stir in the cheese ¼ cup at a time while it's hot. If it won't melt, Sauté on Less for a minute, stirring. Don't let it boil, or the cheese can turn grainy.",
+   "Taste and add salt ¼ tsp at a time. Too thick? Stir in broth ½ cup at a time. Too thin? Sauté with the lid off 5 to 10 minutes, stirring often."
+  ],
+  "fewerDishes": [
+   "Sauté, pressure cook and blend all in the Instant Pot's inner pot. With an immersion blender it's one pot start to finish.",
+   "Measure the dried garlic, salt and pepper into one small bowl or the broth cup instead of separate dishes."
+  ],
+  "notes": [
+   "**Add the dried garlic with the broth,** not to the hot oil. Dried garlic burns in seconds.",
+   "**It doesn't look like enough broth at first.** It is. The frozen broccoli and cauliflower let off a lot of water.",
+   "**Storage:** cool, then refrigerate within 2 hours, in smaller containers so it cools fast. Keeps 4 to 5 days. Reheat on the stovetop over medium-low, stirring, with a splash of broth.",
+   "**Spoon in Greek yogurt** at the table for extra creaminess and protein.",
+   "**† The cheese amount** is the suggested amount; change it to what you used."
+  ],
+  "gaps": ["Exact cheese amount used (marked †)."]
  }
 ]);
 })();
