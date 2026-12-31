@@ -593,6 +593,38 @@ details.more-fold[open]>summary::after{content:"Hide －"}
 .cat-more{display:block;margin:6px 0 18px;width:100%}
 .shelf-sort{display:flex;gap:8px;align-items:center;margin:0 0 6px}
 @media (max-width:760px){.readbar:not(.live):not(:has(#rdMic[aria-pressed=true])) #rdCmdForm{display:none}.readbar{flex-wrap:wrap;gap:6px}.readbar>.btn{flex:1 1 0;min-width:0;white-space:nowrap;padding:8px 2px;font-size:.78rem}.readbar:not(.live) #rdWhere{font-size:.82rem}.readbar:not(.live) .t{display:none}.readbar:not(.live) #rdRead .s{display:inline;margin-left:4px}.readbar:not(.live) #rdMic::after{content:" Voice"}.readbar:not(.live) #rdHelp::after{content:" Help"}.readbar:not(.live) #rdSugg::after{content:" Ideas"}}
+/* ---- Cleaner look (Dec 31) ---- */
+.ico{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.15em}
+.ico.fill{fill:currentColor}
+.tile .te,.more-row .me,.more-top .me{color:var(--accent);font-size:1.6rem;line-height:1}
+.tile .te .ico,.more-top .me .ico{width:28px;height:28px}
+.more-row .me .ico{width:24px;height:24px}
+.tabbar .ti .ico{width:24px;height:24px;stroke-width:1.9}
+.tabbar a[aria-current=page] .ti,.tabbar a.on .ti{color:var(--accent)}
+.actions.icons .btn .ai .ico{width:22px;height:22px}
+.readbar .btn .ico{width:18px;height:18px;margin-right:2px}
+.tag,.tag.veg,.tag.new,.tag.cuis,.tag.gf,.tag.fam,.tag.ease{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500}
+.tag.new{border-color:var(--accent);color:var(--accent)}
+.tag.heat{background:transparent;border:1px solid var(--line)}
+.card{padding:16px 18px;gap:6px;border-radius:14px;box-shadow:none}
+.grid .card{contain-intrinsic-size:auto 170px}
+.card h2{font-size:1.15rem}
+.card .cat,.card .src{font-size:.72rem;letter-spacing:.08em}
+.card p.sum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.card.idx p.sum{line-height:1.6em}
+.card .meta{gap:6px;margin-top:2px}
+.card.idx .hand{font-size:1.15rem}
+.tile{box-shadow:none;min-height:104px;padding:14px}
+.tile strong{font-size:1.02rem}
+html[data-sec="found"],html[data-sec="hl"],html[data-sec="gc"],html[data-sec="family"],html[data-sec="boxa"]{--accent:#a14a26;--accent-soft:#f3dfd2}
+@media (prefers-color-scheme:dark){html[data-sec="found"],html[data-sec="hl"],html[data-sec="gc"],html[data-sec="family"],html[data-sec="boxa"]{--accent:#e0855a;--accent-soft:#3d2a20}}
+@media (max-width:760px){
+  .hero h1{font-size:1.85rem}
+  .r-head h1{font-size:1.7rem}
+  .r-head .sub{font-size:1rem;margin-bottom:8px}
+  .r-head .summary{font-size:.98rem}
+  .cat-head{font-size:1.15rem}
+}
 </style>
 </head>
 <body>
@@ -1515,23 +1547,26 @@ function cardHTML(r, showSec){
   const credit = r.credit
     ? (fam ? `From the kitchen of ${esc(r.credit)}` : esc(r.credit))
     : (fam ? (r.fromBox ? 'From the family recipe box' : '') : '');
-  const meta = `${badgesHTML(r,false)}${r.familyMember?'<span class="tag fam">👪 Family</span>':''}${r.glutenFree?'<span class="tag gf">Gluten-free</span>':''}${r.nutrition?`<span class="tag">${r.nutrition.points} SmartPoints · ${r.nutrition.cal} cal</span>`:''}${r.serves?`<span class="tag">${/serv|^\d/i.test(r.serves)||!/[a-z]/i.test(r.serves.replace(/about|to|with leftovers/gi,''))?'Serves':'Makes'} ${esc(r.serves)}${r.servesEst?' (est.)':''}</span>`:''}${(r.holidays||[]).map(x=>`<span class="tag hol">${esc(HOLIDAY_BY_KEY[x] ? HOLIDAY_BY_KEY[x].emoji+' '+HOLIDAY_BY_KEY[x].name : x)}</span>`).join('')}${r.gaps&&r.gaps.length?'<span class="tag gap">needs a fill-in</span>':''}`;
+  // Two small tags at most on a card (Dec 31): not test-cooked, diet, heat, then serves. The recipe page shows the rest.
+  const tags = (badgesHTML(r,false).match(/<span class="tag[^"]*"[^>]*>.*?<\/span>/g) || []);
+  if (r.familyMember) tags.push('<span class="tag fam">Family</span>');
+  if (r.serves) tags.push(`<span class="tag">${/serv|^\d/i.test(r.serves)||!/[a-z]/i.test(r.serves.replace(/about|to|with leftovers/gi,''))?'Serves':'Makes'} ${esc(String(r.serves).replace(/^serves\s*/i,''))}</span>`);
+  const meta = tags.slice(0, 2).join('');
   if (fam) return `
     <a class="card idx" href="#/recipe/${r.slug}">
       ${favBtn(r.slug)}
-      <span class="cat">📇 ${esc(r.category)}${r.box ? ' · Box '+esc(r.box) : (showSec?' · Recipe Box':'')}</span>
+      <span class="cat">${esc(r.category)}${r.box ? ' · Box '+esc(r.box) : (showSec?' · Recipe Box':'')}</span>
       <h2>${esc(r.title)}</h2>
-      <p>${esc(text)}</p>
-      ${credit ? `<p class="hand">${credit}${r.cardNote?` <span class="note">“${esc(r.cardNote)}”</span>`:''}</p>` : ''}
+      ${text ? `<p class="sum">${esc(text)}</p>` : ''}
+      ${credit ? `<p class="hand">${credit}</p>` : ''}
       ${meta ? `<div class="meta">${meta}</div>` : ''}
     </a>`;
   return `
     <a class="card book" href="#/recipe/${r.slug}">
       ${favBtn(r.slug)}
-      <span class="src">📖 ${credit || 'Cookbook Shelf'}</span>
       <span class="cat">${esc(r.category)}${showSec?' · Cookbook Shelf':''}</span>
       <h2>${esc(r.title)}</h2>
-      <p>${esc(text)}</p>
+      ${text ? `<p class="sum">${esc(text)}</p>` : ''}
       ${meta ? `<div class="meta">${meta}</div>` : ''}
     </a>`;
 }
@@ -1615,7 +1650,7 @@ function recipe(slug){
       <button class="btn" id="moreBtn" aria-haspopup="dialog"><span class="ai">⋯</span><span>More</span></button>
     </div>
     <p class="hint" id="madeLine" style="margin:6px 2px 0" hidden></p>
-    <div id="readBar" class="readbar"><button class="btn primary" id="rdRead" title="Reads the steps out loud" aria-label="Read steps">🔊<span class="t"> Read steps</span><span class="s">Read</span></button><button class="btn" id="rdMic" aria-pressed="false" hidden title="Say read directions, next, repeat, or add a step" aria-label="Voice">🎤<span class="t"> Voice</span><span class="s">Mic off</span></button><button class="btn" id="rdHelp" aria-expanded="false" title="What can I say?" aria-label="Commands">❓<span class="t"> Commands</span></button><button class="btn" id="rdSugg" title="Review ideas you have saved for this recipe" aria-label="Suggestions">💡<span class="t"> Suggestions</span></button><span id="rdCtl" class="rdctl" hidden><button class="btn" id="rdPrev" aria-label="Back one step">⏮<span class="t"> Back</span><span class="s">Back</span></button><button class="btn" id="rdAgain" aria-label="Repeat this step">↻<span class="t"> Repeat</span><span class="s">Repeat</span></button><button class="btn" id="rdDone" aria-label="Mark this step done">✓<span class="t"> Done</span><span class="s">Done</span></button><button class="btn primary" id="rdNext" aria-label="Next step"><span class="t">Next </span>⏭<span class="s">Next</span></button><button class="btn" id="rdStop" aria-label="Stop reading">✕<span class="t"> Stop reading</span></button></span><span class="hint" id="rdWhere" style="flex-basis:100%"></span><form id="rdCmdForm" class="sugg-form" style="flex-basis:100%;margin-top:0"><input id="rdCmdText" type="text" autocomplete="off" enterkeyhint="go" placeholder="Type, or tap your keyboard’s 🎤: “next”, “add a step…”" aria-label="Type or dictate a command"><button class="btn sm" type="submit">Go</button></form><div id="rdCmds" class="hint" style="flex-basis:100%;line-height:1.7" hidden><strong>Tap 🎤 Voice, then say:</strong><br> Other ways to say it: "go on" or "continue" (Next) · "say that again" (Repeat) · "go back" or "previous" (Back) · "all set" or "finished" (Done) · "pause" or "hold on" (Stop)<br> After you say a step or note, I read it back. Say "save", "add more", "redo" or "cancel".<br>“Read directions” starts reading · “Next” · “Repeat” · “Back”<br>“Step 3”, “go to step 3” or just “3” jumps to that step · “Last step” · “Start over”<br>“Done” checks off the step you’re on · “Read the ingredients” · “How many steps”<br>“How much butter?” reads that amount (at the size you picked)<br>“Set a timer for 10 minutes” · “Start the timer” (uses the time in the step) · “How much time is left?” · “Stop the timer”<br><strong>To save an idea for later:</strong> “Add a step” (then say the step) · “Too much salt” · “Not enough sugar” · “Note …”<br>These go in <em>Suggestions</em> below, and nothing in the recipe changes until you approve it.<br>“Stop” ends reading · “Stop listening” turns the microphone off · “What can I say” reads this list.<br><strong>If 🎤 Voice won’t stay on:</strong> type in the box above, or tap the microphone key on your phone’s keyboard and speak into the box. · <a href="#/mic-test">Run the microphone test</a></div></div>
+    <div id="readBar" class="readbar"><button class="btn primary" id="rdRead" title="Reads the steps out loud" aria-label="Read steps">${ico('vol')}<span class="t"> Read steps</span><span class="s">Read</span></button><button class="btn" id="rdMic" aria-pressed="false" hidden title="Say read directions, next, repeat, or add a step" aria-label="Voice">${ico('mic')}<span class="t"> Voice</span><span class="s">Mic off</span></button><button class="btn" id="rdHelp" aria-expanded="false" title="What can I say?" aria-label="Commands">${ico('help')}<span class="t"> Commands</span></button><button class="btn" id="rdSugg" title="Review ideas you have saved for this recipe" aria-label="Suggestions">${ico('bulb')}<span class="t"> Suggestions</span></button><span id="rdCtl" class="rdctl" hidden><button class="btn" id="rdPrev" aria-label="Back one step">⏮<span class="t"> Back</span><span class="s">Back</span></button><button class="btn" id="rdAgain" aria-label="Repeat this step">↻<span class="t"> Repeat</span><span class="s">Repeat</span></button><button class="btn" id="rdDone" aria-label="Mark this step done">✓<span class="t"> Done</span><span class="s">Done</span></button><button class="btn primary" id="rdNext" aria-label="Next step"><span class="t">Next </span>⏭<span class="s">Next</span></button><button class="btn" id="rdStop" aria-label="Stop reading">✕<span class="t"> Stop reading</span></button></span><span class="hint" id="rdWhere" style="flex-basis:100%"></span><form id="rdCmdForm" class="sugg-form" style="flex-basis:100%;margin-top:0"><input id="rdCmdText" type="text" autocomplete="off" enterkeyhint="go" placeholder="Type, or tap your keyboard’s 🎤: “next”, “add a step…”" aria-label="Type or dictate a command"><button class="btn sm" type="submit">Go</button></form><div id="rdCmds" class="hint" style="flex-basis:100%;line-height:1.7" hidden><strong>Tap 🎤 Voice, then say:</strong><br> Other ways to say it: "go on" or "continue" (Next) · "say that again" (Repeat) · "go back" or "previous" (Back) · "all set" or "finished" (Done) · "pause" or "hold on" (Stop)<br> After you say a step or note, I read it back. Say "save", "add more", "redo" or "cancel".<br>“Read directions” starts reading · “Next” · “Repeat” · “Back”<br>“Step 3”, “go to step 3” or just “3” jumps to that step · “Last step” · “Start over”<br>“Done” checks off the step you’re on · “Read the ingredients” · “How many steps”<br>“How much butter?” reads that amount (at the size you picked)<br>“Set a timer for 10 minutes” · “Start the timer” (uses the time in the step) · “How much time is left?” · “Stop the timer”<br><strong>To save an idea for later:</strong> “Add a step” (then say the step) · “Too much salt” · “Not enough sugar” · “Note …”<br>These go in <em>Suggestions</em> below, and nothing in the recipe changes until you approve it.<br>“Stop” ends reading · “Stop listening” turns the microphone off · “What can I say” reads this list.<br><strong>If 🎤 Voice won’t stay on:</strong> type in the box above, or tap the microphone key on your phone’s keyboard and speak into the box. · <a href="#/mic-test">Run the microphone test</a></div></div>
     <nav class="jumpbar" aria-label="Jump to"><button type="button" data-jump="ing">Ingredients</button><button type="button" data-jump="steps">Steps</button><button type="button" data-jump="extra">Tips &amp; more</button></nav>
     ${r.tip ? `<div class="tip">${md(r.tip)}</div>` : ''}
     ${r.glutenFree ? `<div class="gf-note"><strong>🌾 Gluten-free as written.</strong> ${r.gfCheck && r.gfCheck.length ? `Check the label and buy these labeled gluten-free: ${r.gfCheck.map(x=>esc(x)).join('; ')}.` : 'No ingredients here normally contain gluten.'} <a href="#/gluten-free">More gluten-free recipes</a></div>` : ''}
@@ -1692,8 +1727,8 @@ function recipe(slug){
     lis().forEach((li, k) => { if (k >= baseSteps) li.classList.add('mine'); });
     const mark = () => lis().forEach((li,k) => li.classList.toggle('speaking', reading && k === i));
     const live = () => { const on_ = reading || listening; bar.classList.toggle('live', on_); if (on_ && window.matchMedia && matchMedia('(max-width: 640px)').matches) showCmds(false); };
-    const setMicUI = () => { try { var c0 = document.getElementById('rdCmds'); if (c0 && listening) c0.hidden = false; } catch(e){} mic.setAttribute('aria-pressed', listening ? 'true' : 'false'); mic.innerHTML = listening ? '🎤<span class="t"> Listening</span><span class="s">Mic on</span>' : (tapMode ? '🎤<span class="t"> Tap to speak</span><span class="s">Tap mic</span>' : '🎤<span class="t"> Voice</span><span class="s">Mic off</span>'); live(); };
-    const setReadUI = () => { ctl.hidden = !reading; rdRead.innerHTML = reading ? '⏹<span class="t"> Stop reading</span><span class="s">Stop</span>' : '🔊<span class="t"> Read steps</span><span class="s">Read</span>'; live(); };
+    const setMicUI = () => { try { var c0 = document.getElementById('rdCmds'); if (c0 && listening) c0.hidden = false; } catch(e){} mic.setAttribute('aria-pressed', listening ? 'true' : 'false'); mic.innerHTML = listening ? ico('mic') + '<span class="t"> Listening</span><span class="s">Mic on</span>' : (tapMode ? ico('mic') + '<span class="t"> Tap to speak</span><span class="s">Tap mic</span>' : ico('mic') + '<span class="t"> Voice</span><span class="s">Mic off</span>'); live(); };
+    const setReadUI = () => { ctl.hidden = !reading; rdRead.innerHTML = reading ? '⏹<span class="t"> Stop reading</span><span class="s">Stop</span>' : ico('vol') + '<span class="t"> Read steps</span><span class="s">Read</span>'; live(); };
     const tr = s => { trail.push(s); if (trail.length > 8) trail.shift(); };
     const pauseRec = () => { const x = rec; rec = null; if (x) { x._killed = true; try { x.abort(); } catch(e){} } };
     const isAndroid = /Android/i.test(navigator.userAgent);
@@ -1754,7 +1789,7 @@ function recipe(slug){
       if (kept.length) html += '<h3>Kept suggestions</h3>' + kept.map(x => item(x, `<button class="btn sm primary" data-sact="add" data-id="${x.id}">Add to this recipe</button><button class="btn sm" data-sact="del" data-id="${x.id}">Delete</button>`)).join('');
       if (E.steps.length || E.notes.length) html += '<h3>Added to your copy of this recipe</h3>' + E.steps.map((s,k) => `<div class="sugg-item"><span class="kind">New step (shows in the instructions)</span><div>${esc(s)}</div><div class="row"><button class="btn sm" data-sact="undostep" data-n="${k}">Take it back out</button></div></div>`).join('') + E.notes.map((s,k) => `<div class="sugg-item"><span class="kind">Your note</span><div>${esc(s)}</div><div class="row"><button class="btn sm" data-sact="undonote" data-n="${k}">Take it back out</button></div></div>`).join('');
       if (!html) html = '<p class="muted">No ideas saved yet.</p>';
-      sList.innerHTML = html; sBtn.innerHTML = '💡<span class="t"> Suggestions</span>' + (fresh.length ? ' (' + fresh.length + ')' : '');
+      sList.innerHTML = html; sBtn.innerHTML = ico('bulb') + '<span class="t"> Suggestions</span>' + (fresh.length ? ' (' + fresh.length + ')' : '');
     }
     function saveSugg(type, text, ctx){ text = cap1(String(text).replace(/\s+/g,' ')); if (!text) return false;
       const all = getS(); all.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2,5), type, text, ctx: ctx || '', status:'new', t: new Date().toISOString()}); setS(all); renderSugg();
@@ -3746,6 +3781,65 @@ function route(){
   else home();
   updateShopCount(); updateFavCount();
 }
+// ---- Line icons instead of emojis (Dec 31) ----
+const ICO = {
+  vol:'<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
+  bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  box:'<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M6 8V5h12v3M8 13h8M8 16.5h5"/>',
+  book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+  heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+  cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h2.5l2.6 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L21.5 7H5.3"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  fridge:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M5 10h14M9 5v2M9 13v3"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  chef:'<path d="M6 13.9A4 4 0 0 1 7.5 6a5 5 0 0 1 9 0 4 4 0 0 1 1.5 7.9V20H6z"/><path d="M6 17h12"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  made:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  dots:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  check:'<path d="m5 12 5 5 9-10"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  chat:'<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/>',
+  utensils:'<path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 2-3 5-3 8h3v10"/>',
+  leaf:'<path d="M5 21c0-9 5-15 16-16-1 11-7 16-16 16zM5 21l7-7"/>',
+  flame:'<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-9-1 2-2 3-4 3 0-2-1-4-3-6-1 4-3 7-3 12a7 7 0 0 0 7 7z"/>',
+  zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  pot:'<path d="M3 10h18M5 10v8a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-8M9 6V4M15 6V4M12 6V3"/>',
+  snow:'<path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+  users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7"/>',
+  dice:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="16" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="16" cy="8" r="1"/><circle cx="8" cy="16" r="1"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  wheat:'<path d="M12 22V9M12 9c-3 0-4-3-4-6 3 0 4 3 4 6zm0 0c3 0 4-3 4-6-3 0-4 3-4 6zM12 15c-3 0-4-3-4-6 3 0 4 3 4 6zm0 0c3 0 4-3 4-6-3 0-4 3-4 6z"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+  thermo:'<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/>',
+  save:'<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v6h8M7 21v-7h10v7"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  sandwich:'<path d="M3 11h18l-2-5H5zM3 11v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3M6 19h12"/>'
+};
+const ico = (n, cls) => ICO[n] ? `<svg class="ico${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICO[n]}</svg>` : '';
+const HREF_ICO = [[/^#\/family/,'box'],[/^#\/box/,'box'],[/^#\/shelf/,'book'],[/^#\/holidays/,'gift'],[/^#\/plan/,'calendar'],[/^#\/pantry/,'fridge'],[/^#\/people\/n-/,'chef'],[/^#\/more/,'grid'],[/^#\/shopping/,'cart'],[/^#\/favorites/,'heart'],[/^#\/cuisines/,'globe'],[/^#\/ask/,'chat'],[/^#\/ingredients/,'utensils'],[/^#\/vegetarian/,'leaf'],[/^#\/method/,'pot'],[/^#\/spicy/,'flame'],[/^#\/quick\/crowd/,'users'],[/^#\/quick\/freezer/,'snow'],[/^#\/quick/,'zap'],[/^#\/season/,'leaf'],[/^#\/gluten/,'wheat'],[/^#\/healthy/,'leaf'],[/^#\/grilled/,'sandwich'],[/^#\/turkey/,'clock'],[/^#\/people/,'users'],[/^#\/random/,'dice'],[/^#\/together/,'clock'],[/^#\/staples/,'list'],[/^#\/keeps/,'thermo'],[/^#\/backup/,'save'],[/^#\/needs-help/,'chat'],[/^#\/stats/,'chart'],[/tally\.so/,'plus']];
+const EMOJI_LEAD = /^[\s\u200d\ufe0f\u20e3]*(?:(?:\p{Extended_Pictographic}|\p{Regional_Indicator})[\u200d\ufe0f\u{1F3FB}-\u{1F3FF}]*)+\s*/u;
+function tidyIcons(root){
+  root.querySelectorAll('.tile .te, .more-row .me, .more-top .me').forEach(el => { if (el.dataset.ico) return; const a = el.closest('a'), h = a && a.getAttribute('href') || ''; const m = HREF_ICO.find(([re]) => re.test(h)); if (m) { el.innerHTML = ico(m[1]); el.dataset.ico = 1; } });
+  const act = { favBtn: () => isFavNow() ? 'heart' : 'heart', addShop: 'cart', cook: 'sun', madeBtn: 'made', moreBtn: 'dots' };
+  root.querySelectorAll('.actions.icons .btn .ai').forEach(el => { if (el.dataset.ico) return; const b = el.closest('.btn'); const n = { favBtn:'heart', addShop: /✓/.test(el.textContent) ? 'check' : 'cart', cook:'sun', madeBtn:'made', moreBtn:'dots' }[b.id]; if (n) { el.innerHTML = ico(n, b.id === 'favBtn' && b.getAttribute('aria-pressed') === 'true' ? 'fill' : ''); el.dataset.ico = 1; } });
+  // Headings and tags read cleaner without a leading emoji. Heat chilies stay, since they show the level.
+  root.querySelectorAll('h1, h2, h3, summary, .tag:not(.heat), .cat-head, .hol-line a, .pick-kicker').forEach(el => { const t = el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild : (el.firstElementChild && el.firstElementChild.firstChild && el.firstElementChild.firstChild.nodeType === 3 && el.firstElementChild.tagName === 'SPAN' && !el.firstElementChild.className ? el.firstElementChild.firstChild : null); if (t && EMOJI_LEAD.test(t.nodeValue) && t.nodeValue.replace(EMOJI_LEAD, '').trim()) t.nodeValue = t.nodeValue.replace(EMOJI_LEAD, ''); });
+}
+const isFavNow = () => false;
+(function(){
+  const tb = { home:'home', search:'search', boxes:'box', favorites:'heart', shopping:'cart' };
+  document.querySelectorAll('.tabbar a[data-tab] .ti').forEach(el => { const n = tb[el.parentNode.dataset.tab]; if (n) el.innerHTML = ico(n); });
+  const appEl = document.getElementById('app'); let busy = false;
+  const run = () => { if (busy) return; busy = true; requestAnimationFrame(() => { try { tidyIcons(appEl); } catch(e){} busy = false; }); };
+  new MutationObserver(run).observe(appEl, { childList: true, subtree: true });
+})();
+
 window.addEventListener('hashchange', route);
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-fav]');
