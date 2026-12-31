@@ -1085,7 +1085,7 @@ window.RECIPES = (window.RECIPES || []).concat([
      "2 tsp dried minced garlic",
      "1¼ tsp salt, plus more to taste",
      "¼ tsp black pepper",
-     "1 cup shredded Mexican-blend cheese †"
+     "1 cup shredded Mexican-blend cheese"
     ]
    }
   ],
@@ -1109,10 +1109,8 @@ window.RECIPES = (window.RECIPES || []).concat([
    "**Add the dried garlic with the broth,** not to the hot oil. Dried garlic burns in seconds.",
    "**It doesn't look like enough broth at first.** It is. The frozen broccoli and cauliflower let off a lot of water.",
    "**Storage:** cool, then refrigerate within 2 hours, in smaller containers so it cools fast. Keeps 4 to 5 days. Reheat on the stovetop over medium-low, stirring, with a splash of broth.",
-   "**Spoon in Greek yogurt** at the table for extra creaminess and protein.",
-   "**† The cheese amount** is the suggested amount; change it to what you used."
-  ],
-  "gaps": ["Exact cheese amount used (marked †)."]
+   "**Spoon in Greek yogurt** at the table for extra creaminess and protein."
+  ]
  }
 ]);
 })();
