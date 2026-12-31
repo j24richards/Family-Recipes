@@ -3,7 +3,9 @@
 window.RECIPES = [
   {
     slug: "corn-hash-corned-beef",
-    section: "found",
+    section: "family",
+    credit: "Jordan",
+    creditNote: "Started from a found recipe, with Jordan's changes",
     title: "Corn Hash with Corned Beef",
     subtitle: "Classic Diner Style",
     category: "Breakfast & Brunch",
@@ -54,7 +56,9 @@ window.RECIPES = [
 
   {
     slug: "veggie-frittata",
-    section: "found",
+    section: "family",
+    credit: "Jordan",
+    creditNote: "Started from a found recipe, with Jordan's changes",
     title: "Veggie Frittata",
     category: "Breakfast & Brunch",
     tags: ["oven", "make-ahead", "eggs"],
@@ -142,7 +146,9 @@ window.RECIPES = [
 
   {
     slug: "chicken-fajitas",
-    section: "found",
+    section: "family",
+    credit: "Jordan",
+    creditNote: "Started from a found recipe, with Jordan's changes",
     title: "Chicken Fajitas",
     subtitle: "Griddle or Sheet Pan",
     category: "Chicken & Turkey",
@@ -242,7 +248,9 @@ window.RECIPES = [
 
   {
     slug: "game-day-chicken-ham-bacon-chowder",
-    section: "found",
+    section: "family",
+    credit: "Jordan",
+    creditNote: "Jordan's own recipe",
     title: "Game Day Creamy Chicken, Ham & Bacon Chowder",
     category: "Soups & Stews",
     tags: ["crowd", "game day", "chicken", "make-ahead"],
