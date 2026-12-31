@@ -625,6 +625,40 @@ html[data-sec="found"],html[data-sec="hl"],html[data-sec="gc"],html[data-sec="fa
   .r-head .summary{font-size:.98rem}
   .cat-head{font-size:1.15rem}
 }
+/* ---- Layout (Dec 31) ---- */
+.actions.icons .btn.faved{background:var(--paper);border-color:var(--accent);color:var(--accent)}
+.jumpbar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+@media (max-width:760px){.r-body.tab-ing>section:not(.ing){display:none}.r-body.tab-steps>.ing{display:none}}
+.kf{display:flex;gap:8px;margin:10px 0 8px;flex-wrap:wrap}
+.kf-i{flex:1 1 0;min-width:96px;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);text-decoration:none;color:var(--ink);font-size:.92rem;line-height:1.3}
+.kf-l{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kf-i #yieldFact strong{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px}.kf-i #yieldFact em{display:none}
+.r-head .facts{margin-top:4px}
+.tiles.six{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tiles.six .tile{min-height:0;padding:12px 6px;align-items:center;text-align:center;gap:6px}
+.tiles.six .tile .tn{display:none}
+.tiles.six .tile strong{font-size:.8rem;line-height:1.2}
+.tiles.six .tile.more-tile{grid-column:auto}
+@media (max-width:760px){.tiles.six{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles.six .tile.more-tile{grid-column:auto}}
+.home-sec{margin:22px 0 4px}
+.hs-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.hs-head h2{font-size:1.15rem;margin:0}
+.hs-head a{font-size:.9rem;white-space:nowrap}
+.mini-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}
+.mini{flex:none;width:200px;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--paper);text-decoration:none;color:var(--ink)}
+.mini .mcat{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.mini strong{font-family:Fraunces,Georgia,serif;font-size:1.02rem;line-height:1.25}
+.tonight.empty{padding:14px 16px;border:1px dashed var(--line);border-radius:14px}
+.viewtog{display:flex;align-items:center;gap:8px;margin:8px 0}
+html.listview .grid{display:flex;flex-direction:column;gap:0}
+html.listview .grid .card{flex-direction:column;gap:2px;padding:12px 44px 12px 14px;border-radius:0;border-width:0 0 1px;background:transparent;contain-intrinsic-size:auto 64px}
+html.listview .grid .card.idx{background:transparent}
+html.listview .grid .card .sum,html.listview .grid .card .meta,html.listview .grid .card .hand,html.listview .grid .card .src{display:none}
+html.listview .grid .card .cat{border:0;padding:0;margin:0;font-size:.68rem}
+html.listview .grid .card h2{font-size:1.02rem;margin:0}
+html.listview .grid .card .fav{top:10px}
+html.listview .grid .cat-head{margin-top:18px}
+@media (max-width:520px){.brand-name{display:inline;font-size:1.1rem}.navbtn.share{display:none}}
 </style>
 </head>
 <body>
@@ -1008,6 +1042,19 @@ function setNav(active){ document.documentElement.setAttribute('data-sec', activ
   document.querySelectorAll('.secnav a').forEach(a => a.setAttribute('aria-current', a.dataset.sec === active ? 'page' : 'false'));
 }
 
+// ---- Home page: tonight's meal and favorites first (Dec 31) ----
+function miniCard(r){ return `<a class="mini" href="#/recipe/${r.slug}"><span class="mcat">${esc(r.category)}</span><strong>${esc(r.title)}</strong></a>`; }
+function homeTonightHtml(){
+  const day = DAYS[new Date().getDay()], p = plan(), list = (p[day] || []).map(s => R.find(r => r.slug === s)).filter(Boolean), lo = planLeft()[day] && R.find(r => r.slug === planLeft()[day]);
+  if (!list.length && !lo) return `<section class="home-sec tonight empty"><div class="hs-head"><h2>Tonight</h2><a href="#/plan">Plan the week →</a></div><p class="muted" style="margin:0">Nothing planned for ${day}. <a href="#/pantry">See what you can make with what you have</a>.</p></section>`;
+  return `<section class="home-sec tonight"><div class="hs-head"><h2>Tonight · ${day}</h2><a href="#/plan">This week →</a></div><div class="mini-row">${list.map(miniCard).join('')}${lo ? `<a class="mini" href="#/recipe/${lo.slug}"><span class="mcat">Leftovers</span><strong>${esc(lo.title)}</strong></a>` : ''}</div></section>`;
+}
+function homeFavsHtml(){
+  const favs = favList().map(s => R.find(r => r.slug === s)).filter(Boolean).reverse().slice(0, 12);
+  if (!favs.length) return '';
+  return `<section class="home-sec"><div class="hs-head"><h2>Your favorites</h2><a href="#/favorites">See all →</a></div><div class="mini-row">${favs.map(miniCard).join('')}</div></section>`;
+}
+
 function home(){
   setNav('');
   const pick = k => { const l = R.filter(r=>r.section===k); return l.length ? l[Math.floor(Math.random()*l.length)] : null; };
@@ -1017,7 +1064,8 @@ function home(){
     ['#/shelf','📖','Cookbook Shelf', secCount('found')+' recipes'],
     ['#/pantry','🥕','What’s in the Fridge?','Pick or type what you have'],
     ['#/plan','📅','This Week’s Meals','Plan the week'],
-    ['#/holidays/'+u.key, u.emoji, 'Holidays', nextHoliday().days <= 60 ? esc(u.name)+(nextHoliday().days ? ' is next' : ' is today') : HOLIDAYS.map(x => esc(x.name)).join(', ')]
+    ['#/holidays/'+u.key, u.emoji, 'Holidays', nextHoliday().days <= 60 ? esc(u.name)+(nextHoliday().days ? ' is next' : ' is today') : HOLIDAYS.map(x => esc(x.name)).join(', ')],
+    ['#/cuisines','🌍','By cuisine','Mexican, Chinese, Filipino…']
   ];
   app.innerHTML = `
     <section class="hero" style="padding-bottom:12px">
@@ -1032,6 +1080,8 @@ function home(){
     ${(()=>{ const d = daysToThanksgiving(); if (d < 0 || d > 24 || !HOLIDAY_BY_KEY['thanksgiving']) return ''; return `<a class="tg-banner after-tiles" href="#/holidays/thanksgiving"><span class="te" aria-hidden="true">🦃</span><span><strong>${d===0?'Happy Thanksgiving!':d===1?'Thanksgiving is tomorrow':'Thanksgiving is in '+d+' days'}</strong><span class="ms">Turkey, stuffing, sides, rolls and pies. Plan the whole table.</span></span><span class="mg" aria-hidden="true">›</span></a>`; })()}
     <div class="tiles six">${tiles.map(t=>`<a class="tile" href="${t[0]}"><span class="te" aria-hidden="true">${t[1]}</span><strong>${t[2]}</strong><span class="tn">${t[3]}</span></a>`).join('')}<a class="tile" href="#/people/n-jordan"><span class="te" aria-hidden="true">👨‍🍳</span><strong>Jordan’s Recipes</strong><span class="tn">${R.filter(r=>r.credit==='Jordan').length} recipes</span></a><a class="tile more-tile" href="#/more"><span class="te" aria-hidden="true">➕</span><strong>More ways to browse</strong><span class="tn">By ingredient, quick &amp; easy, in season, look up a name and more</span></a></div>
     <div class="after-tiles">
+    ${homeTonightHtml()}
+    ${homeFavsHtml()}
     ${(()=>{ const rec = store.get('recent', []).map(x=>R.find(r=>r.slug===x)).filter(Boolean).slice(0,6); return rec.length ? `<section class="recent"><h2>Recently viewed</h2><div class="recent-row">${rec.map(r=>`<a class="recent-chip" href="#/recipe/${r.slug}">${esc(r.title)}</a>`).join('')}</div></section>` : ''; })()}
     <section class="pick" id="pick"><span class="pick-kicker">Today's pick</span><p class="pick-why" id="pickWhy"></p><div id="pickCard"></div><button type="button" class="linkbtn pick-again" id="pickAgain">Show me another idea</button><p class="hint pick-wx"><span id="wxNow"></span><button type="button" class="linkbtn" id="wxBtn">Use my weather</button></p></section>
     </div>`;
@@ -1043,6 +1093,10 @@ function home(){
   q.addEventListener('input', e => { state.q = e.target.value; searching(); drawSoon(); });
   renderGrid(); startPick();
 }
+
+// ---- Cards or a compact list (Dec 31), saved on this device ----
+const listView = () => store.get('listview', false) === true;
+function applyListView(){ document.documentElement.classList.toggle('listview', listView()); }
 
 function sectionPage(k){
   const s = SEC[k]; setNav(k);
@@ -1076,6 +1130,7 @@ function sectionPage(k){
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Search ${s.name}…" value="${esc(state.q)}">
       </label>
+      <div class="viewtog"><span class="muted" style="font-size:.85rem">View:</span><div class="seg" role="group" aria-label="View"><button type="button" data-lv="cards" aria-pressed="${!listView()}">Cards</button><button type="button" data-lv="list" aria-pressed="${listView()}">List</button></div></div>
       <div class="chips ${k==='family'?'tabs':''}" role="group" aria-label="Type of food" id="chipsTop"></div>
       <div class="chips subchips" role="group" aria-label="More specific" id="chipsSub"></div>
     </div>
@@ -1087,6 +1142,7 @@ function sectionPage(k){
   const q = document.getElementById('q');
   const drawSoon = pause(() => { if (document.contains(q)) renderGrid(); }, 130);
   q.addEventListener('input', e => { state.q = e.target.value; drawSoon(); });
+  app.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { store.set('listview', b.dataset.lv === 'list'); applyListView(); renderGrid(); app.querySelectorAll('[data-lv]').forEach(x => x.setAttribute('aria-pressed', (x.dataset.lv === 'list') === listView())); });
   const have = new Set(cats);
   const drawChips = () => {
     const sel = state.cat, selGroup = sel.startsWith('g:') ? groupByKey(sel.slice(2)) : groupOfCat(sel);
@@ -1593,7 +1649,7 @@ function renderGrid(){
     const order = CAT_ORDER;
     const groups = {}; list.forEach(r => (groups[r.category] = groups[r.category] || []).push(r));
     const keys = Object.keys(groups).sort((x, y) => { const i = order.indexOf(x), j = order.indexOf(y); return (i<0?99:i) - (j<0?99:j); });
-    const LIMIT = 6, sortBar = state.sec === 'found' ? `<div class="shelf-sort"><span class="muted" style="font-size:.88rem">Sort:</span><div class="seg" role="group" aria-label="Sort"><button type="button" data-sort="az" aria-pressed="${!shelfNewest}">A–Z by type</button><button type="button" data-sort="new" aria-pressed="${shelfNewest}">Newest</button></div></div>` : '';
+    const LIMIT = listView() ? 10 : 6, sortBar = state.sec === 'found' ? `<div class="shelf-sort"><span class="muted" style="font-size:.88rem">Sort:</span><div class="seg" role="group" aria-label="Sort"><button type="button" data-sort="az" aria-pressed="${!shelfNewest}">A–Z by type</button><button type="button" data-sort="new" aria-pressed="${shelfNewest}">Newest</button></div></div>` : '';
     if (shelfNewest && state.sec === 'found') {
       const idx = new Map(R.map((r, i) => [r.slug, i])), nl = base.slice().sort((a, b) => idx.get(b.slug) - idx.get(a.slug)), shown = nl.slice(0, shelfShown);
       g.innerHTML = sortBar + shown.map(r => cardHTML(r, false)).join('') + (nl.length > shown.length ? `<button type="button" class="btn cat-more" id="shelfMore">Show 24 more (${nl.length - shown.length} left)</button>` : '');
@@ -1640,7 +1696,9 @@ function recipe(slug){
       ${(r.fromBox || r.credit) ? `<p class="credit">${r.credit ? `${r.section==='found' ? 'From' : 'From the kitchen of'} ${(()=>{ const pk = window.PEOPLE_API ? PEOPLE_API.keyFor(r) : ''; return pk ? `<a class="personlink" href="#/people/${pk}"><strong>${esc(r.credit)}</strong></a>` : `<strong>${esc(r.credit)}</strong>`; })()}${r.creditUnsure?' <span class="unsure">(name hard to read)</span>':''}${r.creditNote?` <span class="unsure">· ${esc(r.creditNote)}</span>`:''}` : 'From the family recipe box'}${r.cardNote ? ` · card says <em>“${esc(r.cardNote)}”</em>` : ''}${r.box ? `<br><a class="boxlabel" href="#/${boxRoute(r.box)}${r.boxSection ? '/'+boxKey(r.boxSection) : ''}">📇 Original card: Box ${esc(r.box)}${r.boxSection ? ', behind the “'+esc(r.boxSection)+'” divider' : ''}</a>` : ''}</p>` : ''}
       ${r.source ? `<p class="credit">Source: ${r.source.url ? `<a href="${esc(r.source.url)}" target="_blank" rel="noopener">${esc(r.source.text)}</a>` : esc(r.source.text)}</p>` : ''}
       ${(r.holidays||[]).length ? `<p class="hol-line">${r.holidays.map(x=>HOLIDAY_BY_KEY[x]?`<a href="#/holidays/${x}">${HOLIDAY_BY_KEY[x].emoji} ${esc(HOLIDAY_BY_KEY[x].name)}</a>`:"").join(" ")}</p>` : ""}
-      <div class="facts"><span id="yieldFact">${yieldFactHtml(r,1)}</span>${badgesHTML(r,true)}${easeTags(r).map(t=>`<a class="tag ease" href="#/quick/${t.key}">${t.label}</a>`).join('')}${r.time?`<span>${esc(r.time)}</span>`:stepTimeText(r)?`<span class="steptime">⏱ ${stepTimeText(r)}</span>`:''}</div>
+      ${(() => { const tt = r.time ? String(r.time) : stepTimeText(r), short = tt.replace(/\s*\(est\.\)/, '').split(/,| cooking and waiting/)[0].trim(), h = heatOf(r);
+        return `<div class="kf"><div class="kf-i"><span id="yieldFact">${yieldFactHtml(r,1)}</span></div>${tt ? `<div class="kf-i"><span class="kf-l">Time</span><span title="${esc(tt)}">${esc(short)}${/est\./.test(tt) ? ' <span class="muted">(est.)</span>' : ''}</span></div>` : ''}${h ? `<a class="kf-i" href="#/spicy"><span class="kf-l">Heat</span><span>${esc(HEAT[h].replace(/^[^A-Za-z]+/, ''))}</span></a>` : ''}</div>`; })()}
+      <div class="facts">${badgesHTML(r,true).replace(/<a class="tag heat"[^>]*>.*?<\/a>/, '')}${easeTags(r).map(t=>`<a class="tag ease" href="#/quick/${t.key}">${t.label}</a>`).join('')}</div>
     </div>
     <div class="actions icons">
       <button class="btn ${isFav(slug)?'faved':''}" id="favBtn" aria-pressed="${isFav(slug)}" aria-label="${isFav(slug)?'Remove from favorites':'Add to favorites'}"><span class="ai">${isFav(slug)?'♥':'♡'}</span><span>${isFav(slug)?'Saved':'Save'}</span></button>
@@ -1651,10 +1709,10 @@ function recipe(slug){
     </div>
     <p class="hint" id="madeLine" style="margin:6px 2px 0" hidden></p>
     <div id="readBar" class="readbar"><button class="btn primary" id="rdRead" title="Reads the steps out loud" aria-label="Read steps">${ico('vol')}<span class="t"> Read steps</span><span class="s">Read</span></button><button class="btn" id="rdMic" aria-pressed="false" hidden title="Say read directions, next, repeat, or add a step" aria-label="Voice">${ico('mic')}<span class="t"> Voice</span><span class="s">Mic off</span></button><button class="btn" id="rdHelp" aria-expanded="false" title="What can I say?" aria-label="Commands">${ico('help')}<span class="t"> Commands</span></button><button class="btn" id="rdSugg" title="Review ideas you have saved for this recipe" aria-label="Suggestions">${ico('bulb')}<span class="t"> Suggestions</span></button><span id="rdCtl" class="rdctl" hidden><button class="btn" id="rdPrev" aria-label="Back one step">⏮<span class="t"> Back</span><span class="s">Back</span></button><button class="btn" id="rdAgain" aria-label="Repeat this step">↻<span class="t"> Repeat</span><span class="s">Repeat</span></button><button class="btn" id="rdDone" aria-label="Mark this step done">✓<span class="t"> Done</span><span class="s">Done</span></button><button class="btn primary" id="rdNext" aria-label="Next step"><span class="t">Next </span>⏭<span class="s">Next</span></button><button class="btn" id="rdStop" aria-label="Stop reading">✕<span class="t"> Stop reading</span></button></span><span class="hint" id="rdWhere" style="flex-basis:100%"></span><form id="rdCmdForm" class="sugg-form" style="flex-basis:100%;margin-top:0"><input id="rdCmdText" type="text" autocomplete="off" enterkeyhint="go" placeholder="Type, or tap your keyboard’s 🎤: “next”, “add a step…”" aria-label="Type or dictate a command"><button class="btn sm" type="submit">Go</button></form><div id="rdCmds" class="hint" style="flex-basis:100%;line-height:1.7" hidden><strong>Tap 🎤 Voice, then say:</strong><br> Other ways to say it: "go on" or "continue" (Next) · "say that again" (Repeat) · "go back" or "previous" (Back) · "all set" or "finished" (Done) · "pause" or "hold on" (Stop)<br> After you say a step or note, I read it back. Say "save", "add more", "redo" or "cancel".<br>“Read directions” starts reading · “Next” · “Repeat” · “Back”<br>“Step 3”, “go to step 3” or just “3” jumps to that step · “Last step” · “Start over”<br>“Done” checks off the step you’re on · “Read the ingredients” · “How many steps”<br>“How much butter?” reads that amount (at the size you picked)<br>“Set a timer for 10 minutes” · “Start the timer” (uses the time in the step) · “How much time is left?” · “Stop the timer”<br><strong>To save an idea for later:</strong> “Add a step” (then say the step) · “Too much salt” · “Not enough sugar” · “Note …”<br>These go in <em>Suggestions</em> below, and nothing in the recipe changes until you approve it.<br>“Stop” ends reading · “Stop listening” turns the microphone off · “What can I say” reads this list.<br><strong>If 🎤 Voice won’t stay on:</strong> type in the box above, or tap the microphone key on your phone’s keyboard and speak into the box. · <a href="#/mic-test">Run the microphone test</a></div></div>
-    <nav class="jumpbar" aria-label="Jump to"><button type="button" data-jump="ing">Ingredients</button><button type="button" data-jump="steps">Steps</button><button type="button" data-jump="extra">Tips &amp; more</button></nav>
+    <nav class="jumpbar" aria-label="Recipe parts"><button type="button" data-tab="ing" aria-pressed="true">Ingredients</button><button type="button" data-tab="steps" aria-pressed="false">Steps</button><button type="button" data-jump="extra">Tips &amp; more</button></nav>
     ${r.tip ? `<div class="tip">${md(r.tip)}</div>` : ''}
     ${r.glutenFree ? `<div class="gf-note"><strong>🌾 Gluten-free as written.</strong> ${r.gfCheck && r.gfCheck.length ? `Check the label and buy these labeled gluten-free: ${r.gfCheck.map(x=>esc(x)).join('; ')}.` : 'No ingredients here normally contain gluten.'} <a href="#/gluten-free">More gluten-free recipes</a></div>` : ''}
-    <div class="r-body">
+    <div class="r-body tab-ing">
       <section class="panel ing"><h2>Ingredients</h2>${scaleBarHtml(r)}<div id="ingList">${ingHtml}</div></section>
       <section>
         <div class="panel">
@@ -1682,6 +1740,11 @@ function recipe(slug){
     ${mealHtml(r)}
     ${alsoLikeHtml(r)}`;
   foldRecipeExtras();
+  { const body = app.querySelector('.r-body');
+    const setTab = (t, scroll) => { body.classList.toggle('tab-ing', t === 'ing'); body.classList.toggle('tab-steps', t === 'steps'); app.querySelectorAll('.jumpbar [data-tab]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tab === t)); if (scroll) { const y = body.getBoundingClientRect().top + window.scrollY - 70; if (window.scrollY > y) window.scrollTo({ top: Math.max(0, y) }); } };
+    app.querySelectorAll('.jumpbar [data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab, true));
+    const rd = document.getElementById('rdRead'); if (rd) rd.addEventListener('click', () => setTab('steps', false), true);
+    window.__recipeTab = setTab; }
   app.querySelectorAll('.jumpbar [data-jump]').forEach(b => b.onclick = () => { const t = { ing: '.r-body .ing', steps: 'ol.steps, .r-body h2', extra: '.r-extra' }[b.dataset.jump]; const el = app.querySelector(t); if (!el) return; const y = el.getBoundingClientRect().top + window.scrollY - 64; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); });
   const save = () => store.set('chk:'+slug, checks);
   const bindChecks = () => app.querySelectorAll('.checklist input').forEach(i => i.onchange = () => { checks[i.dataset.k] = i.checked; save(); });
@@ -3840,6 +3903,7 @@ const isFavNow = () => false;
   new MutationObserver(run).observe(appEl, { childList: true, subtree: true });
 })();
 
+applyListView();
 window.addEventListener('hashchange', route);
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-fav]');
