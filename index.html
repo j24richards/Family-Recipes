@@ -263,6 +263,7 @@ a.tag{text-decoration:none}
 .lightbox img{max-width:100%;max-height:100%;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 .lightbox .lb-cap{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#f3e9d8;font-size:.9rem}
 .pantry-grid{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 8px}
+.pantry-grid .chip .x{margin-left:6px;opacity:.7;padding:0 2px}.pantry-grid .chip.own{border-style:dashed}
 .pantry-grid .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .pantry-hit .why{font-size:.82rem;color:var(--muted);margin:0 0 6px 4px}
 .pantry-hit .why.all{color:#3f7a46;font-weight:600}
@@ -2194,32 +2195,103 @@ const PANTRY = [
   ['Peppers','pepper(?!\\s*(?:and|,)?\\s*salt)(?<!black pepper)|bell pepper|green pepper'],['Tomatoes','tomato'],['Corn','\\bcorn\\b(?!\\s*(?:starch|meal|syrup))'],['Green beans','green bean'],['Beans','\\bbeans?\\b(?<!green bean)|kidney|navy|pinto'],
   ['Rice','\\brice\\b'],['Pasta & noodles','pasta|noodle|macaroni|spaghetti'],['Mushrooms','mushroom'],['Spinach','spinach'],['Cabbage','cabbage'],['Zucchini & squash','zucchini|squash'],['Apples','apple'],['Bananas','banana'],
   ['Cranberries','cranberr'],['Pumpkin','pumpkin'],['Lemon & orange','lemon|orange'],['Berries','strawberr|blueberr|raspberr'],['Chocolate','chocolate|cocoa|carob'],['Nuts','walnut|pecan|almond|\\bnuts?\\b'],['Oats','\\boats?\\b|oatmeal'],
-  ['Bread & stuffing','bread crumb|breadcrumb|stuffing|\\bbread\\b'],['Molasses & maple','molasses|maple'],['Peanut butter','peanut butter'],['Pineapple','pineapple'],['Cinnamon & spice','cinnamon|nutmeg|ginger|allspice']
+  ['Bread & stuffing','bread crumb|breadcrumb|stuffing|\\bbread\\b'],['Molasses & maple','molasses|maple'],['Peanut butter','peanut butter'],['Pineapple','pineapple'],['Cinnamon & spice','cinnamon|nutmeg|ginger|allspice'],
+  ['Broccoli','broccoli'],['Cauliflower','cauliflower'],['Brussels sprouts','brussels'],['Quinoa','quinoa'],['Tofu','\\btofu'],['Turkey','turkey'],['Ground turkey','ground turkey'],['Cucumber','cucumber'],['Avocado','avocado'],['Jalapeños','jalape'],['Cilantro','cilantro'],['Tortillas','tortilla(?! chip)']
 ].map(([label, re]) => ({ label, re: new RegExp(re, 'i') }));
 let pantrySel = [];
 const ingText = r => r.ingredients.flatMap(g => g.items).join(' | ');
+// Typed items (Dec 31): "broccoli, feta and chickpeas" adds three. Saved on this device as fr:pantryown.
+function pantryRe(term){
+  const words = String(term).toLowerCase().replace(/[^a-z\u00c0-\u024f\s-]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  const stem = w => w.replace(/ies$/, 'y').replace(/(?:oes|ches|shes|xes)$/, m => m.slice(0, -2)).replace(/(?<=[^s])s$/, '');
+  const part = w => { const st = stem(w).replace(/[-]/g, '[- ]?'); return /y$/.test(st) ? st.slice(0, -1) + '(?:y|ies)' : st + '(?:e?s)?'; };
+  return words.length ? new RegExp('\\b' + words.map(part).join('[\\s-]+') + '\\b', 'i') : null;
+}
+let _pantryWords = null, _pantrySugg = null;
+function pantryWords(){ if (_pantryWords) return _pantryWords; const c = new Map(); R.forEach(r => new Set(ingText(r).toLowerCase().match(/[a-z\u00c0-\u024f]{4,}/g) || []).forEach(w => c.set(w, (c.get(w)||0) + 1))); return (_pantryWords = [...c.entries()].filter(x => x[1] >= 2)); }
+// Names to suggest while typing: ingredient names used in at least 3 recipes, plus the buttons.
+function pantrySuggestions(){
+  if (_pantrySugg) return _pantrySugg;
+  const c = new Map();
+  R.forEach(r => { const seen = new Set(); r.ingredients.flatMap(g => g.items).forEach(it => { const n = String(shopParse(it).name || '').toLowerCase().replace(/[^a-z\u00c0-\u024f\s-]/g, ' ').replace(/\s+/g, ' ').trim(); if (n.length < 3 || n.split(' ').length > 3 || /\b(?:or|and|of|for|to|the|plus|water|taste)\b/.test(n)) return; if (!seen.has(n)) { seen.add(n); c.set(n, (c.get(n)||0) + 1); } }); });
+  PANTRY.forEach(p => c.set(p.label.toLowerCase(), (c.get(p.label.toLowerCase())||0) + 1000));
+  const seen = new Set(), st = n => n.replace(/oes$/, 'o').replace(/ies$/, 'y').replace(/(ch|sh|x)es$/, '$1').replace(/(?<=[^s])s$/, '');
+  return (_pantrySugg = [...c.entries()].filter(x => x[1] >= 3).sort((x, y) => y[1] - x[1]).map(x => x[0]).filter(n => { const k = st(n); if (seen.has(k)) return false; seen.add(k); return true; }));
+}
+// "brocoli" → "broccoli" when nothing matches as typed
+function pantryFix(term){
+  const t = String(term).toLowerCase().trim(), re = pantryRe(t); if (!re) return t;
+  if (R.some(r => re.test(ingText(r)))) return t;
+  if (t.includes(' ') || t.length < 4) return t;
+  let best = null; pantryWords().forEach(([w, n]) => { const d = editDist(t, w, t.length >= 7 ? 2 : 1); if (d <= (t.length >= 7 ? 2 : 1) && (!best || d < best[1] || (d === best[1] && n > best[2]))) best = [w, d, n]; });
+  return best ? best[0] : t;
+}
+const pantryOwn = () => { const l = store.get('pantryown', []); return Array.isArray(l) ? l.filter(x => typeof x === 'string').slice(0, 30) : []; };
 function pantryPage(){
   setNav(''); document.title = "What's in the fridge? · Family Recipes";
   const texts = new Map(R.map(r => [r.slug, ingText(r)]));
-  const avail = PANTRY.filter(p => R.some(r => p.re.test(texts.get(r.slug))));
+  const own = pantryOwn().map(label => ({ label, re: pantryRe(label), own: true })).filter(p => p.re);
+  const avail = PANTRY.filter(p => R.some(r => p.re.test(texts.get(r.slug)))).concat(own);
   app.innerHTML = `<a class="back" href="#/">← Home</a>
-    <div class="r-head"><h1>🥕 What's in the fridge?</h1><p class="summary">Tap what you have on hand. We'll show the recipes that use it, best matches first.</p></div>
-    <div class="pantry-grid" id="pgrid">${avail.map(p => `<button type="button" class="chip" data-p="${esc(p.label)}" aria-pressed="${pantrySel.includes(p.label)}">${esc(p.label)}</button>`).join('')}</div>
+    <div class="r-head"><h1>🥕 What's in the fridge?</h1><p class="summary">Tap what you have on hand, or type your own. We'll show the recipes that use it, best matches first.</p></div>
+    <form class="addown" id="pAdd" autocomplete="off">
+      <label for="pIn">Type what you have <span class="muted" style="font-weight:400">(separate with commas)</span></label>
+      <div class="addown-row"><input id="pIn" type="text" placeholder="e.g. broccoli, feta, chickpeas" enterkeyhint="done"><button class="btn primary" type="submit">Add</button></div>
+      <div class="pantry-grid" id="pSugg" style="margin:8px 0 0"></div>
+      <p class="hint" id="pMsg" hidden></p>
+    </form>
+    <div class="pantry-grid" id="pgrid">${avail.map(p => `<button type="button" class="chip${p.own?' own':''}" data-p="${esc(p.label)}" aria-pressed="${pantrySel.includes(p.label)}">${esc(p.label)}${p.own ? ' <span class="x" data-prm="'+esc(p.label)+'" aria-label="Remove '+esc(p.label)+'">✕</span>' : ''}</button>`).join('')}</div>
     <p><button class="linkbtn" id="pclear" ${pantrySel.length?'':'hidden'}>Clear all</button></p>
     <div id="pres"></div>`;
   const show = () => {
     const sel = avail.filter(p => pantrySel.includes(p.label));
     const out = document.getElementById('pres');
     document.getElementById('pclear').hidden = !sel.length;
-    if (!sel.length) { out.innerHTML = `<p class="empty">Pick one or more ingredients above to see recipes.</p>`; return; }
+    if (!sel.length) { out.innerHTML = `<p class="empty">Pick or type one or more ingredients above to see recipes.</p>`; return; }
     const rows = R.map(r => { const hit = sel.filter(p => p.re.test(texts.get(r.slug))); return { r, hit, miss: sel.filter(p => !hit.includes(p)) }; })
       .filter(x => x.hit.length).sort((a,b) => b.hit.length - a.hit.length || a.r.title.localeCompare(b.r.title));
-    if (!rows.length) { out.innerHTML = `<p class="empty">Nothing in the box uses that combination yet.</p>`; return; }
+    if (!rows.length) { out.innerHTML = `<p class="empty">Nothing on the site uses that combination yet.</p>`; return; }
     const all = rows.filter(x => !x.miss.length);
     out.innerHTML = `<p class="fav-note">${all.length ? `${all.length} recipe${all.length>1?'s use':' uses'} everything you picked.` : `No recipe uses everything, so here are the closest matches.`}</p>
-      <div class="grid">${rows.map(x => `<div class="pantry-hit"><p class="why ${x.miss.length?'':'all'}">${x.miss.length ? `Uses ${x.hit.length} of ${sel.length} · not in it: ${x.miss.map(m=>esc(m.label.toLowerCase())).join(', ')}` : '✓ Uses everything you picked'}</p>${cardHTML(x.r, true)}</div>`).join('')}</div>`;
+      <div class="grid">${rows.slice(0, 120).map(x => `<div class="pantry-hit"><p class="why ${x.miss.length?'':'all'}">${x.miss.length ? `Uses ${x.hit.length} of ${sel.length} · not in it: ${x.miss.map(m=>esc(m.label.toLowerCase())).join(', ')}` : '✓ Uses everything you picked'}</p>${cardHTML(x.r, true)}</div>`).join('')}</div>${rows.length > 120 ? `<p class="hint">Showing the best 120 of ${rows.length}. Pick more to narrow it down.</p>` : ''}`;
   };
+  const addTerms = raw => {
+    const parts = String(raw).split(/\s*(?:,|;|\/|\band\b|&|\+|\n)\s*/i).map(x => x.trim()).filter(x => x.length > 1);
+    if (!parts.length) return;
+    const ownL = pantryOwn(), added = [], none = [], fixed = [];
+    parts.forEach(t0 => {
+      const t = pantryFix(t0); if (t !== t0.toLowerCase()) fixed.push(t0 + ' → ' + t);
+      const lab = t.charAt(0).toUpperCase() + t.slice(1);
+      const btn = PANTRY.find(p => p.label.toLowerCase() === t || p.label.toLowerCase() === t + 's' || p.label.toLowerCase().replace(/s$/, '') === t);
+      const re = pantryRe(t);
+      if (!btn && (!re || !R.some(r => re.test(texts.get(r.slug))))) { none.push(t0); return; }
+      const label = btn ? btn.label : (ownL.find(x => x.toLowerCase() === t) || lab);
+      if (!btn && !ownL.some(x => x.toLowerCase() === t)) ownL.push(label);
+      if (!pantrySel.includes(label)) pantrySel = [...pantrySel, label];
+      added.push(label);
+    });
+    store.set('pantryown', ownL.slice(-30));
+    pantryPage();
+    const msg = document.getElementById('pMsg'), bits = [];
+    if (fixed.length) bits.push('Spelling fixed: ' + fixed.join(', ') + '.');
+    if (none.length) bits.push('No recipes use ' + none.map(esc).join(', ') + ' yet.');
+    if (bits.length) { msg.hidden = false; msg.innerHTML = esc(bits.join(' ')).replace(/&amp;/g, '&'); }
+    if (added.length) document.getElementById('pres').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  const inp = document.getElementById('pIn'), sug = document.getElementById('pSugg');
+  const drawSugg = () => {
+    const last = inp.value.split(/,|;/).pop().trim().toLowerCase();
+    if (last.length < 2) { sug.innerHTML = ''; return; }
+    const have = new Set(pantrySel.map(x => x.toLowerCase()));
+    const list = pantrySuggestions().filter(n => !have.has(n) && (n.startsWith(last) || n.includes(' ' + last))).slice(0, 8);
+    sug.innerHTML = list.length ? '<span class="muted" style="font-size:.85rem;align-self:center">Suggestions:</span>' + list.map(n => `<button type="button" class="chip" data-sg="${esc(n)}">+ ${esc(n)}</button>`).join('') : '';
+  };
+  inp.oninput = drawSugg;
+  sug.onclick = e => { const b = e.target.closest('[data-sg]'); if (!b) return; const done = inp.value.split(/,|;/).slice(0, -1).map(x => x.trim()).filter(Boolean); addTerms([...done, b.dataset.sg].join(', ')); };
+  document.getElementById('pAdd').onsubmit = e => { e.preventDefault(); addTerms(inp.value); };
   document.getElementById('pgrid').onclick = e => {
+    const x = e.target.closest('[data-prm]');
+    if (x) { e.stopPropagation(); const l = x.dataset.prm; store.set('pantryown', pantryOwn().filter(v => v !== l)); pantrySel = pantrySel.filter(v => v !== l); pantryPage(); return; }
     const b = e.target.closest('[data-p]'); if (!b) return;
     const l = b.dataset.p; pantrySel = pantrySel.includes(l) ? pantrySel.filter(x => x !== l) : [...pantrySel, l];
     b.setAttribute('aria-pressed', pantrySel.includes(l)); show();
