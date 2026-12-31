@@ -626,6 +626,7 @@ html[data-sec="found"],html[data-sec="hl"],html[data-sec="gc"],html[data-sec="fa
   .cat-head{font-size:1.15rem}
 }
 /* ---- Layout (Dec 31) ---- */
+.shopfor{margin:4px 0 6px;font-size:1rem;line-height:1.5}
 .actions.icons .btn.faved{background:var(--paper);border-color:var(--accent);color:var(--accent)}
 .jumpbar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 @media (max-width:760px){.r-body.tab-ing>section:not(.ing){display:none}.r-body.tab-steps>.ing{display:none}}
@@ -2104,7 +2105,7 @@ function shopping(){
   const view = slugs.length > 1 ? store.get('shopview', 'combined') : 'recipe';
   app.innerHTML = `
     <a class="back" href="#/">← Home</a>
-    <div class="r-head"><h1>Shopping list</h1><p class="summary">${slugs.length ? `Ingredients from ${slugs.length} recipe${slugs.length>1?'s':''}` : 'No recipes added yet'}${extra.length ? ` plus ${extra.length} of your own item${extra.length>1?'s':''}` : ''}. Open any recipe and tap “Add to shopping list” to add more. Check things off as you go.</p></div>
+    <div class="r-head"><h1>Shopping list</h1>${slugs.length ? `<p class="shopfor"><strong>Shopping for:</strong> ${slugs.map(s => `<a href="#/recipe/${s}">${esc(R.find(x=>x.slug===s).title)}</a>`).join(', ')}</p>` : ''}<p class="summary">${slugs.length ? '' : 'No recipes added yet. '}${extra.length ? `Plus ${extra.length} of your own item${extra.length>1?'s':''}. ` : ''}Open any recipe and tap “Add to list” to add more. Check things off as you go.</p></div>
     <form class="addown" id="addOwn" autocomplete="off">
       <label for="ownItem">Add your own item <a href="#/staples" style="font-weight:400;font-size:.9rem;margin-left:6px">or run a pantry check →</a></label>
       <div class="addown-row"><input id="ownItem" type="text" placeholder="e.g. paper towels, milk, 2 lemons"><button class="btn primary" type="submit">Add</button></div>
