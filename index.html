@@ -222,6 +222,9 @@ header.site .secnav{display:flex;justify-content:flex-start;gap:4px;height:auto;
 .box-pick[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 @media (prefers-color-scheme:dark){.tag.fam{background:#3a2a1c;color:#e8c39a}.fam-note{background:#2e2116;border-color:#4d3725;color:#ecd3b6}}
 .tag.gf{background:#e6efd9;color:#4b6a2a}
+.tag.new{background:#e4ecf5;color:#2c4f78}.tag.veg{background:#dff0e3;color:#2f6b3f}.tag.heat{background:#fbe3dc;color:#9a3218}.tag.cuis{background:#efe9f6;color:#5a3e82}
+a.tag{text-decoration:none}
+@media (prefers-color-scheme:dark){.tag.new{background:#1f2c3b;color:#a9c6ea}.tag.veg{background:#1e3324;color:#a9dbb5}.tag.heat{background:#3b2018;color:#f2b49f}.tag.cuis{background:#2c2338;color:#cdb8ec}}
 .gf-note{margin:0 0 18px;padding:12px 16px;border-radius:12px;background:#eef4e4;border:1px solid #cfdcb8;color:#33461d;font-size:.95rem}
 .gf-note a{color:inherit}
 .secnav a[data-sec=gf][aria-current=page],.secnav a[data-sec=hl][aria-current=page],.secnav a[data-sec=gc][aria-current=page]{background:#e6efd9;color:#4b6a2a}
@@ -639,6 +642,7 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#8e5328;--accent-soft:#f1
 <script src="pizza.js?v=20261230"></script>
 <script src="chinese-real.js?v=20261230"></script>
 <script src="vegetarian.js?v=20261230"></script>
+<script src="untested.js?v=20261230"></script>
 <script src="family.js?v=20261127"></script>
 <script src="gluten-free.js?v=20261225"></script>
 <script src="people.js?v=20261127"></script>
@@ -865,7 +869,7 @@ function updateShopCount(){
 
 const SEC = {
   family: { name:'Family Recipe Box', route:'family', tagline:'Recipes with a family history, tested by generations', blurb:'Recipes from our own kitchens and the cards in the family recipe box, kept just as they were written.' },
-  found:  { name:'The Cookbook Shelf', route:'shelf', tagline:'Recipes gathered along the way', blurb:'Recipes from magazines, newspapers, cookbooks and the web that earned a spot on the shelf.' }
+  found:  { name:'The Cookbook Shelf', route:'shelf', tagline:'Recipes gathered along the way', blurb:'Recipes from magazines, newspapers, cookbooks and the web, plus new ones written for this site. Recipes marked “Not test-cooked yet” are new to us, so tell us how they turn out.' }
 };
 // Holidays: only "on" ones show on the site. The others are ready to switch on (set on:true).
 const ALL_HOLIDAYS = [
@@ -1366,13 +1370,116 @@ function grilledPage(){
   window.scrollTo(0,0);
 }
 
+// ---- Diet, heat, cuisine and cooking method (Dec 30) ----
+const tagsOf = r => (r.tags||[]).map(t => String(t).toLowerCase());
+function dietOf(r){ const t = tagsOf(r); if (t.includes('vegan')) return 'vegan'; if (t.includes('vegetarian') || t.includes('meatless')) return 'vegetarian'; return ''; }
+function heatOf(r){
+  const m = /Heat:\s*([^.]+)/i.exec(r.summary || ''); if (!m) return 0;
+  const h = m[1].toLowerCase().trim();
+  if (/^mild to medium/.test(h)) return 2;
+  if (/^mild/.test(h)) return 1;
+  if (/^(medium-hot|medium to hot|hot)/.test(h)) return 3;
+  if (/^medium/.test(h)) return 2;
+  return 0;
+}
+const HEAT = ['', '🌶️ Mild', '🌶️🌶️ Medium', '🌶️🌶️🌶️ Hot'];
+const isSpicy = r => heatOf(r) > 0 || tagsOf(r).includes('spicy');
+const CUISINES = [
+  {key:'mexican', name:'Mexican', emoji:'🌮', tags:['mexican','tex-mex'], re:/\b(mexican|enchilada|taco|burrito|tamale|fajita|pozole|carnitas|chile verde|elote|frijoles|tinga|camarones|nacho|chilaquiles)/i},
+  {key:'chinese', name:'Chinese', emoji:'🥡', tags:['chinese','sichuan','cantonese','taiwanese'], re:/\b(chinese|lo mein|chow mein|fried rice|egg roll|wonton|kung pao|szechuan|sichuan|mapo|char siu|jiaozi|potsticker|bok choy|general tso|rangoon)/i, not:/southwest|sinangag/i},
+  {key:'filipino', name:'Filipino', emoji:'🇵🇭', tags:['filipino'], re:/\b(filipino|adobo|pancit|lumpia|sinangag|tinola|afritada|sisig|bistek|ginataang)/i},
+  {key:'italian', name:'Italian', emoji:'🍝', tags:['italian'], re:/\b(italian|lasagn|ziti|chicken parm|eggplant parm|marinara|risotto|calzone|bruschetta|minestrone|pesto|alfredo|tortellini|ravioli|manicotti|arrabbiata|pizzaiola|cacciatore|biscotti|cannoli|pizza|scampi|panna cotta)/i, not:/apple pizza|swedish|danish/i},
+  {key:'indian', name:'Indian', emoji:'🍛', tags:['indian'], re:/\b(masala|dal\b|tikka|saag|aloo|tandoori|korma|vindaloo|butter chicken)/i, not:/indian pudding|west indian|indian pot roast|indian tapioca/i},
+  {key:'asian', name:'Thai, Korean & Japanese', emoji:'🍜', tags:['thai','korean','japanese'], re:/\b(thai|korean|japanese|teriyaki|miso|bulgogi|gochujang|pad kra|sushi)/i},
+  {key:'southern', name:'Southern & Cajun', emoji:'🍤', tags:['southern','cajun','creole'], re:/\b(southern|cajun|creole|gumbo|jambalaya|grits|hush pupp|collard|nashville)/i},
+  {key:'mediterranean', name:'Greek & Mediterranean', emoji:'🫒', tags:['greek','mediterranean','middle eastern'], re:/\b(greek|tzatziki|spanakopita|hummus|falafel|shakshuka|mediterranean)/i, not:/greek-style pan pizza/i},
+  {key:'caribbean', name:'Caribbean', emoji:'🌴', tags:['jamaican','caribbean','cuban'], re:/\b(jerk|plantain|jamaican|cuban)/i}
+];
+function cuisinesOf(r){ const t = tagsOf(r), title = r.title || ''; return CUISINES.filter(c => !(c.not && c.not.test(title)) && (c.tags.some(x => t.includes(x)) || (!r.grilled && c.re.test(title)))); }
+const recipeText = r => [r.title || '', (r.steps || []).join(' '), (r.tags || []).join(' ')].join(' ');
+const METHODS = [
+  {key:'instant-pot', name:'Instant Pot & pressure cooker', emoji:'♨️', test:r => /instant pot|pressure cook/i.test(recipeText(r))},
+  {key:'air-fryer', name:'Air fryer', emoji:'🍟', test:r => /air[ -]?fr(y|ied|yer|ying)/i.test(recipeText(r))},
+  {key:'slow-cooker', name:'Slow cooker', emoji:'🍲', test:r => /slow[ -]?cook|crock[ -]?pot/i.test(recipeText(r))},
+  {key:'sheet-pan', name:'Sheet pan', emoji:'🍽️', test:r => /sheet pan/i.test((r.title || '') + ' ' + tagsOf(r).join(' '))},
+  {key:'one-pan', name:'One pan or one pot', emoji:'🍳', test:r => tagsOf(r).includes('one pan') || /^(one pan|one pot|one skillet|everything cooks in one|everything happens in one)/i.test(((r.fewerDishes || [])[0] || '').trim())},
+  {key:'grill', name:'Grill', emoji:'🔥', test:r => !r.grilled && !/grilled cheese|melt\b/i.test(r.title || '') && (/\bgrill\b/i.test(tagsOf(r).join(' ')) || /\b(on|over|heat) the grill\b|grill (over|on) medium|preheat (the|a) grill/i.test((r.steps || []).join(' ')))}
+];
+function badgesHTML(r, links){
+  const out = [];
+  if (r.untested) out.push('<span class="tag new" title="Written for this site and not cooked by the family yet">🆕 Not test-cooked yet</span>');
+  const d = dietOf(r);
+  if (d) out.push(links ? `<a class="tag veg" href="#/vegetarian">${d === 'vegan' ? '🌿 Vegan' : '🌱 Vegetarian'}</a>` : `<span class="tag veg">${d === 'vegan' ? '🌿 Vegan' : '🌱 Vegetarian'}</span>`);
+  const h = heatOf(r);
+  if (h) out.push(links ? `<a class="tag heat" href="#/spicy">${HEAT[h]}</a>` : `<span class="tag heat">${HEAT[h]}</span>`);
+  if (links) cuisinesOf(r).forEach(c => out.push(`<a class="tag cuis" href="#/cuisines/${c.key}">${c.emoji} ${esc(c.name)}</a>`));
+  return out.join('');
+}
+// One list page with category chips, used by the browse pages below.
+function browseList(o){
+  const ci = c => { const i = CAT_ORDER.indexOf(c); return i < 0 ? 99 : i; };
+  const cats = ['All', ...[...new Set(o.list.map(r => r.category))].sort((a, b) => ci(a) - ci(b))]; let cat = 'All';
+  document.title = o.title + ' · Family Recipes';
+  app.innerHTML = `<a class="back" href="${o.back || '#/more'}">← ${esc(o.backText || 'More')}</a>
+    <div class="r-head"><h1>${o.h1}</h1><p class="summary">${o.summary}</p></div>
+    ${o.top || ''}
+    ${o.list.length ? `<div class="chips" id="bc">${cats.map(c => `<button class="chip" data-c="${esc(c)}" aria-pressed="${c === cat}">${esc(c)}</button>`).join('')}</div>` : ''}
+    <div class="grid" id="bg" style="margin:16px 0 48px"></div>`;
+  const draw = () => { const l = o.list.filter(r => cat === 'All' || r.category === cat); document.getElementById('bg').innerHTML = l.length ? l.map(r => cardHTML(r, true)).join('') : '<p class="empty">Nothing here yet.</p>'; document.querySelectorAll('#bc .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === cat)); };
+  document.querySelectorAll('#bc .chip').forEach(b => b.onclick = () => { cat = b.dataset.c; draw(); });
+  draw(); window.scrollTo(0, 0);
+}
+const byTitle = (a, b) => a.title.localeCompare(b.title);
+function tileGrid(items){ return `<div class="tiles six" style="margin:16px 0 48px">${items.map(t => `<a class="tile" href="${t[0]}"><span class="te" aria-hidden="true">${t[1]}</span><strong>${esc(t[2])}</strong><span class="tn">${t[3]}</span></a>`).join('')}</div>`; }
+function cuisinesPage(key){
+  setNav('');
+  const c = key && CUISINES.find(x => x.key === key);
+  if (!c) {
+    document.title = 'Browse by cuisine · Family Recipes';
+    app.innerHTML = `<a class="back" href="#/more">← More</a><div class="r-head"><h1>🌍 Browse by cuisine</h1><p class="summary">Recipes grouped by where the dish comes from. A recipe can be in more than one.</p></div>` +
+      tileGrid(CUISINES.map(x => [`#/cuisines/${x.key}`, x.emoji, x.name, R.filter(r => cuisinesOf(r).includes(x)).length + ' recipes']));
+    window.scrollTo(0, 0); return;
+  }
+  const list = R.filter(r => cuisinesOf(r).includes(c)).sort(byTitle);
+  browseList({title: c.name + ' recipes', h1: `${c.emoji} ${esc(c.name)}`, back: '#/cuisines', backText: 'All cuisines', summary: `${list.length} recipes.`, list,
+    top: `<div class="chips" style="margin-bottom:8px">${CUISINES.map(x => `<a class="chip" href="#/cuisines/${x.key}" ${x === c ? 'aria-current="page"' : ''} style="text-decoration:none">${x.emoji} ${esc(x.name)}</a>`).join('')}</div>`});
+}
+function vegPage(kind){
+  setNav(''); kind = kind === 'vegan' ? 'vegan' : kind === 'vegetarian' ? 'vegetarian' : 'all';
+  const all = R.filter(r => dietOf(r)).sort(byTitle);
+  const list = kind === 'all' ? all : all.filter(r => kind === 'vegan' ? dietOf(r) === 'vegan' : true);
+  browseList({title: 'Vegetarian & vegan', h1: '🌱 Vegetarian & vegan', summary: `${list.length} recipes. <strong>Vegetarian</strong> means no meat, poultry or fish (dairy and eggs are fine). <strong>Vegan</strong> means nothing from an animal: no dairy, eggs or honey either. Only recipes we've marked are listed, so check older family cards yourself.`, list,
+    top: `<div class="chips" style="margin-bottom:8px"><a class="chip" href="#/vegetarian" ${kind === 'all' ? 'aria-current="page"' : ''} style="text-decoration:none">All (${all.length})</a><a class="chip" href="#/vegetarian/vegan" ${kind === 'vegan' ? 'aria-current="page"' : ''} style="text-decoration:none">🌿 Vegan only (${all.filter(r => dietOf(r) === 'vegan').length})</a></div>`});
+}
+function methodPage(key){
+  setNav('');
+  const m = key && METHODS.find(x => x.key === key);
+  if (!m) {
+    document.title = 'Cook by method · Family Recipes';
+    app.innerHTML = `<a class="back" href="#/more">← More</a><div class="r-head"><h1>🍳 Cook by method</h1><p class="summary">Pick the appliance or pan you want to use.</p></div>` +
+      tileGrid(METHODS.map(x => [`#/method/${x.key}`, x.emoji, x.name, R.filter(x.test).length + ' recipes']));
+    window.scrollTo(0, 0); return;
+  }
+  const list = R.filter(m.test).sort(byTitle);
+  browseList({title: m.name, h1: `${m.emoji} ${esc(m.name)}`, back: '#/method', backText: 'All methods', summary: `${list.length} recipes.`, list,
+    top: `<div class="chips" style="margin-bottom:8px">${METHODS.map(x => `<a class="chip" href="#/method/${x.key}" ${x === m ? 'aria-current="page"' : ''} style="text-decoration:none">${x.emoji} ${esc(x.name)}</a>`).join('')}</div>`});
+}
+function spicyPage(level){
+  setNav(''); const lv = {mild:1, medium:2, hot:3}[level] || 0;
+  const all = R.filter(isSpicy).sort((a, b) => (heatOf(b) - heatOf(a)) || byTitle(a, b));
+  const list = lv ? all.filter(r => heatOf(r) === lv) : all;
+  const n = k => all.filter(r => heatOf(r) === k).length;
+  browseList({title: 'Spicy recipes', h1: '🌶️ Spicy recipes', summary: `${list.length} recipes, hottest first. Each recipe says how to make it milder or hotter.`, list,
+    top: `<div class="chips" style="margin-bottom:8px"><a class="chip" href="#/spicy" ${!lv ? 'aria-current="page"' : ''} style="text-decoration:none">All (${all.length})</a>${['mild','medium','hot'].map((k, i) => `<a class="chip" href="#/spicy/${k}" ${lv === i + 1 ? 'aria-current="page"' : ''} style="text-decoration:none">${HEAT[i + 1]} (${n(i + 1)})</a>`).join('')}</div>`});
+}
+
 function cardHTML(r, showSec){
   const fam = r.section === 'family';
   const text = r.blurb || r.summary || '';
   const credit = r.credit
     ? (fam ? `From the kitchen of ${esc(r.credit)}` : esc(r.credit))
     : (fam ? (r.fromBox ? 'From the family recipe box' : '') : '');
-  const meta = `${r.familyMember?'<span class="tag fam">👪 Family</span>':''}${r.glutenFree?'<span class="tag gf">Gluten-free</span>':''}${r.nutrition?`<span class="tag">${r.nutrition.points} SmartPoints · ${r.nutrition.cal} cal</span>`:''}${r.serves?`<span class="tag">${/serv|^\d/i.test(r.serves)||!/[a-z]/i.test(r.serves.replace(/about|to|with leftovers/gi,''))?'Serves':'Makes'} ${esc(r.serves)}${r.servesEst?' (est.)':''}</span>`:''}${(r.holidays||[]).map(x=>`<span class="tag hol">${esc(HOLIDAY_BY_KEY[x] ? HOLIDAY_BY_KEY[x].emoji+' '+HOLIDAY_BY_KEY[x].name : x)}</span>`).join('')}${r.gaps&&r.gaps.length?'<span class="tag gap">needs a fill-in</span>':''}`;
+  const meta = `${badgesHTML(r,false)}${r.familyMember?'<span class="tag fam">👪 Family</span>':''}${r.glutenFree?'<span class="tag gf">Gluten-free</span>':''}${r.nutrition?`<span class="tag">${r.nutrition.points} SmartPoints · ${r.nutrition.cal} cal</span>`:''}${r.serves?`<span class="tag">${/serv|^\d/i.test(r.serves)||!/[a-z]/i.test(r.serves.replace(/about|to|with leftovers/gi,''))?'Serves':'Makes'} ${esc(r.serves)}${r.servesEst?' (est.)':''}</span>`:''}${(r.holidays||[]).map(x=>`<span class="tag hol">${esc(HOLIDAY_BY_KEY[x] ? HOLIDAY_BY_KEY[x].emoji+' '+HOLIDAY_BY_KEY[x].name : x)}</span>`).join('')}${r.gaps&&r.gaps.length?'<span class="tag gap">needs a fill-in</span>':''}`;
   if (fam) return `
     <a class="card idx" href="#/recipe/${r.slug}">
       ${favBtn(r.slug)}
@@ -1442,7 +1549,7 @@ function recipe(slug){
       ${(r.fromBox || r.credit) ? `<p class="credit">${r.credit ? `${r.section==='found' ? 'From' : 'From the kitchen of'} ${(()=>{ const pk = window.PEOPLE_API ? PEOPLE_API.keyFor(r) : ''; return pk ? `<a class="personlink" href="#/people/${pk}"><strong>${esc(r.credit)}</strong></a>` : `<strong>${esc(r.credit)}</strong>`; })()}${r.creditUnsure?' <span class="unsure">(name hard to read)</span>':''}${r.creditNote?` <span class="unsure">· ${esc(r.creditNote)}</span>`:''}` : 'From the family recipe box'}${r.cardNote ? ` · card says <em>“${esc(r.cardNote)}”</em>` : ''}${r.box ? `<br><a class="boxlabel" href="#/${boxRoute(r.box)}${r.boxSection ? '/'+boxKey(r.boxSection) : ''}">📇 Original card: Box ${esc(r.box)}${r.boxSection ? ', behind the “'+esc(r.boxSection)+'” divider' : ''}</a>` : ''}</p>` : ''}
       ${r.source ? `<p class="credit">Source: ${r.source.url ? `<a href="${esc(r.source.url)}" target="_blank" rel="noopener">${esc(r.source.text)}</a>` : esc(r.source.text)}</p>` : ''}
       ${(r.holidays||[]).length ? `<p class="hol-line">${r.holidays.map(x=>HOLIDAY_BY_KEY[x]?`<a href="#/holidays/${x}">${HOLIDAY_BY_KEY[x].emoji} ${esc(HOLIDAY_BY_KEY[x].name)}</a>`:"").join(" ")}</p>` : ""}
-      <div class="facts"><span id="yieldFact">${yieldFactHtml(r,1)}</span>${easeTags(r).map(t=>`<a class="tag ease" href="#/quick/${t.key}">${t.label}</a>`).join('')}${r.time?`<span>${esc(r.time)}</span>`:stepTimeText(r)?`<span class="steptime">⏱ ${stepTimeText(r)}</span>`:''}</div>
+      <div class="facts"><span id="yieldFact">${yieldFactHtml(r,1)}</span>${badgesHTML(r,true)}${easeTags(r).map(t=>`<a class="tag ease" href="#/quick/${t.key}">${t.label}</a>`).join('')}${r.time?`<span>${esc(r.time)}</span>`:stepTimeText(r)?`<span class="steptime">⏱ ${stepTimeText(r)}</span>`:''}</div>
     </div>
     <div class="actions">
       <button class="btn ${isFav(slug)?'faved':''}" id="favBtn" aria-pressed="${isFav(slug)}">${isFav(slug)?'♥ Favorited':'♡ Favorite'}</button>
@@ -2884,6 +2991,10 @@ function morePage(){
     <div class="r-head"><h1>More ways to browse</h1></div>
     ${group('Find a recipe', [
       ['#/ingredients','🍗','By main ingredient','Chicken, beef, potatoes, apples…'],
+      ['#/cuisines','🌍','By cuisine','Mexican, Chinese, Filipino, Italian…'],
+      ['#/vegetarian','🌱','Vegetarian & vegan','Meatless meals and sides'],
+      ['#/method','🍳','Cook by method','Instant Pot, air fryer, sheet pan…'],
+      ['#/spicy','🌶️','Spicy','Mild, medium and hot'],
       ['#/quick','⚡','Quick & easy','Short and simple recipes'],
       ['#/season', si.emoji, 'In season', si.month + ' favorites'],
       ['#/quick/crowd','👨‍👩‍👧‍👦','Feeds a crowd','Serves 10 or more'],
@@ -3360,6 +3471,10 @@ function route(){
   else if(h === 'staples') staplesPage();
   else if(h === 'keeps' || h.startsWith('keeps/')) keepsPage(h.startsWith('keeps/') ? (() => { try { return decodeURIComponent(h.slice(6)); } catch(e) { return h.slice(6); } })() : '', setNav);
   else if(h === 'together' || h.startsWith('together/')) togetherPage(h.split('/')[1]);
+  else if(h === 'cuisines' || h.startsWith('cuisines/')) cuisinesPage(h.split('/')[1]);
+  else if(h === 'vegetarian' || h.startsWith('vegetarian/')) vegPage(h.split('/')[1]);
+  else if(h === 'method' || h.startsWith('method/')) methodPage(h.split('/')[1]);
+  else if(h === 'spicy' || h.startsWith('spicy/')) spicyPage(h.split('/')[1]);
   else if(h === 'mic-test') micTest();
   else if(h === 'ask' || h.startsWith('ask/')) askPage(h.startsWith('ask/') ? (() => { try { return decodeURIComponent(h.slice(4)); } catch(e) { return h.slice(4); } })() : '');
   else if(h === 'more') morePage();
