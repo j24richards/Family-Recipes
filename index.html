@@ -556,6 +556,16 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#8e5328;--accent-soft:#f1
 .checklist input[type=checkbox]{display:inline-block!important;appearance:none;-webkit-appearance:none;width:12px;height:12px;border:1px solid #000;margin-right:8px;flex:none}
 .checklist li{break-inside:avoid}.checklist li,.checklist label{padding-top:2px!important;padding-bottom:2px!important;min-height:0!important}ol.steps li{break-inside:avoid}}
 .r-head .story{font-style:italic;color:var(--muted);border-left:3px solid var(--accent);padding:.4rem .8rem;margin:.7rem 0}
+.uses{display:block;margin-top:6px;font-size:.86rem;color:var(--muted);line-height:1.4}
+.uses b{font-weight:600;color:var(--ink)}
+.aisle-h{font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 4px;font-family:inherit}
+.aisle-h:first-of-type{margin-top:4px}
+.left-line{margin:6px 0 0;font-size:.92rem}
+.menu-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.menu-row input{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--paper);color:var(--ink)}
+.menus li{margin:6px 0}
+.because{margin:26px 0 8px}
+.because .why{font-size:.85rem;color:var(--muted);margin:4px 2px 0}
 </style>
 </head>
 <body>
@@ -1569,7 +1579,7 @@ function recipe(slug){
           ${r.prep && r.prep.length ? `<div class="prep"><h3 style="font-size:1rem;margin:0 0 6px">Prep first</h3><ul>${r.prep.map(x=>`<li>${md(toTemp(x))}</li>`).join('')}</ul></div>` : ''}
           <h2>Instructions</h2>
           ${r.safety ? `<p class="safety" role="note"><strong>⚠️ Food safety:</strong> ${md(r.safety).replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')}</p>` : ''}
-          ${r.steps.length ? `<p class="hint">Tap a step to mark it done.</p><ol class="steps">${r.steps.map((s,i)=>`<li data-k="s${i}" class="${checks['s'+i]?'done':''}">${md(toTemp(s))}${timerBtns(s)}</li>`).join('')}</ol>` : '<p class="muted">No instructions on the card.</p>'}
+          ${r.steps.length ? `<p class="hint">Tap a step to mark it done.</p><ol class="steps">${r.steps.map((s,i)=>`<li data-k="s${i}" class="${checks['s'+i]?'done':''}">${md(toTemp(s))}${stepUsesHtml(r, s, i, shopK(r.slug))}${timerBtns(s)}</li>`).join('')}</ol>` : '<p class="muted">No instructions on the card.</p>'}
         </div>
       </section>
     </div>
@@ -1908,6 +1918,34 @@ function shopCombined(slugs){
     return {key, text, from: [...g.from], lines: g.lines}; }).sort((a, b) => a.key.localeCompare(b.key));
 }
 
+// ---- Store sections for the combined shopping list (Dec 31) ----
+// Checked in this order, so "chicken broth" lands in Canned before Meat, and "peanut butter" in Condiments before Dairy.
+const AISLES = [
+  ['Frozen', /\bfrozen\b|ice cream|cool whip|whipped topping|puff pastry|phyllo|tater tot|hash brown|ice cube/],
+  ['Bread & tortillas', /(?:^|\s)(?:bread|buns?|rolls?|loaf|baguette|brioche|focaccia)$|cinnamon-raisin bread|walnut bread|pizza dough|bread dough|dough for|pastry dough|pie pastry|virginny pie pastry|sourdough|pain au levain|dry toast|bread cubes?|breadsticks?|tortillas?$|tortillas? |pitas?\b|bagels?|english muffins?|croissants?|naan|taco shells?|wrappers?|biscuits?$|stuffing|croutons?|pie shell|pastry shell|pastry for|piecrust(?! mix)|pie crust(?!.*graham)|party rye|rye round|sandwich wrap/],
+  ['Snacks & drinks', /tortilla chips?|potato chips?|corn chips?|crackers?|saltines?|pretzels?|popcorn|cereal|corn ?flakes?|cornflake|rice kris?py|rice krispies|rice crispy|shredded wheat|granola|gingersnap|vanilla wafer|oreo|(?<!baking )\bsoda\b|club soda|seltzer|sparkling water|ginger ale|lemonade|\bwine\b(?! vinegar)|\bbeer\b|\bstout\b|\bcoffee\b(?! cream)|\btea\b(?! cupcake)|liqueur|\brum\b|whiskey|\bgin\b|vodka|brandy|sherry(?! vinegar)|galliano|cointreau|crème de menthe|kahlua|vermouth|bourbon|drambuie|framboise|v-8 juice|(?:^|\s)(?!lemon|lime|onion|bean)[a-z-]+ juice(?: cocktail)?$|^juice$/],
+  ['Oils, sauces & condiments', /\boil\b|vinegar|cooking spray|nonstick spray|vinaigrette/],
+  ['Baking', /flour|sugar(?! snap)|baking (?:soda|powder)|\bbk pdr\b|^b ?p$|yeast|cornstarch|corn starch|cocoa|chocolate|choco|sq choc|hershey|m m’|pectin|paraffin|\bchips?\b|morsels?|\bbits?\b(?!.*bacon)|butterscotch|carob|cornmeal|indian meal|shortening|crisco|\blard\b|molas|corn syrup|\bkaro\b|condensed milk|evaporated milk|gelatin|jell-?o|pudding|cake mix|brownie mix|frosting|marshmallow|sprinkles|coconut(?! milk)|graham|\boats?\b|oatmeal|\bbran\b|wheat germ|raisins?|currants?|dates?$|dried (?:apricot|cranberr|cherr|fig|fruit|currant|date|mango)|mixed peel|candied|\bnuts?\b|nutmeat|pecans?|walnuts?|almonds?|peanuts?(?! butter| oil)|cashews?|pistachios?|hazelnuts?|sunflower seeds?|chia|vanilla|extract|flavoring|food colou?r|cream of tartar|biscuit (?:baking )?mix|baking mix|bisquick|piecrust mix|tapioca|ladyfinger|angel food|brittle|brickle|caramels?|dulce de leche|cajeta|sweetener|agave|espresso powder|matcha|almond bark|candy coating|cake$|cooky|cookies?|crumbs?$|panko/],
+  ['Canned & jarred', /broth|stock\b|consomm|bouillon|tomato (?:sauce|paste|puree)|crushed tomato|diced tomato|stewed tomato|fire-roasted tomato|canned|(?<!green |string |fresh |wax )\bbeans?\b(?! sprout)|chickpeas?|garbanzo|lentils?|hominy|\bsoup\b|salsa|enchilada sauce|chipotle|green chil|coconut milk|\btuna\b|\bolives?\b(?! oil)|artichoke|pumpkin pur|cranberry sauce|pie filling|marinara|pasta sauce|spaghetti sauce|pizza sauce|water chestnuts?|bamboo shoots?|mandarin|cream[- ]style corn|pimi?entos?|roasted red pepper|crushed pineapple|in (?:heavy )?syrup|in juice|sauerkraut|kimchi|\bgravy\b/],
+  ['Spices & seasonings', /^salt$|(?<!no-|low-|un)\bsalt\b(?! pork|ed|-added)|^pepper$|black pepper|white pepper|peppercorns?|pepper flakes?|seasoned pepper|lemon pepper|(?:dash|pinch|sprinkle|speck) (?:of )?(?:salt|pepper)|cayenne|cumin|paprika|piment[oó]n|chili powder|chile powder|oregano|thyme|rosemary|\bsage\b|marjoram|tarragon|savory|cinnamon|nutmeg|\bmace\b|^cloves?$|ground cloves?|whole cloves?|powdered clove|allspice|ground ginger|turmeric|curry|garam masala|bay lea|saffron|sumac|caraway|seasoning|garlic powder|onion powder|garlic salt|onion salt|mustard powder|dry mustard|ground mustard|mustard seed|dried (?:basil|parsley|oregano|thyme|rosemary|dill|mint|tarragon|chives|herb|ancho|guajillo|chil|savory|sage|marjoram|garlic|minced garlic|onion|minced onion)|\bdry (?:basil|parsley|oregano|thyme|rosemary|dill|mint|tarragon)|five[- ]spice|celery seed|poppy seed|sesame seeds?|fennel seed|coriander|cardamom|old bay|ranch mix|onion soup mix|\bmsg\b|\baccent\b|vege-sal|sichuan peppercorn|tajín|pickling spice|star anise|kelp/],
+  ['Oils, sauces & condiments', /ketchup|catsup|mustard|mayo|mayonnaise|miracle whip|soy sauce|tamari|worcestershire|hot sauce|hot pepper sauce|tabasco|sriracha|redhot|\bhoney\b|maple syrup|\bsyrup\b|\bjam\b|jelly|preserves?|marmalade|chutney|peanut butter|dressing|relish|pickles?|cornichons?|capers?|barbecue|bbq|teriyaki|hoisin|oyster sauce|fish sauce|tahini|gochujang|doubanjiang|harissa|miso|sambal|chili garlic|liquid smoke|horseradish sauce|\bsauce\b/],
+  ['Pasta, rice & grains', /pasta|spaghetti(?! squash)|macaroni|\bmac\b|noodles?|penne|\bziti\b|lasagne?|(?<!cauliflower )\brice\b(?! paper)|quinoa|couscou|barley|orzo|fettuccin|linguine|rigatoni|rotini|tortellini|ravioli|gnocchi|grits?\b|polenta|bulgur|farro|soba|elbow|\bshells?\b|tubettini|spaghettini/],
+  ['Meat & seafood', /chicken|beef|\bpork\b|\bham\b|bacon|sausage|turkey|steak|\broast\b|ground (?:beef|turkey|pork|chuck|lamb|meat|round)|hamburg|meatballs?|\blamb\b|\bveal\b|shrimp|salmon|\bfish\b|\bcod\b|tilapia|haddock|flounder|catfish|scallops?|\bcrab|crabmeat|langostino|lobster|clams?|mussels?|stew meat|hot dogs?|franks?\b|pepperoni|salami|prosciutto|chorizo|kielbasa|andouille|bologna|(?<!celery )\bribs?\b(?! celery)|sparerib|brisket|chuck|sirloin|tenderloin|top round|\bwings?\b|thighs?|breasts?|drumsticks?|salt pork|pancetta|anchov|cutlet/],
+  ['Dairy & eggs', /\bmilk\b|\bbutter\b(?! lettuce)|buttermilk|cheese|cream|yogurt|\beggs?\b|egg whites?|egg yolks?|egg substitute|half[- ]and[- ]half|margarine|oleo|ricotta|mozzarella|parmesan|parmigiano|cheddar|feta|velveeta|ghee|kefir|cottage|swis|gouda|fontina|burrata|camembert|brie\b|gruy|colby|monterey|\bjack\b|havarti|emmentaler|pecorino|asiago|mascarpone|provolone|\bedam\b|manchego|robiola|reblochon|fromage|comté|humboldt|vermont shepherd|pleasant ridge|mahón|gorgonzola|eggnog|cremora|\bdairy\b|land o lake|paneer|romano|half half/],
+  ['Produce', /onions?|garlic|pepper|tomato|potato|carrots?|celery|lettuce|spinach|\bkale\b|cabbage|broccoli|cauliflower|zucchini|squash|cucumbers?|mushrooms?|lemons?|limes?|oranges?|apples?|bananas?|berr|grapes?|avocados?|guacamole|cilantro|parsley|basil|\bmint\b|\bdill\b|chives?|scallions?|green onions?|shallots?|leeks?|ginger|jalape|habanero|chiles?|chil(?:y|ies)|chili|\bcorn\b|\bpeas?\b|green beans?|string beans|wax beans?|asparagu|beets?|radish|radicchio|sprouts?|eggplant|herbs?|fruit|melon|peach|pears?|plums?|cherr|cranberr|tofu|bok choy|chard|jicama|watercres|salad greens?|plantain|mango|pineapple|kiwi|rhubarb|fennel|turnip|parsnip|sweet potato|yams?|arugula|romaine|coleslaw mix|slaw mix|veggie|vegetables?|horseradish|grapefruit|edamame|apple cider|nectarines?|chayote|cuke|russet|coleslaw|baby greens?|sunflower kernel/]
+];
+const AISLE_ORDER = ['Produce','Meat & seafood','Dairy & eggs','Bread & tortillas','Pasta, rice & grains','Canned & jarred','Baking','Spices & seasonings','Oils, sauces & condiments','Frozen','Snacks & drinks','Other'];
+function shopAisle(key, text){
+  const k = String(key||'').toLowerCase(), t = String(text||'').toLowerCase();
+  // Fresh herbs named plainly go to Produce even though the spice list has dried ones.
+  if (/^(?:fresh )?(?:basil|parsley|cilantro|dill|mint|chives?|ginger|garlic|ginger root|thai basil leaf|basil leaf|cilantro leaf|mint leaf)$/.test(k) && !/dried|ground|powder/.test(t)) return 'Produce';
+  if (/^(?:spaghetti squash|cauliflower rice|riced cauliflower|butternut squash|acorn squash|butter lettuce|rib celery|celery rib)$/.test(k)) return 'Produce';
+  // "2 cans (14 oz) diced tomatoes" or "1 jar salsa": the can or jar is the amount, so it's on the canned aisle
+  if (/^[\d¼½¾⅓⅔⅛ \/.-]+(?:\([^)]*\)\s*)?(?:cans?|jars?)\b/.test(t) && !/\bfrozen\b/.test(t)) return 'Canned & jarred';
+  for (const [name, re] of AISLES) if (re.test(k)) return name;
+  return 'Other';
+}
+
 let shopKOpen = false;
 function shopping(){
   document.title = 'Shopping list · Family Recipes';
@@ -1927,7 +1965,7 @@ function shopping(){
     ${total ? `<div class="actions"><button class="btn" id="clearChecks">Uncheck all</button><button class="btn" id="clearAll">Clear list</button><button class="btn" onclick="window.print()">Print</button></div>` : ''}
     <div class="panel" style="margin:16px 0 48px">
       ${extra.length ? `<div class="shop-group"><h3>My own items</h3><ul class="checklist">${extra.map((x,n)=>`<li><label><input type="checkbox" data-x="${n}" ${x.done?'checked':''}><span>${esc(x.t)}</span></label> <button class="linkbtn" data-xrm="${n}" aria-label="Remove ${esc(x.t)}">Remove</button></li>`).join('')}</ul></div>` : ''}
-      ${view === 'combined' ? `<details class="shopk-box" id="shopkBox" ${shopKOpen?'open':''}><summary>Change amounts or remove a recipe<span class="muted">${slugs.map(s => esc(R.find(x=>x.slug===s).title) + ' ' + kLabel(shopK(s))).join(' · ')}</span></summary><ul class="shopk-list">${slugs.map(s => { const r = R.find(x=>x.slug===s); return `<li><a href="#/recipe/${s}">${esc(r.title)}</a><span class="shopk-row">${shopKHtml(s, r.title)} <button class="linkbtn" data-rm="${s}">Remove</button></span></li>`; }).join('')}</ul></details><div class="shop-group"><h2 style="font-size:1.1rem">Everything you need <span class="muted" style="font-weight:400;font-size:.85rem">(same items added together from ${slugs.length} recipes)</span></h2><ul class="checklist">${shopCombined(slugs).map(c => { const k = 'c:' + c.key; return `<li><label><input type="checkbox" data-k="${esc(k)}" ${got[k]?'checked':''}><span>${esc(c.text)}${c.from.length > 1 ? ` <span class="muted" style="font-size:.82rem" title="${esc(c.lines.join('\n'))}">· ${c.from.length} recipes</span>` : ''}</span></label></li>`; }).join('')}</ul></div>` : slugs.map(s => { const r = R.find(x=>x.slug===s); let n=0; return `
+      ${view === 'combined' ? `<details class="shopk-box" id="shopkBox" ${shopKOpen?'open':''}><summary>Change amounts or remove a recipe<span class="muted">${slugs.map(s => esc(R.find(x=>x.slug===s).title) + ' ' + kLabel(shopK(s))).join(' · ')}</span></summary><ul class="shopk-list">${slugs.map(s => { const r = R.find(x=>x.slug===s); return `<li><a href="#/recipe/${s}">${esc(r.title)}</a><span class="shopk-row">${shopKHtml(s, r.title)} <button class="linkbtn" data-rm="${s}">Remove</button></span></li>`; }).join('')}</ul></details><div class="shop-group"><h2 style="font-size:1.1rem">Everything you need <span class="muted" style="font-weight:400;font-size:.85rem">(same items added together from ${slugs.length} recipes)</span></h2><p class="hint" style="margin:0 0 6px">Grouped by store section.</p>${(() => { const by = {}; shopCombined(slugs).forEach(c => { const a = shopAisle(c.key, c.text); (by[a] = by[a] || []).push(c); }); return AISLE_ORDER.filter(a => by[a]).map(a => `<h3 class="aisle-h">${esc(a)}</h3><ul class="checklist">${by[a].map(c => { const k = 'c:' + c.key; return `<li><label><input type="checkbox" data-k="${esc(k)}" ${got[k]?'checked':''}><span>${esc(c.text)}${c.from.length > 1 ? ` <span class="muted" style="font-size:.82rem" title="${esc(c.lines.join('\n'))}">· ${c.from.length} recipes</span>` : ''}</span></label></li>`; }).join('')}</ul>`).join(''); })()}</div>` : slugs.map(s => { const r = R.find(x=>x.slug===s); let n=0; return `
         <div class="shop-group">
           <h3><a href="#/recipe/${s}">${esc(r.title)}</a> <button class="linkbtn" data-rm="${s}">Remove</button></h3>
           <p class="shopk-row">${shopKHtml(s, r.title)}</p>
@@ -2118,7 +2156,7 @@ function bindScale(r, checks, bindChecks){
   const apply = first => {
     scaleNow = k;
     if (first !== true && shopList().includes(r.slug) && Math.abs(shopK(r.slug) - k) > 1e-6) { setShopK(r.slug, k); toast('Shopping list changed to ' + kLabel(k)); }
-    box.innerHTML = ingListHtml(r, checks, k); bindChecks();
+    box.innerHTML = ingListHtml(r, checks, k); bindChecks(); refreshUses(r, k);
     document.querySelectorAll('#scale .seg button[data-k]').forEach(b => b.setAttribute('aria-pressed', Math.abs(+b.dataset.k - k) < 1e-6));
     const sn = document.getElementById('servN'); if (sn && y && !y.fixed) sn.textContent = yieldText(y, k).trim();
     const yf = document.getElementById('yieldFact'); if (yf) yf.innerHTML = yieldFactHtml(r, k);
@@ -2313,13 +2351,42 @@ function startPick(){
   load();
 }
 
+// ---- "Because you saved" picks (Dec 31) ----
+// Scores every recipe against each favorite: same main ingredient words, category, cuisine, cooking method and tags.
+// Built on first use: NAME_SKIP and GENERIC are defined further down the page.
+let BEC_SKIP_ = null; const becSkip = () => BEC_SKIP_ || (BEC_SKIP_ = new Set([...NAME_SKIP, ...GENERIC, 'mom', 'moms', 'grandma', 'aunt', 'nanas', 'jordans', 'quick', 'skillet', 'sheet', 'pan', 'pot', 'instant', 'slow', 'cooker', 'stuffed', 'loaded', 'spicy', 'smoky', 'cheesy', 'garlic']));
+function becWords(r){ return new Set(String(r.title||'').toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).map(w => w.replace(/(?:ies)$/,'y').replace(/(?<=[^s])s$/,'')).filter(w => w.length > 2 && !becSkip().has(w))); }
+function becScore(a, b){
+  if (a.slug === b.slug) return 0;
+  let s = 0; const wa = becWords(a); becWords(b).forEach(w => { if (wa.has(w)) s += 3; });
+  if (a.category === b.category) s += 2;
+  const ca = cuisinesOf(a).map(c => c.key || c.name); cuisinesOf(b).forEach(c => { if (ca.includes(c.key || c.name)) s += 2; });
+  const ta = new Set(tagsOf(a)); tagsOf(b).forEach(t => { if (ta.has(t) && !['quick','easy','new'].includes(t)) s += .5; });
+  if (dietOf(a) && dietOf(a) === dietOf(b)) s += 1;
+  if (isSpicy(a) && isSpicy(b)) s += 1;
+  return s;
+}
+function becausePicks(n){
+  const favs = favList().map(s => R.find(r => r.slug === s)).filter(Boolean); if (!favs.length) return [];
+  const skip = new Set(favList()), MEAL = new Set(['Kitchen Tips','Gifts from the Kitchen']);
+  const pool = R.filter(r => !skip.has(r.slug) && !MEAL.has(r.category) && !r.guide);
+  const per = favs.map(f => pool.map(r => ({ r, f, s: becScore(f, r) + (hash(r.slug + f.slug) % 10) / 100 })).filter(x => x.s >= 4).sort((x, y) => y.s - x.s));
+  const out = [], used = new Set();
+  for (let round = 0; out.length < n && round < 6; round++) per.forEach(l => { if (out.length >= n) return; const x = l.find(y => !used.has(y.r.slug)); if (x) { used.add(x.r.slug); out.push(x); } });
+  return out;
+}
+function becauseHtml(n){
+  const picks = becausePicks(n); if (!picks.length) return '';
+  return `<section class="because"><h2>You might also like</h2><p class="hint" style="margin:0 0 10px">Picked from what you’ve favorited. Changes as you save more.</p><div class="grid">${picks.map(x => `<div>${cardHTML(x.r, true)}<p class="why">Because you saved ${esc(x.f.title)}</p></div>`).join('')}</div></section>`;
+}
+
 function favoritesPage(){
   setNav(''); document.title = 'Favorites · Family Recipes';
   const list = favList().map(s => R.find(r=>r.slug===s)).filter(Boolean).sort((a,b)=>a.title.localeCompare(b.title));
   app.innerHTML = `<a class="back" href="#/">← Home</a>
     <div class="r-head"><h1>♥ Favorites</h1><p class="summary">${list.length ? 'Your favorite recipes, all in one place.' : 'Tap the heart on any recipe to save it here.'}</p></div>
     <p class="actions" style="margin:0 0 12px"><a class="btn" href="#/backup" style="text-decoration:none">💾 Back up or move to a new phone</a><a class="btn" href="#/collections" style="text-decoration:none">📁 My collections (${cols().length})</a><a class="btn" href="#/plan" style="text-decoration:none">📅 This week’s meals</a></p>
-    ${list.length ? `<p class="fav-note">Saved on this phone or computer only.</p><div class="grid">${list.map(r=>cardHTML(r,true)).join('')}</div>` : `<p class="empty">No favorites yet. Look for the ♡ on any recipe.</p>`}`;
+    ${list.length ? `<p class="fav-note">Saved on this phone or computer only.</p><div class="grid">${list.map(r=>cardHTML(r,true)).join('')}</div>${becauseHtml(8)}` : `<p class="empty">No favorites yet. Look for the ♡ on any recipe.</p>`}`;
 }
 
 // ---- Pop-up sheet used by collections and the meal plan ----
@@ -2406,22 +2473,88 @@ function planSheet(slug){
   d.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { const p2 = plan(), day = b.dataset.day; p2[day] = p2[day].includes(slug) ? p2[day].filter(s=>s!==slug) : [...p2[day], slug]; store.set('plan', p2); toast(p2[day].includes(slug) ? 'Planned for ' + day : 'Taken off ' + day); planSheet(slug); });
   d.querySelectorAll('a').forEach(a => a.addEventListener('click', closeSheet));
 }
+// ---- Leftover nights and saved menus (Dec 31) ----
+function planLeft(){ const l = store.get('planleft', {}); return (l && typeof l === 'object' && !Array.isArray(l)) ? l : {}; }
+function menuCount(m){ return new Set(DAYS.flatMap(d => (m.plan && Array.isArray(m.plan[d])) ? m.plan[d] : [])).size; }
+function leftSheet(day, all){
+  const list = all.map(s => R.find(r => r.slug === s)).filter(Boolean);
+  const d = sheet('Leftovers on ' + day, `<p class="hint" style="margin:0 0 10px">Which recipe will you eat again? It gets doubled on the shopping list so there's enough.</p>
+    <div class="morelist">${list.map(r => `<button type="button" data-lpick="${r.slug}">🍲 <span>${esc(r.title)}</span></button>`).join('')}</div>`);
+  d.querySelectorAll('[data-lpick]').forEach(b => b.onclick = () => { const l = planLeft(); l[day] = b.dataset.lpick; store.set('planleft', l); closeSheet(); toast('Leftovers night on ' + day); planPage(); });
+}
+
 function planPage(){
   setNav(''); document.title = 'This week’s meals · Family Recipes';
   const p = plan(), today = new Date().getDay(), order = DAYS.slice(today).concat(DAYS.slice(0,today));
   const all = [...new Set(DAYS.flatMap(d=>p[d]))].filter(s=>R.some(r=>r.slug===s));
+  const left = planLeft(), leftSlugs = [...new Set(Object.values(left))].filter(s => all.includes(s)), menus = store.get('menus', []);
   app.innerHTML = `<a class="back" href="#/">← Home</a>
     <div class="r-head"><h1>📅 This week’s meals</h1><p class="summary">${all.length ? `${all.length} recipe${all.length===1?'':'s'} planned.` : 'Nothing planned yet. Open any recipe and tap “📅 Plan it for a day.”'} Saved on this phone or computer only.</p></div>
     ${all.length ? `<div class="actions"><button class="btn primary" id="planShop">🛒 Add the whole week to my shopping list</button><button class="btn" id="planClear">Clear the week</button></div>` : ''}
-    <div class="week">${order.map((d,i)=>{ const l = p[d].map(s=>R.find(r=>r.slug===s)).filter(Boolean); return `<section class="day-card ${i===0?'today':''}"><h2>${d}${i===0?' <span class="muted">today</span>':''}</h2>${l.length ? `<ul>${l.map(r=>`<li><a href="#/recipe/${r.slug}">${esc(r.title)}</a> <button class="linkbtn" data-prm="${d}|${r.slug}">Remove</button></li>`).join('')}</ul>` : '<p class="muted">Nothing planned</p>'}</section>`; }).join('')}</div>
+    <div class="week">${order.map((d,i)=>{ const l = p[d].map(s=>R.find(r=>r.slug===s)).filter(Boolean), lo = left[d] && R.find(r=>r.slug===left[d]); return `<section class="day-card ${i===0?'today':''}"><h2>${d}${i===0?' <span class="muted">today</span>':''}</h2>${l.length ? `<ul>${l.map(r=>`<li><a href="#/recipe/${r.slug}">${esc(r.title)}</a> <button class="linkbtn" data-prm="${d}|${r.slug}">Remove</button></li>`).join('')}</ul>` : lo ? '' : '<p class="muted">Nothing planned</p>'}${lo ? `<p class="left-line">🍲 Leftovers: <a href="#/recipe/${lo.slug}">${esc(lo.title)}</a> <button class="linkbtn" data-lrm="${d}">Remove</button></p>` : all.length ? `<button class="linkbtn" data-left="${d}">🍲 Make this a leftovers night</button>` : ''}</section>`; }).join('')}</div>
+    ${leftSlugs.length ? `<p class="hint" style="margin:10px 2px 0">Leftover nights double the recipe on your shopping list: ${leftSlugs.map(s => esc(R.find(r=>r.slug===s).title) + ' (2×)').join(', ')}.</p>` : ''}
+    <section class="panel" style="margin:22px 0 0"><h2 style="font-size:1.1rem">📋 Saved menus</h2>
+      <p class="hint" style="margin:0 0 8px">Save a week you liked and use it again later. Saved on this phone or computer only.</p>
+      ${all.length ? `<form class="menu-row" id="menuSave" autocomplete="off"><input id="menuName" type="text" maxlength="40" placeholder="Name this week, e.g. Football Sunday week"><button class="btn primary" type="submit">Save this week</button></form>` : ''}
+      ${menus.length ? `<ul class="menus">${menus.map((m,n)=>`<li><strong>${esc(m.name)}</strong> <span class="muted">· ${menuCount(m)} recipe${menuCount(m)===1?'':'s'}</span> <button class="btn" data-muse="${n}">Use this menu</button> <button class="linkbtn" data-mdel="${n}">Delete</button></li>`).join('')}</ul>` : '<p class="muted" style="margin:0">No saved menus yet.</p>'}
+    </section>
     <p style="margin:20px 0 48px" class="hint">Tip: search or browse for a recipe, then tap “📅 Plan it for a day.”</p>`;
   app.querySelectorAll('[data-prm]').forEach(b => b.onclick = () => { const [d,s] = b.dataset.prm.split('|'); const p2 = plan(); p2[d] = p2[d].filter(x=>x!==s); store.set('plan', p2); planPage(); });
   if (all.length) {
-    document.getElementById('planShop').onclick = () => { store.set('shop', [...new Set([...shopList(), ...all])]); updateShopCount(); toast('Added ' + all.length + (all.length===1?' recipe':' recipes') + ' to your shopping list'); };
-    document.getElementById('planClear').onclick = () => { if (!confirm('Clear all the meals planned for this week?')) return; store.set('plan', {}); planPage(); };
+    document.getElementById('planShop').onclick = () => { store.set('shop', [...new Set([...shopList(), ...all])]); leftSlugs.forEach(s => { if (shopK(s) < 2) setShopK(s, 2); }); updateShopCount(); toast('Added ' + all.length + (all.length===1?' recipe':' recipes') + ' to your shopping list' + (leftSlugs.length ? ', with leftovers doubled' : '')); };
+    document.getElementById('planClear').onclick = () => { if (!confirm('Clear all the meals planned for this week?')) return; store.set('plan', {}); store.set('planleft', {}); planPage(); };
+    const ms = document.getElementById('menuSave'); if (ms) ms.onsubmit = e => { e.preventDefault(); const name = document.getElementById('menuName').value.trim() || ('Week of ' + new Date().toLocaleDateString(undefined, {month:'short', day:'numeric'})); const m = store.get('menus', []); m.unshift({ name, plan: plan(), left: planLeft() }); store.set('menus', m.slice(0, 20)); toast('Saved “' + name + '”'); planPage(); };
   }
+  app.querySelectorAll('[data-left]').forEach(b => b.onclick = () => leftSheet(b.dataset.left, all));
+  app.querySelectorAll('[data-lrm]').forEach(b => b.onclick = () => { const l = planLeft(); delete l[b.dataset.lrm]; store.set('planleft', l); planPage(); });
+  app.querySelectorAll('[data-muse]').forEach(b => b.onclick = () => { const m = store.get('menus', [])[+b.dataset.muse]; if (!m) return; if (all.length && !confirm('Replace this week’s meals with “' + m.name + '”?')) return; store.set('plan', m.plan || {}); store.set('planleft', m.left || {}); toast('Using “' + m.name + '”'); planPage(); });
+  app.querySelectorAll('[data-mdel]').forEach(b => b.onclick = () => { const m = store.get('menus', []); const x = m[+b.dataset.mdel]; if (!x || !confirm('Delete the menu “' + x.name + '”?')) return; m.splice(+b.dataset.mdel, 1); store.set('menus', m); planPage(); });
   window.scrollTo(0,0);
 }
+
+// ---- Amounts shown under each step (Dec 31) ----
+// Finds the ingredients a step names and shows their amounts (scaled), so you don't scroll back to the list.
+// Leaves an ingredient out when the step already gives its amount ("Heat 1 tbsp oil").
+const USES_SKIP = new Set('water ice salt pepper oil sauce mix sugar juice cheese cream milk stock broth seasoning spice spices powder flakes leaves leaf ground dried fresh large small medium whole'.split(' '));
+function stepUseIndex(r){
+  if (r._uses) return r._uses;
+  const clean = w => String(w||'').toLowerCase().replace(/[^a-z\sñé-]/g, ' ').replace(/\s+/g, ' ').trim();
+  const out = [];
+  (r.ingredients||[]).forEach(g => (g.items||[]).forEach(it => { if (!it || /^\s*$/.test(it)) return; const p = shopParse(it); const full = clean(p.key);
+    if (p.q !== null && full.length > 2 && full.split(' ').length <= 4 && !/^(?:(?:boiling|ice|cold|warm|hot|lukewarm|tap) )*water$/.test(full)) out.push({ it, full, group: clean(g.name) }); }));
+  // A last word only counts when no other ingredient ends with the same word ("sugar" in brown sugar and white sugar).
+  const lastCount = {}; out.forEach(x => { const w = x.full.split(' ').pop(); lastCount[w] = (lastCount[w]||0) + 1; });
+  out.forEach(x => { const w = x.full.split(' ').pop();
+    x.terms = x.full.split(/ or | and /).map(t => t.trim()).filter(t => t.length > 2).map(t => ({ t, last: false }));
+    if (x.full.includes(' ') && lastCount[w] === 1 && w.length > 3 && !USES_SKIP.has(w)) x.terms.push({ t: w, last: true }); });
+  r._usesKeys = out.map(x => x.full);
+  return (r._uses = out);
+}
+function stepUsesFor(r, step){
+  const t = ' ' + String(step).toLowerCase().replace(/[^a-z0-9ñé½¼¾⅓⅔⅛\s-]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const idx = stepUseIndex(r), keys = r._usesKeys;
+  const plural = w => w.replace(/y$/, '(?:y|ies)') + '(?:e?s)?';
+  const found = x => x.terms.some(({t: term, last}) => { const re = new RegExp(' ' + term.split(' ').map(plural).join(' ') + '(?= )', 'g'); let m;
+    while ((m = re.exec(t))) {
+      const before = t.slice(Math.max(0, m.index - 22), m.index), after = t.slice(m.index + m[0].length).trim().split(' ')[0] || '';
+      if (/[\d½¼¾⅓⅔⅛]/.test(before)) continue; // the step already gives the amount
+      if (after && keys.some(k => k !== x.full && k.startsWith(term + ' ' + after.replace(/e?s$/, '')))) continue; // "onion" in "onion powder"
+      return true; }
+    return false; });
+  let hit = idx.filter(found);
+  // "brown sugar" in a step shouldn't also pull in plain "sugar"
+  hit = hit.filter(x => !hit.some(y => y !== x && y.full.endsWith(' ' + x.full)));
+  // The same ingredient in two groups (salt for the peppers and for the filling): keep the group the step names, else neither.
+  const byKey = {}; hit.forEach(x => (byKey[x.full] = byKey[x.full] || []).push(x));
+  hit = hit.filter(x => { const same = byKey[x.full]; if (same.length < 2) return true; const named = same.filter(y => y.group && y.group.split(' ').some(w => w.length > 3 && !/^(?:for|the|and)$/.test(w) && t.includes(' ' + w.replace(/s$/, '')))); return named.length === 1 && named[0] === x; });
+  return hit.slice(0, 6);
+}
+function stepUsesHtml(r, step, i, k){
+  if (r.guide || r.category === 'Kitchen Tips') return '';
+  const u = stepUsesFor(r, step); if (!u.length) return '';
+  return `<span class="uses" data-uses="${i}">Uses: ${u.map(x => `<b>${esc(toUnits(scaleItem(x.it, k)).replace(/\s*\([^)]*†\)/g,'').replace(/,\s*(?:chopped|diced|minced|sliced|grated|shredded|divided|melted|softened|cubed|peeled|drained|rinsed)[^,]*$/i,''))}</b>`).join(' · ')}</span>`;
+}
+function refreshUses(r, k){ document.querySelectorAll('ol.steps li .uses[data-uses]').forEach(el => { const i = +el.dataset.uses; const h = stepUsesHtml(r, r.steps[i], i, k); if (h) el.outerHTML = h; }); }
 
 // ---- Cooking timers ----
 function timerBtns(step){
