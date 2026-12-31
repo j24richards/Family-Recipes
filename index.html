@@ -112,6 +112,8 @@ ol.steps li.done{opacity:.45}
 ol.steps li.done::before{content:"✓";background:var(--sage);color:var(--on-accent)}
 .hint{font-size:.8rem;color:var(--muted);margin:-4px 0 8px}
 .notes{margin-top:22px}
+.prep{margin:0 0 16px;padding:10px 14px;border-left:3px solid var(--accent,#c0603a);background:rgba(127,127,127,.07);border-radius:8px}
+.prep ul{margin:0;padding-left:18px}.prep li{margin:0 0 6px}
 .credit{margin:0 0 6px;color:var(--muted)}
 header.site .secnav{display:flex;justify-content:flex-start;gap:4px;height:auto;min-height:0;padding-bottom:8px;overflow-x:auto}
 .secnav a{text-decoration:none;font-weight:600;font-size:.93rem;padding:7px 12px;border-radius:10px;color:var(--muted);white-space:nowrap}
@@ -627,7 +629,7 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#8e5328;--accent-soft:#f1
 <script src="cards20.js?v=20261127"></script>
 <script src="cards21.js?v=20261127"></script>
 <script src="own-recipes.js?v=20261230b"></script>
-<script src="plans.js?v=20261230"></script>
+<script src="plans.js?v=20261230b"></script>
 <script src="veggies.js?v=20261224"></script>
 <script src="mains.js?v=20261224b"></script>
 <script src="family.js?v=20261127"></script>
@@ -638,6 +640,7 @@ html[data-sec="family"],html[data-sec="boxa"]{--accent:#8e5328;--accent-soft:#f1
 <script src="card-estimates.js?v=20261224b"></script>
 <script src="safety-notes.js?v=20261224"></script>
 <script src="food-keeps.js?v=20261227"></script>
+<script src="kitchen-tips.js?v=20261230"></script>
 <script>
 (function(){
 const R = window.RECIPES || [];
@@ -1449,6 +1452,7 @@ function recipe(slug){
       <section class="panel ing"><h2>Ingredients</h2>${scaleBarHtml(r)}<div id="ingList">${ingHtml}</div></section>
       <section>
         <div class="panel">
+          ${r.prep && r.prep.length ? `<div class="prep"><h3 style="font-size:1rem;margin:0 0 6px">Prep first</h3><ul>${r.prep.map(x=>`<li>${md(toTemp(x))}</li>`).join('')}</ul></div>` : ''}
           <h2>Instructions</h2>
           ${r.safety ? `<p class="safety" role="note"><strong>⚠️ Food safety:</strong> ${md(r.safety).replace(/\[([^\]]+)\]\((https:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')}</p>` : ''}
           ${r.steps.length ? `<p class="hint">Tap a step to mark it done.</p><ol class="steps">${r.steps.map((s,i)=>`<li data-k="s${i}" class="${checks['s'+i]?'done':''}">${md(toTemp(s))}${timerBtns(s)}</li>`).join('')}</ol>` : '<p class="muted">No instructions on the card.</p>'}
@@ -1457,7 +1461,7 @@ function recipe(slug){
     </div>
     <div class="r-extra">
         ${planLinkHtml(r)}
-        ${fewerDishesHtml(r.fewerDishes)}
+        ${fewerDishesHtml(r.fewerDishes, r.saveTime)}
         ${r.gaps && r.gaps.length ? `<div class="panel notes gaps"><h2>Missing from the card</h2><ul>${r.gaps.map(x=>`<li>${md(x)}</li>`).join('')}</ul>${SUGGEST_URL ? `<a class="btn primary" href="${suggestLink(r)}" target="_blank" rel="noopener" style="text-decoration:none">I know this — suggest a fill-in</a>` : '<p class="hint">Know the answer? Let the family know.</p>'}</div>` : ''}
         ${r.fromBox ? indexCardHtml(r) : ''}
         ${!r.fromBox && r.adjustments && r.adjustments.length ? `<div class="panel notes adj"><h2>Adjustments</h2><p class="hint">Later notes added to the card. The recipe above is the original.</p><ul>${r.adjustments.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div>` : ''}
@@ -2549,8 +2553,11 @@ function moreSheet(r){
 }
 // ---- Fewer dishes and Cook it together (plans.js) ----
 const PLANS = window.PLANS || [];
-function fewerDishesHtml(list){
-  return list && list.length ? `<div class="panel notes fewer"><h2>🧽 Fewer dishes</h2><ul>${list.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div>` : '';
+function fewerDishesHtml(list, time){
+  const a = list && list.length, b = time && time.length;
+  if (!a && !b) return '';
+  const sub = h => a && b ? `<h3 style="font-size:1rem;margin:10px 0 4px">${h}</h3>` : '';
+  return `<div class="panel notes fewer"><h2>🧽 ${a && b ? 'Save dishes and time' : a ? 'Fewer dishes' : 'Save time'}</h2>${a ? sub('Fewer dishes') + `<ul>${list.map(x=>`<li>${md(toTemp(x))}</li>`).join('')}</ul>` : ''}${b ? sub('Save time') + `<ul>${time.map(x=>`<li>${md(toTemp(x))}</li>`).join('')}</ul>` : ''}</div>`;
 }
 function plansFor(r){ return PLANS.filter(p => p.slug === r.plan || (p.recipes||[]).includes(r.slug)); }
 function planLinkHtml(r){
@@ -2575,7 +2582,7 @@ function togetherPage(slug){
     <div class="panel notes"><h2>The recipes</h2><ul>${rs.map(r=>`<li><a href="#/recipe/${esc(r.slug)}">${esc(r.title)}</a></li>`).join('')}</ul></div>
     ${p.equipment && p.equipment.length ? `<div class="panel notes"><h2>Set out</h2><ul>${p.equipment.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div>` : ''}
     ${p.prep && p.prep.length ? `<div class="panel"><h2>Prep first</h2><ol class="steps">${p.prep.map(x=>`<li>${md(toTemp(x))}</li>`).join('')}</ol></div>` : ''}
-    <div class="panel"><h2>Timeline</h2><p class="hint">Minutes from when the first pan goes in. Amounts are on each recipe.</p><ol class="steps timeline">${(p.steps||[]).map(s=>`<li><strong>${esc(s.at)}</strong>${s.what?` · <span class="muted">${esc(s.what)}</span>`:''}<br>${md(toTemp(s.text))}${s.noTimer?'':timerBtns(s.text)}</li>`).join('')}</ol></div>
+    <div class="panel"><h2>Timeline</h2><p class="hint">Minutes from when the first pan goes in.</p><ol class="steps timeline">${(p.steps||[]).map(s=>`<li><strong>${esc(s.at)}</strong>${s.what?` · <span class="muted">${esc(s.what)}</span>`:''}<br>${md(toTemp(s.text))}${s.noTimer?'':timerBtns(s.text)}</li>`).join('')}</ol></div>
     ${fewerDishesHtml(p.fewerDishes)}
     ${p.notes && p.notes.length ? `<div class="panel notes" style="margin-bottom:48px"><h2>Notes</h2><ul>${p.notes.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div>` : ''}`;
 }
