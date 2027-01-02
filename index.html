@@ -644,12 +644,30 @@ html[data-sec="found"],html[data-sec="hl"],html[data-sec="gc"],html[data-sec="fa
 .home-sec{margin:22px 0 4px}
 .tp-wx{margin:-2px 0 10px}
 .tp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.tp-slot{display:flex;flex-direction:column;gap:4px}
-.tp-card{touch-action:pan-y;flex:1;display:flex;flex-direction:column;gap:5px;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--paper);text-decoration:none;color:var(--ink)}
+.tp-slot{position:relative}
+.tp-card{touch-action:pan-y;height:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;padding:10px 38px 10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--paper);text-decoration:none;color:var(--ink)}
 .tp-card strong{font-size:.98rem;line-height:1.25}
 .tp-lab{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);font-weight:700}
 .tp-why{font-size:.83rem;color:var(--muted);line-height:1.3}
-.tp-swap{align-self:flex-start;font-size:.85rem;padding:2px 4px}
+.tp-swap{position:absolute;top:4px;right:4px;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--accent);font-size:1.15rem;line-height:1;cursor:pointer}
+.tp-swap:hover,.tp-swap:focus-visible{background:var(--accent-soft)}
+.tp-grid{gap:8px}
+.tp-why{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Step-by-step cook view */
+.cookv{position:fixed;inset:0;z-index:68;background:var(--bg);display:flex;flex-direction:column;padding:14px 16px calc(14px + env(safe-area-inset-bottom));overflow-y:auto}
+.cv-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cv-n{font-weight:700;color:var(--accent)}
+.cv-bar{height:6px;border-radius:3px;background:var(--line);margin:10px 0 8px;overflow:hidden}.cv-bar span{display:block;height:100%;background:var(--accent)}
+.cv-title{margin:0 0 8px;color:var(--muted);font-size:.9rem}
+.cv-step{flex:1;touch-action:pan-y;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 18px;font-size:1.35rem;line-height:1.5}
+.cv-step.done{border-color:var(--sage)}.cv-step.done .cv-text::before{content:"✓ Done · ";color:var(--sage);font-weight:700}
+.cv-step .uses{font-size:1rem;margin-top:14px}.cv-step .timers{margin-top:14px}.cv-step .timer-btn{font-size:1rem;padding:10px 14px}
+.cv-hint{text-align:center;margin:8px 0}
+.cv-nav{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px}.cv-nav .btn{justify-content:center;padding:14px 8px;font-size:1rem}
+body.cooking{overflow:hidden}body.cooking .timer-bar{bottom:96px}
+details.hf{margin:10px 0}details.hf>summary{list-style:none;width:100%;justify-content:center;cursor:pointer}details.hf>summary::-webkit-details-marker{display:none}
+details.hf[open]>summary{border-bottom-left-radius:0;border-bottom-right-radius:0}details.hf>.readbar{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+.install{position:relative}.install-x{position:absolute;top:6px;right:6px;border:0;background:transparent;font-size:1.1rem;color:var(--muted);cursor:pointer;padding:6px 8px}
 .cat-pick{grid-column:1/-1;padding:14px 16px;border:1px solid var(--accent);border-radius:16px;background:var(--paper)}
 .cat-pick .hs-head{margin-bottom:4px}.cat-pick .card{box-shadow:none;touch-action:pan-y}
 .hs-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
@@ -714,6 +732,7 @@ html.listview .grid .cat-head{margin-top:18px}
   <div class="install" id="installBox">
     <div><strong>📲 Put Family Recipes on your phone</strong><br><span id="installHow">Opens like an app, right from your home screen.</span></div>
     <button class="btn primary" id="installBtn" type="button">Add to home screen</button>
+    <button type="button" class="install-x" id="installX" aria-label="Don’t show this again">✕</button>
   </div>
   Family Recipes · some our own, others we've found.
 </div></footer>
@@ -1310,9 +1329,14 @@ function boxPage(boxId, key){
     }
     const list = box.filter(r => curGroup ? curGroup.cats.includes(r.category) : (!cur || secOf(r)===cur)).sort((a,b)=> a.title.localeCompare(b.title));
     if (!list.length) { g.innerHTML = `<p class="empty">No cards here.</p>`; return; }
-    const block = items => { const groups = {}; items.forEach(r=>(groups[r.category]=groups[r.category]||[]).push(r));
-      return Object.keys(groups).sort(catSort).map(c=>`<h3 class="cat-head">${esc(c)} <span class="n">${groups[c].length}</span></h3>` + groups[c].map(r=>cardHTML(r,false)).join('')).join(''); };
-    g.innerHTML = ALL ? (cur ? list.map(r=>cardHTML(r,false)).join('') : block(list)) : cur ? block(list) : secs.map(x=>{ const items = list.filter(r=>r.boxSection===x); return items.length ? `<h2 class="box-sec-head">📇 ${esc(x)} <span class="n">${items.length}</span></h2>` + block(items) : ''; }).join('');
+    // Six cards per type, then a button for the rest, so the page isn't 1,000 cards long (Jan 2, 2027).
+    const LIM = listView() ? 10 : 6, rest = {}; let rid = 0;
+    const block = (items, short) => { const groups = {}; items.forEach(r=>(groups[r.category]=groups[r.category]||[]).push(r));
+      return Object.keys(groups).sort(catSort).map(c=>{ const l = groups[c], cut = short && l.length > LIM + 2; let more = '';
+        if (cut) { const id = 'm' + (rid++); rest[id] = l.slice(LIM); more = `<button type="button" class="btn cat-more" data-morecards="${id}">Show all ${l.length} ${esc(c)}</button>`; }
+        return `<h3 class="cat-head">${esc(c)} <span class="n">${l.length}</span></h3>` + (cut ? l.slice(0, LIM) : l).map(r=>cardHTML(r,false)).join('') + more; }).join(''); };
+    g.innerHTML = ALL ? (cur ? list.map(r=>cardHTML(r,false)).join('') : block(list, true)) : cur ? block(list) : secs.map(x=>{ const items = list.filter(r=>r.boxSection===x); return items.length ? `<h2 class="box-sec-head">📇 ${esc(x)} <span class="n">${items.length}</span></h2>` + block(items, true) : ''; }).join('');
+    g.querySelectorAll('[data-morecards]').forEach(b => b.onclick = () => { b.insertAdjacentHTML('beforebegin', rest[b.dataset.morecards].map(r=>cardHTML(r,false)).join('')); b.remove(); });
   };
   const boxQ = document.getElementById('q'), drawSoon = pause(() => { if (document.contains(boxQ)) draw(); }, 130);
   boxQ.addEventListener('input', e => { state.q = e.target.value; drawSoon(); });
@@ -1833,12 +1857,12 @@ function recipe(slug){
     <div class="actions icons">
       <button class="btn ${isFav(slug)?'faved':''}" id="favBtn" aria-pressed="${isFav(slug)}" aria-label="${isFav(slug)?'Remove from favorites':'Add to favorites'}"><span class="ai">${isFav(slug)?'♥':'♡'}</span><span>${isFav(slug)?'Saved':'Save'}</span></button>
       <button class="btn ${inList?'':'primary'}" id="addShop" aria-label="${inList ? 'On shopping list, tap to remove' : 'Add to shopping list'}"><span class="ai">${inList ? '✓' : '🛒'}</span><span>${inList ? 'On list' : 'Add to list'}</span></button>
-      <button class="btn" id="cook" aria-pressed="${!!wakeLock}" title="Keeps your screen from going to sleep while you cook"><span class="ai">🔆</span><span>Cook mode</span></button>
+      <button class="btn" id="cook" aria-pressed="false" title="One step at a time in big type, and the screen stays on. Keeps your screen from going to sleep while you cook"><span class="ai">🔆</span><span>Cook mode</span></button>
       <button class="btn" id="madeBtn" title="Keep a count of how many times you have made this"><span class="ai">🍳</span><span>Made it</span></button>
       <button class="btn" id="moreBtn" aria-haspopup="dialog"><span class="ai">⋯</span><span>More</span></button>
     </div>
     <p class="hint" id="madeLine" style="margin:6px 2px 0" hidden></p>
-    <div id="readBar" class="readbar"><button class="btn primary" id="rdRead" title="Reads the steps out loud" aria-label="Read steps">${ico('vol')}<span class="t"> Read steps</span><span class="s">Read</span></button><button class="btn" id="rdMic" aria-pressed="false" hidden title="Say read directions, next, repeat, or add a step" aria-label="Voice">${ico('mic')}<span class="t"> Voice</span><span class="s">Mic off</span></button><button class="btn" id="rdHelp" aria-expanded="false" title="What can I say?" aria-label="Commands">${ico('help')}<span class="t"> Commands</span></button><button class="btn" id="rdSugg" title="Review ideas you have saved for this recipe" aria-label="Suggestions">${ico('bulb')}<span class="t"> Suggestions</span></button><span id="rdCtl" class="rdctl" hidden><button class="btn" id="rdPrev" aria-label="Back one step">⏮<span class="t"> Back</span><span class="s">Back</span></button><button class="btn" id="rdAgain" aria-label="Repeat this step">↻<span class="t"> Repeat</span><span class="s">Repeat</span></button><button class="btn" id="rdDone" aria-label="Mark this step done">✓<span class="t"> Done</span><span class="s">Done</span></button><button class="btn primary" id="rdNext" aria-label="Next step"><span class="t">Next </span>⏭<span class="s">Next</span></button><button class="btn" id="rdStop" aria-label="Stop reading">✕<span class="t"> Stop reading</span></button></span><span class="hint" id="rdWhere" style="flex-basis:100%"></span><form id="rdCmdForm" class="sugg-form" style="flex-basis:100%;margin-top:0"><input id="rdCmdText" type="text" autocomplete="off" enterkeyhint="go" placeholder="Type, or tap your keyboard’s 🎤: “next”, “add a step…”" aria-label="Type or dictate a command"><button class="btn sm" type="submit">Go</button></form><div id="rdCmds" class="hint" style="flex-basis:100%;line-height:1.7" hidden><strong>Tap 🎤 Voice, then say:</strong><br> Other ways to say it: "go on" or "continue" (Next) · "say that again" (Repeat) · "go back" or "previous" (Back) · "all set" or "finished" (Done) · "pause" or "hold on" (Stop)<br> After you say a step or note, I read it back. Say "save", "add more", "redo" or "cancel".<br>“Read directions” starts reading · “Next” · “Repeat” · “Back”<br>“Step 3”, “go to step 3” or just “3” jumps to that step · “Last step” · “Start over”<br>“Done” checks off the step you’re on · “Read the ingredients” · “How many steps”<br>“How much butter?” reads that amount (at the size you picked)<br>“Set a timer for 10 minutes” · “Start the timer” (uses the time in the step) · “How much time is left?” · “Stop the timer”<br><strong>To save an idea for later:</strong> “Add a step” (then say the step) · “Too much salt” · “Not enough sugar” · “Note …”<br>These go in <em>Suggestions</em> below, and nothing in the recipe changes until you approve it.<br>“Stop” ends reading · “Stop listening” turns the microphone off · “What can I say” reads this list.<br><strong>If 🎤 Voice won’t stay on:</strong> type in the box above, or tap the microphone key on your phone’s keyboard and speak into the box. · <a href="#/mic-test">Run the microphone test</a></div></div>
+    <details class="hf" id="hfBox"${store.get('hfopen', false) ? ' open' : ''}><summary class="btn">${ico('vol')} Hands-free: read aloud and voice</summary><div id="readBar" class="readbar"><button class="btn primary" id="rdRead" title="Reads the steps out loud" aria-label="Read steps">${ico('vol')}<span class="t"> Read steps</span><span class="s">Read</span></button><button class="btn" id="rdMic" aria-pressed="false" hidden title="Say read directions, next, repeat, or add a step" aria-label="Voice">${ico('mic')}<span class="t"> Voice</span><span class="s">Mic off</span></button><button class="btn" id="rdHelp" aria-expanded="false" title="What can I say?" aria-label="Commands">${ico('help')}<span class="t"> Commands</span></button><button class="btn" id="rdSugg" title="Review ideas you have saved for this recipe" aria-label="Suggestions">${ico('bulb')}<span class="t"> Suggestions</span></button><span id="rdCtl" class="rdctl" hidden><button class="btn" id="rdPrev" aria-label="Back one step">⏮<span class="t"> Back</span><span class="s">Back</span></button><button class="btn" id="rdAgain" aria-label="Repeat this step">↻<span class="t"> Repeat</span><span class="s">Repeat</span></button><button class="btn" id="rdDone" aria-label="Mark this step done">✓<span class="t"> Done</span><span class="s">Done</span></button><button class="btn primary" id="rdNext" aria-label="Next step"><span class="t">Next </span>⏭<span class="s">Next</span></button><button class="btn" id="rdStop" aria-label="Stop reading">✕<span class="t"> Stop reading</span></button></span><span class="hint" id="rdWhere" style="flex-basis:100%"></span><form id="rdCmdForm" class="sugg-form" style="flex-basis:100%;margin-top:0"><input id="rdCmdText" type="text" autocomplete="off" enterkeyhint="go" placeholder="Type, or tap your keyboard’s 🎤: “next”, “add a step…”" aria-label="Type or dictate a command"><button class="btn sm" type="submit">Go</button></form><div id="rdCmds" class="hint" style="flex-basis:100%;line-height:1.7" hidden><strong>Tap 🎤 Voice, then say:</strong><br> Other ways to say it: "go on" or "continue" (Next) · "say that again" (Repeat) · "go back" or "previous" (Back) · "all set" or "finished" (Done) · "pause" or "hold on" (Stop)<br> After you say a step or note, I read it back. Say "save", "add more", "redo" or "cancel".<br>“Read directions” starts reading · “Next” · “Repeat” · “Back”<br>“Step 3”, “go to step 3” or just “3” jumps to that step · “Last step” · “Start over”<br>“Done” checks off the step you’re on · “Read the ingredients” · “How many steps”<br>“How much butter?” reads that amount (at the size you picked)<br>“Set a timer for 10 minutes” · “Start the timer” (uses the time in the step) · “How much time is left?” · “Stop the timer”<br><strong>To save an idea for later:</strong> “Add a step” (then say the step) · “Too much salt” · “Not enough sugar” · “Note …”<br>These go in <em>Suggestions</em> below, and nothing in the recipe changes until you approve it.<br>“Stop” ends reading · “Stop listening” turns the microphone off · “What can I say” reads this list.<br><strong>If 🎤 Voice won’t stay on:</strong> type in the box above, or tap the microphone key on your phone’s keyboard and speak into the box. · <a href="#/mic-test">Run the microphone test</a></div></div></details>
     <nav class="jumpbar" aria-label="Recipe parts"><button type="button" data-tab="ing" aria-pressed="true">Ingredients</button><button type="button" data-tab="steps" aria-pressed="false">Steps</button><button type="button" data-jump="extra">Tips &amp; more</button></nav>
     ${r.tip ? `<div class="tip">${md(r.tip)}</div>` : ''}
     ${r.glutenFree ? `<div class="gf-note"><strong>🌾 Gluten-free as written.</strong> ${r.gfCheck && r.gfCheck.length ? `Check the label and buy these labeled gluten-free: ${r.gfCheck.map(x=>esc(x)).join('; ')}.` : 'No ingredients here normally contain gluten.'} <a href="#/gluten-free">More gluten-free recipes</a></div>` : ''}
@@ -1892,15 +1916,10 @@ function recipe(slug){
   { const rec = store.get('recent', []).filter(x => x !== slug); rec.unshift(slug); store.set('recent', rec.slice(0, 8)); }
   bindMeal(r);
   app.querySelectorAll('[data-timer]').forEach(b => b.onclick = e => { e.stopPropagation(); startTimer(+b.dataset.timer, r.title + ': ' + b.dataset.label); });
+  { const hf = document.getElementById('hfBox'); if (hf) hf.addEventListener('toggle', () => store.set('hfopen', hf.open)); }
   const cookBtn = document.getElementById('cook');
-  if(!('wakeLock' in navigator)) cookBtn.hidden = true;
-  cookBtn.onclick = async () => {
-    try{
-      if(wakeLock){ await wakeLock.release(); wakeLock = null; }
-      else { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; cookBtn.setAttribute('aria-pressed', false); }); }
-    }catch(e){ wakeLock = null; }
-    cookBtn.setAttribute('aria-pressed', !!wakeLock);
-  };
+  if (!r.steps.length) cookBtn.hidden = true;
+  cookBtn.onclick = () => cookView(r, checks, save);
   // I made this (kept on this device only)
   { const mb = document.getElementById('madeBtn'), ml = document.getElementById('madeLine');
     const showMade = () => { const m = store.get('made:'+slug, null); if (m && m.n) { ml.hidden = false; ml.innerHTML = `🍳 You’ve made this ${m.n} time${m.n===1?'':'s'}${m.last?' · last on '+esc(m.last):''}. <button class="linkbtn" id="madeUndo" type="button">Undo last</button>`; document.getElementById('madeUndo').onclick = () => { const x = store.get('made:'+slug, null); if (!x) return; if (x.n <= 1) { try{ localStorage.removeItem('fr:made:'+slug); }catch(e){} } else { x.n--; store.set('made:'+slug, x); } showMade(); }; } else { ml.hidden = true; ml.innerHTML = ''; } };
@@ -2699,6 +2718,65 @@ function startPick(){
   load();
 }
 
+// ---- Step-by-step cook view (Jan 2, 2027): one step at a time in big type, with the amounts that step uses,
+// timers, and swipe or arrow keys to move. The screen stays awake while it is open. Checks match the recipe page.
+function cookView(r, checks, save){
+  const steps = r.steps || []; if (!steps.length) return;
+  let i = Math.max(0, steps.findIndex((s, n) => !checks['s' + n])); if (i < 0 || i >= steps.length) i = 0;
+  let lock = null;
+  const wrap = document.createElement('div'); wrap.className = 'cookv'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Cook ' + r.title + ' step by step');
+  document.body.appendChild(wrap); document.body.classList.add('cooking');
+  const keep = async () => { try { if ('wakeLock' in navigator && !lock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } } catch(e) { lock = null; } };
+  const onVis = () => { if (document.visibilityState === 'visible') keep(); };
+  document.addEventListener('visibilitychange', onVis); keep();
+  const close = () => { try { if (lock) lock.release(); } catch(e) {} document.removeEventListener('visibilitychange', onVis); document.removeEventListener('keydown', onKey); wrap.remove(); document.body.classList.remove('cooking'); recipe(r.slug); };
+  const go = n => { if (n < 0 || n >= steps.length) return; i = n; draw(); };
+  const draw = () => {
+    const s = steps[i], done = !!checks['s' + i], last = i === steps.length - 1;
+    wrap.innerHTML = `<div class="cv-top"><button type="button" class="btn sm" data-cv="close">✕ Close</button><span class="cv-n">Step ${i + 1} of ${steps.length}</span></div>
+      <div class="cv-bar" aria-hidden="true"><span style="width:${(i + 1) / steps.length * 100}%"></span></div>
+      <p class="cv-title">${esc(r.title)}</p>
+      <div class="cv-step${done ? ' done' : ''}" id="cvStep"><div class="cv-text">${md(toTemp(s))}</div>${stepUsesHtml(r, s, i, scaleNow)}${timerBtns(s)}</div>
+      <p class="hint cv-hint">Swipe left for the next step, right to go back.</p>
+      <div class="cv-nav"><button type="button" class="btn" data-cv="prev" ${i ? '' : 'disabled'}>◀ Back</button>
+        <button type="button" class="btn primary" data-cv="done">${last ? (done ? '✓ All done' : '✓ Done, finish') : '✓ Done, next'}</button>
+        <button type="button" class="btn" data-cv="next" ${last ? 'disabled' : ''}>Next ▶</button></div>`;
+    wrap.querySelector('[data-cv="close"]').onclick = close;
+    wrap.querySelector('[data-cv="prev"]').onclick = () => go(i - 1);
+    wrap.querySelector('[data-cv="next"]').onclick = () => go(i + 1);
+    wrap.querySelector('[data-cv="done"]').onclick = () => { checks['s' + i] = true; save(); if (last) close(); else go(i + 1); };
+    wrap.querySelectorAll('[data-timer]').forEach(b => b.onclick = e => { e.stopPropagation(); startTimer(+b.dataset.timer, r.title + ': ' + b.dataset.label); });
+    const card = wrap.querySelector('#cvStep');
+    swipeable(card, by => go(Math.min(steps.length - 1, Math.max(0, i + by))));
+    // A swipe past the first or last step springs back.
+    card.addEventListener('transitionend', () => { if (card.style.opacity === '0') { card.style.transform = ''; card.style.opacity = ''; } });
+  };
+  const onKey = e => { if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1); else if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  draw(); wrap.querySelector('[data-cv="close"]').focus();
+}
+// Recipes named for a holiday only come up as a pick near that holiday (Jan 2, 2027).
+const HOLIDAY_NAMES = [
+  [/christmas|xmas|yule|noel\b|santa|reindeer|gingerbread (man|men|house)/i, y => new Date(y, 11, 25)],
+  [/thanksgiving|pilgrim/i, y => thanksgivingDate(y)],
+  [/easter|hot cross/i, y => easterDate(y)],
+  [/passover|seder/i, y => easterDate(y)],
+  [/chanukah|hanukkah|hanukah/i, y => new Date(y, 11, 14)],
+  [/valentine/i, y => new Date(y, 1, 14)],
+  [/halloween|jack.o.lantern|spooky/i, y => new Date(y, 9, 31)],
+  [/st\.? patrick|shamrock/i, y => new Date(y, 2, 17)],
+  [/fourth of july|4th of july|independence day|red,? white,? (and|&) blue/i, y => new Date(y, 6, 4)],
+  [/new year/i, y => new Date(y, 0, 1)],
+  [/mardi gras|king cake/i, y => { const e = easterDate(y); return new Date(e.getFullYear(), e.getMonth(), e.getDate() - 47); }]
+];
+function outOfSeason(r){
+  const h = HOLIDAY_NAMES.find(x => x[0].test(r.title)); if (!h) return false;
+  const n = new Date(), today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  // Pickable from 3 weeks before the day through 3 days after it (Chanukah runs longer, so it gets a wider window).
+  const wide = /chanukah|hanukkah|hanukah/i.test(r.title) ? 10 : 0;
+  return ![-1, 0, 1].some(dy => { const d = h[1](today.getFullYear() + dy), days = Math.round((d - today) / 864e5); return days <= 21 + wide && days >= -3 - wide; });
+}
+
 // ---- Today's picks (Jan 1, 2027): one pick for each part of a meal, the same all day.
 // Weather, season and holidays tip the odds; they never decide on their own. Swap shows the next good one.
 const todayKey = () => { const n = new Date(); return [n.getFullYear(), n.getMonth() + 1, n.getDate()].join('-'); };
@@ -2718,7 +2796,7 @@ let _rank = null;
 function dayRanking(w){
   const k = todayKey() + '|' + (w ? w.t + w.wx : '');
   if (_rank && _rank.k === k) return _rank.list;
-  const list = pickList(w, true).filter(x => !NOT_A_PICK(x.r));
+  const list = pickList(w, true).filter(x => !NOT_A_PICK(x.r) && !outOfSeason(x.r));
   _rank = { k, list }; return list;
 }
 // The reason shown under a pick: weather, a holiday or a favorite. Season alone is too vague to say.
@@ -2751,9 +2829,9 @@ function todaysPicks(w){
 function todayHtml(w){
   const picks = todaysPicks(w);
   return `<div class="hs-head"><h2>Today’s picks</h2><button type="button" class="linkbtn" id="tpShop">Add all to list</button></div>
-    <p class="hint" style="margin:-4px 0 6px">Swipe a pick or tap Swap for another idea.</p>
+    <p class="hint" style="margin:-4px 0 6px">Swipe a pick or tap ↻ for another idea.</p>
     <p class="hint tp-wx"><span id="wxNow"></span><button type="button" class="linkbtn" id="wxBtn">Use my weather</button></p>
-    <div class="tp-grid">${picks.map(p => `<div class="tp-slot"><a class="tp-card" href="#/recipe/${p.r.slug}"><span class="tp-lab">${esc(p.label)}</span><strong>${esc(p.r.title)}</strong><span class="tp-why">${esc(p.why)}</span></a><button type="button" class="linkbtn tp-swap" data-tswap="${p.key}" aria-label="Swap the ${esc(p.label.toLowerCase())} pick">↻ Swap</button></div>`).join('')}</div>`;
+    <div class="tp-grid">${picks.map(p => `<div class="tp-slot"><a class="tp-card" href="#/recipe/${p.r.slug}"><span class="tp-lab">${esc(p.label)}</span><strong>${esc(p.r.title)}</strong><span class="tp-why">${esc(p.why)}</span></a><button type="button" class="tp-swap" data-tswap="${p.key}" aria-label="Swap the ${esc(p.label.toLowerCase())} pick" title="Another idea">↻</button></div>`).join('')}</div>`;
 }
 function startToday(){
   const box = document.getElementById('today'); if (!box) return;
@@ -2761,7 +2839,7 @@ function startToday(){
   const draw = () => {
     box.innerHTML = todayHtml(w);
     box.querySelectorAll('[data-tswap]').forEach(b => { b.onclick = () => { bumpSwap('t:' + b.dataset.tswap); draw(); const nb = box.querySelector(`[data-tswap="${b.dataset.tswap}"]`); if (nb) nb.focus(); };
-      swipeable(b.previousElementSibling, by => { bumpSwap('t:' + b.dataset.tswap, by); draw(); }); });
+      swipeable(b.parentElement.querySelector('.tp-card'), by => { bumpSwap('t:' + b.dataset.tswap, by); draw(); }); });
     document.getElementById('tpShop').onclick = () => { const s = todaysPicks(w).map(p => p.r.slug); store.set('shop', [...new Set([...shopList(), ...s])]); updateShopCount(); toast('Added ' + s.length + ' recipes to your shopping list'); };
     document.getElementById('wxBtn').onclick = () => weatherSheet(load);
     const l = wxLoc(), now = document.getElementById('wxNow');
@@ -4177,6 +4255,11 @@ holNavLabel();
   var box = document.getElementById('installBox'), btn = document.getElementById('installBtn'), how = document.getElementById('installHow');
   var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   if (standalone) { box.hidden = true; return; }
+  var gone = false; try { gone = localStorage.getItem('fr:installHide') === '1'; } catch(e) {}
+  // Only on the home page, and never again once closed.
+  var place = function(){ box.hidden = gone || !(location.hash === '' || location.hash === '#' || location.hash === '#/'); };
+  place(); window.addEventListener('hashchange', place);
+  document.getElementById('installX').onclick = function(){ gone = true; try { localStorage.setItem('fr:installHide', '1'); } catch(e) {} place(); };
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var samsung = /SamsungBrowser/.test(navigator.userAgent);
   var deferred = null;
