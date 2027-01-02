@@ -642,6 +642,16 @@ html[data-sec="found"],html[data-sec="hl"],html[data-sec="gc"],html[data-sec="fa
 .tiles.six .tile.more-tile{grid-column:auto}
 @media (max-width:760px){.tiles.six{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles.six .tile.more-tile{grid-column:auto}}
 .home-sec{margin:22px 0 4px}
+.tp-wx{margin:-2px 0 10px}
+.tp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.tp-slot{display:flex;flex-direction:column;gap:4px}
+.tp-card{touch-action:pan-y;flex:1;display:flex;flex-direction:column;gap:5px;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--paper);text-decoration:none;color:var(--ink)}
+.tp-card strong{font-size:.98rem;line-height:1.25}
+.tp-lab{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--accent);font-weight:700}
+.tp-why{font-size:.83rem;color:var(--muted);line-height:1.3}
+.tp-swap{align-self:flex-start;font-size:.85rem;padding:2px 4px}
+.cat-pick{grid-column:1/-1;padding:14px 16px;border:1px solid var(--accent);border-radius:16px;background:var(--paper)}
+.cat-pick .hs-head{margin-bottom:4px}.cat-pick .card{box-shadow:none;touch-action:pan-y}
 .hs-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
 .hs-head h2{font-size:1.15rem;margin:0}
 .hs-head a{font-size:.9rem;white-space:nowrap}
@@ -765,13 +775,68 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem('fr:'+k); const x = v ? JSON.parse(v) : null; return x === null || (d !== null && typeof d === 'object' && (typeof x !== 'object' || Array.isArray(d) !== Array.isArray(x))) ? d : x; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('fr:'+k, JSON.stringify(v)); }catch(e){} }
 };
-let state = { q:'', cat:'All', sec:'all' };
+let state = { q:'', cat:'All', sec:'all', sub:'' };
 
 let wakeLock = null;
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>');
 const SUGGEST_URL = 'https://tally.so/r/6DeJLe';
+// ---- Sorting fixes (Jan 1, 2027): recipes filed under the wrong type move to the right one,
+// and big types get smaller groups (potatoes, rice and grains, dips...). The data files stay as they are.
+const REGROUP_MEAT = /\b(beef|pork|chicken|turkey|ham|bacon|sausage|hamburg(er)?|lamb|fish|shrimp|tuna|salmon|crab|kielbasa|pepperoni|veal|hot dogs?|meat)\b/i;
+const REFILE = [
+  ['Vegetables & Sides', /seasoning|saltless/i, 'Rubs & Seasonings'],
+  ['Vegetables & Sides', /herb-infused oil/i, 'Sauces & Gravies'],
+  ['Vegetables & Sides', /garlic.herb bread/i, 'Breads & Muffins'],
+  ['Vegetables & Sides', /tofu and vegetable kebabs|stir-fried tofu|stuffed zucchini \(beef|potato topping/i, 'Casseroles & Main Dishes'],
+  ['Vegetables & Sides', /^cranberry (jelly|orange relish)/i, 'Jams, Pickles & Relishes'],
+  ['Vegetables & Sides', /potato salad|potato-sauerkraut salad/i, 'Salads & Dressings'],
+  ['Candy & Treats', /\bjam\b/i, 'Jams, Pickles & Relishes'],
+  ['Soups & Stews', /^pot roast/i, 'Beef, Pork & Ham'],
+  ['Pasta & Rice', /^(brown rice|cilantro lime rice|coconut-cardamom basmati|couscous with|far east rice|garlic fried rice|lemon barley|mideastern style rice|mixed rice pilaf|orange rice|rice noodle pilaf|rice pilaf|rizotte rice)/i, 'Vegetables & Sides'],
+  ['Casseroles & Main Dishes', /^(baked beans|broccoli casserole|broccoli & tomato parmesan|country corn casserole|country potatoes|dad.s creamed onions|potato puff|squash casserole|summer squash casserole|sweet onion casserole|turnip souffl|zucchini bake|zucchini casserole|zucchini or yellow squash casserole)/i, 'Vegetables & Sides', r => !REGROUP_MEAT.test((r.ingredients||[]).flatMap(g=>g.items).join(' '))]
+];
+// Dishes that stay where they are but also count as a hearty side.
+const ALSO_SIDE = /macaroni (&|and) cheese|mac (&|and|n) cheese|noodle pudding|\bkugel\b|^fried rice|the real deal fried rice|red beans and rice|rice (&|and) pecan casserole|macaroni, peas/i;
+// Smaller groups inside the biggest types. The first group whose words match wins; the last one takes the rest.
+const SUBS = {
+  'Vegetables & Sides': [
+    ['mash', 'Mashes & Purées', /pur[eé]e|mashed turnips|mashed parsnips|celery root|cauliflower mash/i],
+    ['beans', 'Beans & Stuffing', /stuffing|frijoles|calico beans|(?<!green |snap |string )\bbeans?\b(?! in dill)/i],
+    ['grains', 'Rice & Grains', /\brice\b|pilaf|barley|quinoa|bulgur|couscous|polenta|risotto|grits|orzo/i],
+    ['potato', 'Potatoes', /potato|fries|kugel|delmonico|soft clouds/i],
+    ['bakes', 'Casseroles & Bakes', /casserole|\bbake\b|baked (corn|stuffed)|scalloped|pudding|tian|gratin|souffl|creamed onions/i],
+    ['veg', 'Vegetables', /./]],
+  'Appetizers & Dips': [
+    ['dips', 'Dips & Spreads', /\bdip\b|spread|hummus|queso|cheese ball|caviar|tzatziki|pimento cheese|whipped|cider cheese|pineapple cheese|dipping sauce/i],
+    ['salsa', 'Salsas & Guacamole', /^(?!.*rice cakes).*(salsa|guacamole|bruschetta)/i],
+    ['snacks', 'Snacks & Chips', /popcorn|chips|crisps|crackers|fries|party rye/i],
+    ['bites', 'Bites & Finger Foods', /./]],
+  'Soups & Stews': [
+    ['chili', 'Chili', /\bchili\b/i],
+    ['chowder', 'Chowders & Bisques', /chowder|bisque/i],
+    ['stew', 'Stews & Gumbo', /stew|gumbo|pozole|bourguignon(?! soup)/i],
+    ['soup', 'Soups', /./]],
+  'Sandwiches & Pizza': [
+    ['pizza', 'Pizza', /pizza|calzone/i],
+    ['gc', 'Grilled Cheese & Melts', r => r.grilled || /grilled cheese|\bmelt\b|rarebit|panini/i.test(r.title)],
+    ['sand', 'Sandwiches', /./]]
+};
+const HEARTY_SUBS = ['beans', 'grains', 'potato', 'bakes'];
+// The order groups are shown in (the list above is the order they are matched in).
+const SUB_SHOW = { 'Vegetables & Sides': ['potato', 'grains', 'beans', 'bakes', 'veg', 'mash'] };
+const subsShown = cat => { const l = SUBS[cat] || [], o = SUB_SHOW[cat]; return o ? o.map(k => l.find(x => x[0] === k)).filter(Boolean) : l; };
+R.forEach(r => {
+  const f = REFILE.find(x => x[0] === r.category && x[1].test(r.title) && (!x[3] || x[3](r)));
+  if (f) { r._wasCat = r.category; r.category = f[2]; }
+  if (r.category !== 'Vegetables & Sides' && ALSO_SIDE.test(r.title)) r._alsoSide = true;
+  const subs = SUBS[r.category];
+  if (subs) { const s = subs.find(x => typeof x[2] === 'function' ? x[2](r) : x[2].test(r.title)); r._sub = s ? s[0] : ''; }
+});
+const subName = (cat, key) => ((SUBS[cat] || []).find(x => x[0] === key) || [])[1] || '';
+// A hearty side: potatoes, rice and grains, beans and stuffing, or a baked side, plus dishes like mac and cheese.
+const isHearty = r => !!r._alsoSide || (r.category === 'Vegetables & Sides' && HEARTY_SUBS.includes(r._sub));
 const CAT_GROUPS = [
   {key:'breakfast', name:'Breakfast & Brunch', cats:['Breakfast & Brunch']},
   {key:'starters', name:'Starters, Soups & Salads', cats:['Appetizers & Dips','Soups & Stews','Salads & Dressings']},
@@ -796,14 +861,20 @@ const allText = r => [r.title, r.subtitle, r.summary, r.category, SWEETS.include
 // Old card words and their modern names, so either one finds the recipe.
 const SYN = [['instant pot','instapot','pressure cooker'],['hamburg','hamburger','ground beef','ground chuck'],['oleo','margarine'],['jello','jell-o','gelatin'],['confectioners','powdered sugar','icing sugar','10x'],['catsup','ketchup'],['scallion','green onion'],['frank','hot dog','wiener'],['zucchini','summer squash'],['shortening','crisco'],['evaporated milk','carnation'],['cornstarch','corn starch'],['garbanzo','chickpea'],['cilantro','coriander'],['bell pepper','green pepper'],['soda','baking soda'],['cool whip','whipped topping'],['velveeta','processed cheese'],['frosting','icing'],['casserole','hotdish'],['cookie','cookies','bar','bars'],
   ['mac','macaroni'],['crockpot','crock pot','crock-pot','slow cooker'],['lasagne','lasagna'],['donut','doughnut'],['barbecue','barbeque','bbq'],['stroganoff','stroganov'],['worcester','worcestershire'],['tumeric','turmeric'],['omelet','omelette'],
-  ['breadcrumb','bread crumb'],['piecrust','pie crust'],['gingersnap','ginger snap'],['meatloaf','meat loaf'],['cornbread','corn bread'],['cornmeal','corn meal','indian meal'],['cornflake','corn flake'],['cupcake','cup cake'],['fruitcake','fruit cake'],['buttermilk','butter milk'],['chickpea','chick pea','garbanzo'],['drumstick','drum stick'],['cheesecake','cheese cake'],['coleslaw','cole slaw'],['applesauce','apple sauce'],['shortcake','short cake']];
+  ['breadcrumb','bread crumb'],['piecrust','pie crust'],['gingersnap','ginger snap'],['meatloaf','meat loaf'],['cornbread','corn bread'],['cornmeal','corn meal','indian meal'],['cornflake','corn flake'],['cupcake','cup cake'],['fruitcake','fruit cake'],['buttermilk','butter milk'],['chickpea','chick pea','garbanzo'],['drumstick','drum stick'],['cheesecake','cheese cake'],['coleslaw','cole slaw'],['applesauce','apple sauce'],['shortcake','short cake'],
+  // Jan 1, 2027: everyday spellings and short names
+  ['guacamole','guac'],['quinoa','kinwa','quinua','keenwa'],['kielbasa','kielbasy','kilbasa','kabasa','kolbasi'],['filipino','phillipino','philipino','filippino'],['tzatziki','tzaziki','sazaki','tsatsiki','tatziki'],['sweet potato','yam'],['meatball','meat ball'],['mashed potatoes','mash potatoes','mashed potato','mash potato','mashed potatoe'],['grilled cheese','grill cheese','grilled chese'],['steak','stake'],['brownie','browny'],['cookie','cooky'],['jalapeno','jalepeno','jalapino','halapeno'],['pierogi','perogies','perogy','pirogi','pierogies'],['pancake','pan cake','flapjack'],['chili','chilli'],['stir fry','stirfry','stir-fry'],['egg roll','eggroll'],['air fryer','airfryer','air fried','air-fryer'],['pork chop','porkchop'],['gluten free','glutenfree','gluten-free'],['hot dog','hotdog'],['french toast','frenchtoast'],['sloppy joe','sloppyjoe'],['corned beef','cornbeef','corn beef'],['sauerkraut','saurkraut','sourkraut'],['zucchini','zuchini','zuccini','zucchinni'],['broccoli','brocoli','brocolli','broccolli'],['cauliflower','califlower','cauliflour','cauli']];
 // ---- Search scoring: title matches first, then ingredients, then the rest ----
+const plain = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const _termRes = new Map();
 function termRes(t){
   if (_termRes.has(t)) return _termRes.get(t);
   const words = [t];
-  if (t.length >= 3) SYN.forEach(g => { if (g.some(w => w === t || (w.startsWith(t) && t.length >= 5))) g.forEach(w => words.push(w)); });
+  // "pancakes" also finds "pancake", "brownies" finds "brownie", "tomatoes" finds "tomato".
+  if (t.length >= 4 && !t.includes(' ')) { if (/ies$/.test(t)) words.push(t.slice(0,-3) + 'y', t.slice(0,-1)); else if (/(?:oes|ches|shes|sses|xes)$/.test(t)) words.push(t.slice(0,-2)); else if (/[^s]s$/.test(t)) words.push(t.slice(0,-1)); }
+  if (t.length >= 4 && /[^aeiou]y$/.test(t) && !t.includes(' ')) words.push(t.slice(0,-1) + 'ie');
+  if (t.length >= 3) for (let pass = 0; pass < 2; pass++) SYN.forEach(g => { if (g.some(w => words.includes(w) || (w.startsWith(t) && t.length >= 5))) g.forEach(w => { if (!words.includes(w)) words.push(w); }); });
   const out = [...new Set(words)].map(w => new RegExp('(^|[^a-z0-9])' + reEsc(w) + (w.length <= 4 ? '(e?s)?(?![a-z])' : ''), 'i'));
   if (_termRes.size > 400) _termRes.clear();
   _termRes.set(t, out); return out;
@@ -819,7 +890,7 @@ function searchText(r){
     who: [r.credit||'', r.creditNote||'', r._who||''].join(' ').toLowerCase(),
     rest: [r.summary||'', r.category||'', ...(r.holidays||[]).map(h=>h.replace(/-/g,' ')), (r.holidays||[]).includes('christmas')?'xmas':'', (r.holidays||[]).length?'holiday':'', SWEETS.includes(r.category)?'dessert':'', ...(r.tags||[]).filter(x=>!/^(recipe box|box \w+|mom.s recipe box)$/i.test(x) && !boxNames.has(String(x).toLowerCase()))].join(' ').toLowerCase()
   };
-  Object.keys(x).forEach(k => x[k] = x[k].replace(/[\u2018\u2019']/g, ''));
+  Object.keys(x).forEach(k => x[k] = plain(x[k].replace(/[\u2018\u2019']/g, '')));
   _idx.set(r, x); return x;
 }
 function searchScore(r, terms){
@@ -828,7 +899,8 @@ function searchScore(r, terms){
   for (const t of terms) {
     const res = termRes(t), hit = txt => res.some(re => re.test(txt));
     let sc = 0;
-    if (hit(title)) sc = new RegExp('^' + reEsc(t), 'i').test(r.title) ? 12 : 10;
+    if (KIND_WORDS.has(t)) sc = INTENT[t](r) ? (hit(title) ? 10 : 1) : 0; // "sides" or "snacks" means the kind of dish, not the word
+    else if (hit(title)) sc = new RegExp('^' + reEsc(t), 'i').test(plain(r.title)) ? 12 : 10;
     else if (INTENT[t]) sc = INTENT[t](r) ? 1 : 0; // "side" or "dinner" in a summary doesn't make it one
     else if (hit(who)) sc = 6;
     else if (hit(ing)) sc = 4;
@@ -845,7 +917,6 @@ function searchScore(r, terms){
   return total;
 }
 // ---- Spelling help: a word that finds nothing is swapped for the closest word used in the recipes ----
-const plain = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 let _vocab = null;
 function vocab(){
   if (_vocab) return _vocab;
@@ -875,6 +946,8 @@ function fixWord(t){
   if (_fix.has(t)) return _fix.get(t);
   let out = t;
   if (/^[a-z\u00c0-\u024f]{4,}$/.test(t) && !R.some(r => searchScore(r, [t]) > 0)) {
+    // "eggrolls" or "airfryer": two words typed together.
+    if (t.length >= 6) for (let i = 3; i <= t.length - 3; i++) { const two = t.slice(0, i) + ' ' + t.slice(i); if (R.some(r => searchScore(r, [two]) > 0)) { _fix.set(t, two); return two; } }
     const max = t.length >= 7 ? 2 : 1, pt = plain(t); let best = null;
     vocab().forEach(([w, pw, c]) => {
       const d = editDist(pt, pw, max); if (d > max) return;
@@ -889,15 +962,26 @@ function fixWord(t){
 const FILLER = new Set(['and','&','with','the','of','for','in','a','an','recipe','recipes','or','to','n','dish','dishes','idea','ideas']);
 // Everyday words that describe a kind of recipe rather than a word on the card: "easy dinner" finds quick main dishes.
 const INTENT = (() => { const quick = r => easeTags(r).some(t => t.key === 'quick'), easy = r => easeTags(r).some(t => t.key === 'quick' || t.key === 'easy'),
-  main = r => MAIN_CATS.includes(r.category) && !NOT_MAIN.test(r.title), side = r => r.category === 'Vegetables & Sides';
-  return {quick, fast:quick, weeknight:quick, easy, simple:easy, dinner:main, dinners:main, supper:main, main, mains:main, entree:main, side, sides:side}; })();
+  main = r => MAIN_CATS.includes(r.category) && !NOT_MAIN.test(r.title), side = r => r.category === 'Vegetables & Sides' || !!r._alsoSide,
+  app = r => r.category === 'Appetizers & Dips', snack = r => app(r) || /popcorn|snack|trail mix|chex|roasted nuts|spiced nuts/i.test(r.title),
+  lunch = r => ['Sandwiches & Pizza','Soups & Stews'].includes(r.category) || (r.category === 'Salads & Dressings' && !/dressing|vinaigrette|mayonnaise/i.test(r.title)),
+  comfort = r => isComfort(r), hearty = r => isHearty(r);
+  return {quick, fast:quick, weeknight:quick, easy, simple:easy, dinner:main, dinners:main, supper:main, main, mains:main, entree:main, entrees:main, side, sides:side,
+    appetizer:app, appetizers:app, appetiser:app, appetisers:app, app, apps:app, starter:app, starters:app, snack, snacks:snack, lunch, lunches:lunch, comfort, heartyside:hearty}; })();
+// These words always mean a kind of dish. "Starters" is a course here, not sourdough starter.
+const KIND_WORDS = new Set(['side','sides','appetizer','appetizers','appetiser','appetisers','app','apps','starter','starters','snack','snacks','lunch','lunches','comfort','heartyside']);
+// Comfort food: soups, stews, casseroles and the classics, whatever type they are filed under.
+const COMFORT_RE = /mac(aroni)? (&|and|n) cheese|meatloaf|meat loaf|pot pie|chicken pie|shepherd|cottage pie|pot roast|lasagn|stroganoff|chicken (&|and) dumplings|mashed potato|grilled cheese|tuna noodle|baked ziti|goulash|sloppy joe|chicken and rice|tetrazzini|casserole|stew|chili\b|chowder|biscuits and (sausage )?gravy|bread pudding|cobbler|crisp\b|baked beans|kugel/i;
+const isComfort = r => !r.guide && !SWEETS.includes(r.category) && (['Soups & Stews','Casseroles & Main Dishes'].includes(r.category) || COMFORT_RE.test(r.title)) && !/dressing|stock\b|soup mix|fruit soup|gazpacho|chilled|toppings?$/i.test(r.title);
 // A phrase is searched as a whole only when several recipes use it; otherwise the words are matched one by one.
 function phraseHits(pool, q){ let n = 0; for (const r of pool) if (searchScore(r, [q]) > 0 && ++n >= 5) return true; return false; }
 // Turn what was typed into search terms: the whole phrase if enough recipes use it, otherwise the separate words.
 // searchTerms.shown is what was really searched for, after any spelling fix.
 function searchTerms(q, pool){
   q = q.toLowerCase().replace(/[\u2018\u2019']/g, '').replace(/\s+/g,' ').trim(); searchTerms.shown = q; if (!q) return [];
-  q = q.replace(/\bmain (?:dish(?:es)?|course)\b/g, 'main').replace(/\bside (?:dish(?:es)?)\b/g, 'side');
+  q = plain(q).replace(/\bmain ?(?:dish(?:es)?|course)\b/g, 'main').replace(/\bside ?(?:dish(?:es)?)\b/g, 'side').replace(/\bhearty sides?\b|\b(?:heavy|filling|heartier) sides?\b/g, 'heartyside')
+    .replace(/\b(?:finger ?foods?|party ?foods?|party snacks?|hors?[ -]?d[' ]?oeu?vres?|h?or ?d?erves?|or?derves|horsdoeuvres?)\b/g, 'appetizers').replace(/\bcomfort ?foods?\b/g, 'comfort');
+  if (KIND_WORDS.has(q)) return [q];
   if (SYN.some(g => g.includes(q))) return [q];
   const words = q.split(' ').filter(Boolean);
   if (words.length > 1 && phraseHits(pool, q)) return [q];
@@ -1082,18 +1166,18 @@ function home(){
     ${(()=>{ const d = daysToThanksgiving(); if (d < 0 || d > 24 || !HOLIDAY_BY_KEY['thanksgiving']) return ''; return `<a class="tg-banner after-tiles" href="#/holidays/thanksgiving"><span class="te" aria-hidden="true">🦃</span><span><strong>${d===0?'Happy Thanksgiving!':d===1?'Thanksgiving is tomorrow':'Thanksgiving is in '+d+' days'}</strong><span class="ms">Turkey, stuffing, sides, rolls and pies. Plan the whole table.</span></span><span class="mg" aria-hidden="true">›</span></a>`; })()}
     <div class="tiles six">${tiles.map(t=>`<a class="tile" href="${t[0]}"><span class="te" aria-hidden="true">${t[1]}</span><strong>${t[2]}</strong><span class="tn">${t[3]}</span></a>`).join('')}<a class="tile" href="#/people/n-jordan"><span class="te" aria-hidden="true">👨‍🍳</span><strong>Jordan’s Recipes</strong><span class="tn">${R.filter(r=>r.credit==='Jordan').length} recipes</span></a><a class="tile more-tile" href="#/more"><span class="te" aria-hidden="true">➕</span><strong>More ways to browse</strong><span class="tn">By ingredient, quick &amp; easy, in season, look up a name and more</span></a></div>
     <div class="after-tiles">
+    <section class="home-sec today" id="today"></section>
     ${homeTonightHtml()}
     ${homeFavsHtml()}
     ${(()=>{ const rec = store.get('recent', []).map(x=>R.find(r=>r.slug===x)).filter(Boolean).slice(0,6); return rec.length ? `<section class="recent"><h2>Recently viewed</h2><div class="recent-row">${rec.map(r=>`<a class="recent-chip" href="#/recipe/${r.slug}">${esc(r.title)}</a>`).join('')}</div></section>` : ''; })()}
-    <section class="pick" id="pick"><span class="pick-kicker">Today's pick</span><p class="pick-why" id="pickWhy"></p><div id="pickCard"></div><button type="button" class="linkbtn pick-again" id="pickAgain">Show me another idea</button><p class="hint pick-wx"><span id="wxNow"></span><button type="button" class="linkbtn" id="wxBtn">Use my weather</button></p></section>
     </div>`;
-  state.sec = 'all'; state.cat = 'All';
+  state.sec = 'all'; state.cat = 'All'; state.sub = '';
   const searching = () => app.classList.toggle('home-searching', !!state.q.trim());
   searching();
   const q = document.getElementById('q');
   const drawSoon = pause(() => { if (document.contains(q)) renderGrid(); }, 130);
   q.addEventListener('input', e => { state.q = e.target.value; searching(); drawSoon(); });
-  renderGrid(); startPick();
+  renderGrid(); startToday();
 }
 
 // ---- Cards or a compact list (Dec 31), saved on this device ----
@@ -1103,7 +1187,7 @@ function applyListView(){ document.documentElement.classList.toggle('listview', 
 function sectionPage(k){
   const s = SEC[k]; setNav(k);
   document.title = s.name + ' · Family Recipes';
-  if (state.sec !== k) { state.sec = k; state.cat = 'All'; }
+  if (state.sec !== k) { state.sec = k; state.cat = 'All'; state.sub = ''; }
   const cats = catsFor(R.filter(r=>r.section===k));
   if (!state.cat.startsWith('g:') && !cats.includes(state.cat)) state.cat = 'All';
   app.innerHTML = `
@@ -1135,6 +1219,7 @@ function sectionPage(k){
       <div class="viewtog"><span class="muted" style="font-size:.85rem">View:</span><div class="seg" role="group" aria-label="View"><button type="button" data-lv="cards" aria-pressed="${!listView()}">Cards</button><button type="button" data-lv="list" aria-pressed="${listView()}">List</button></div></div>
       <div class="chips ${k==='family'?'tabs':''}" role="group" aria-label="Type of food" id="chipsTop"></div>
       <div class="chips subchips" role="group" aria-label="More specific" id="chipsSub"></div>
+      <div class="chips subchips" role="group" aria-label="Kinds" id="chipsSub2" hidden></div>
     </div>
     <div class="grid" id="grid"></div>
     ${k==='family' ? `<div class="share-cta">
@@ -1154,8 +1239,19 @@ function sectionPage(k){
     const sub = document.getElementById('chipsSub');
     const subCats = selGroup ? selGroup.cats.filter(c=>have.has(c)) : [];
     sub.hidden = subCats.length < 2;
-    sub.innerHTML = subCats.length < 2 ? '' : [['All '+selGroup.name,'g:'+selGroup.key]].concat(subCats.map(c=>[c,c])).map(([label,val])=>`<button class="chip" data-cat="${esc(val)}" aria-pressed="${val===sel}">${esc(label)}</button>`).join('');
-    app.querySelectorAll('#chipsTop .chip, #chipsSub .chip').forEach(b => b.onclick = () => { state.cat = b.dataset.cat; drawChips(); renderGrid(); });
+    const subList = subCats.length < 2 ? [] : [['All '+selGroup.name,'g:'+selGroup.key]].concat(subCats.map(c=>[c,c]));
+    // Hearty sides sit right next to the side types, so they are easy to find.
+    if (subList.length && selGroup.key === 'sides' && have.has('Vegetables & Sides')) subList.splice(1, 0, ['Hearty sides', 'Vegetables & Sides|hearty']);
+    sub.hidden = !subList.length;
+    sub.innerHTML = subList.map(([label,val])=>`<button class="chip" data-cat="${esc(val)}" aria-pressed="${val===sel + (state.sub ? '|' + state.sub : '') || (val===sel && !state.sub)}">${esc(label)}</button>`).join('');
+    // Groups inside one type: Potatoes, Rice & Grains... or Dips & Spreads, Bites...
+    const sub2 = document.getElementById('chipsSub2'), subs = subsShown(sel), inSec = R.filter(r => r.section === k && r.category === sel);
+    const present = subs.filter(x => inSec.some(r => r._sub === x[0]));
+    if (present.length < 2) { sub2.hidden = true; sub2.innerHTML = ''; }
+    else { sub2.hidden = false;
+      const rows = [['All ' + sel, sel]].concat(sel === 'Vegetables & Sides' ? [['Hearty sides', sel + '|hearty']] : []).concat(present.map(x => [x[1] + ' (' + inSec.filter(r => r._sub === x[0]).length + ')', sel + '|' + x[0]]));
+      sub2.innerHTML = rows.map(([label, val]) => `<button class="chip" data-cat="${esc(val)}" aria-pressed="${val === sel + (state.sub ? '|' + state.sub : '')}">${esc(label)}</button>`).join(''); }
+    app.querySelectorAll('#chipsTop .chip, #chipsSub .chip, #chipsSub2 .chip').forEach(b => b.onclick = () => { const [c, sb] = b.dataset.cat.split('|'); state.cat = c; state.sub = sb || ''; drawChips(); renderGrid(); });
   };
   if (!state.cat.startsWith('g:') && !cats.includes(state.cat)) state.cat = 'All';
   drawChips();
@@ -1209,7 +1305,7 @@ function boxPage(boxId, key){
       if (!hits.length) { g.innerHTML = `<p class="empty">No cards in any box match “${esc(state.q)}”.</p>`; return; }
       const q = esc(spellNote() ? searchTerms.shown : state.q.trim());
       const part = (h, kind) => { const l = hits.filter(x => x[2] === kind); return l.length ? `<h3 class="cat-head">${h} <span class="n">${l.length}</span></h3>` + l.map(x=>cardHTML(x[0],false)).join('') : ''; };
-      g.innerHTML = `<p class="hint" style="grid-column:1/-1;margin:0">Searching all ${allCards.length} cards in every box. Each card shows which box it’s in.</p>` + spellNote() + part('Cards named “' + q + '”', 'title') + part('From “' + q + '”', 'who') + part('Uses ' + q + ' as an ingredient', 'ing') + part('Other matches', 'rest');
+      g.innerHTML = `<p class="hint" style="grid-column:1/-1;margin:0">Searching all ${allCards.length} cards in every box. Each card shows which box it’s in.</p>` + spellNote() + part('Cards named “' + q + '”', 'title') + part('From “' + q + '”', 'who') + part('Uses ' + q + ' as an ingredient', 'ing') + part('Other matches', 'rest') + part('Good fits for “' + q + '”', 'fit');
       return;
     }
     const list = box.filter(r => curGroup ? curGroup.cats.includes(r.category) : (!cur || secOf(r)===cur)).sort((a,b)=> a.title.localeCompare(b.title));
@@ -1599,6 +1695,13 @@ function spicyPage(level){
     top: `<div class="chips" style="margin-bottom:8px"><a class="chip" href="#/spicy" ${!lv ? 'aria-current="page"' : ''} style="text-decoration:none">All (${all.length})</a>${['mild','medium','hot'].map((k, i) => `<a class="chip" href="#/spicy/${k}" ${lv === i + 1 ? 'aria-current="page"' : ''} style="text-decoration:none">${HEAT[i + 1]} (${n(i + 1)})</a>`).join('')}</div>`});
 }
 
+// "Serves 4" or "Makes 3 cups": the word the card already starts with is used once, never twice.
+function servesText(v){
+  v = String(v).trim();
+  if (/^makes\b/i.test(v)) return 'Makes ' + esc(v.replace(/^makes\s*/i, ''));
+  if (/^serves\b/i.test(v)) return 'Serves ' + esc(v.replace(/^serves\s*/i, ''));
+  return (/serv|^\d/i.test(v) || !/[a-z]/i.test(v.replace(/about|to|with leftovers/gi,'')) ? 'Serves ' : 'Makes ') + esc(v);
+}
 function cardHTML(r, showSec){
   const fam = r.section === 'family';
   const text = r.blurb || r.summary || '';
@@ -1608,7 +1711,7 @@ function cardHTML(r, showSec){
   // Two small tags at most on a card (Dec 31): not test-cooked, diet, heat, then serves. The recipe page shows the rest.
   const tags = (badgesHTML(r,false).match(/<span class="tag[^"]*"[^>]*>.*?<\/span>/g) || []);
   if (r.familyMember) tags.push('<span class="tag fam">Family</span>');
-  if (r.serves) tags.push(`<span class="tag">${/serv|^\d/i.test(r.serves)||!/[a-z]/i.test(r.serves.replace(/about|to|with leftovers/gi,''))?'Serves':'Makes'} ${esc(String(r.serves).replace(/^serves\s*/i,''))}</span>`);
+  if (r.serves) tags.push(`<span class="tag">${servesText(r.serves)}</span>`);
   const meta = tags.slice(0, 2).join('');
   if (fam) return `
     <a class="card idx" href="#/recipe/${r.slug}">
@@ -1634,12 +1737,13 @@ function renderGrid(){
   const onHome = state.sec === 'all';
   const terms = searchTerms(state.q, R);
   if (onHome && !terms.length) { document.getElementById('grid').innerHTML = ''; return; }
-  const base = R.filter(r => (onHome || r.section===state.sec) && (state.cat==='All' || (state.cat.startsWith('g:') ? (groupByKey(state.cat.slice(2))||{cats:[]}).cats.includes(r.category) : r.category===state.cat)));
+  const inCat = r => state.cat==='All' || (state.cat.startsWith('g:') ? (groupByKey(state.cat.slice(2))||{cats:[]}).cats.includes(r.category) : r.category===state.cat);
+  const base = R.filter(r => (onHome || r.section===state.sec) && (onHome || !state.sub ? inCat(r) : state.sub === 'hearty' ? isHearty(r) : inCat(r) && r._sub === state.sub));
   const g = document.getElementById('grid');
   let list;
   if (terms.length) {
     const scored = base.map(r => { const sc = searchScore(r, terms); return [r, sc, searchScore.kind]; }).filter(x => x[1] > 0).sort((a,b) => b[1]-a[1] || a[0].title.localeCompare(b[0].title));
-    if (!scored.length) { g.innerHTML = `<p class="empty">No recipes match “${esc(state.q)}”. Try fewer words or a different spelling.</p>`; return; }
+    if (!scored.length) { g.innerHTML = noMatchHtml(state.q); g.querySelectorAll('[data-try]').forEach(b => b.onclick = () => { const qi = document.getElementById('q'); state.q = b.dataset.try; if (qi) qi.value = state.q; renderGrid(); }); return; }
     const q = esc(spellNote() ? searchTerms.shown : state.q.trim());
     const sec = (h, kind) => { const l = scored.filter(x => x[2] === kind); return l.length ? `<h2 class="cat-head">${h} <span class="n">${l.length}</span></h2>` + l.map(x => cardHTML(x[0], onHome)).join('') : ''; };
     g.innerHTML = spellNote() + sec('Recipes named “' + q + '”', 'title') + sec('From “' + q + '”', 'who') + sec('Uses ' + q + ' as an ingredient', 'ing') + sec('Other matches', 'rest') + sec('Good fits for “' + q + '”', 'fit');
@@ -1647,6 +1751,24 @@ function renderGrid(){
   }
   list = base.slice().sort((a,b)=>a.title.localeCompare(b.title));
   if (!list.length) { g.innerHTML = `<p class="empty">No recipes here yet.</p>`; return; }
+  // Today's pick at the top of a type, a group or the hearty sides (Jan 1, 2027).
+  const pickKey = state.sec + ':' + state.cat + ':' + (state.sub || ''), top = onHome || state.cat === 'All' ? '' : catPickHtml(list, pickKey);
+  const pizzaLink = state.cat === 'Sandwiches & Pizza' || state.sub === 'pizza' ? `<a class="tg-banner" href="#/pizza" style="grid-column:1/-1;margin:0"><span class="te" aria-hidden="true">🍕</span><span><strong>Pizza Night</strong><span class="ms">Doughs, sauces, pizzas and the crust guide in one place.</span></span><span class="mg" aria-hidden="true">›</span></a>` : '';
+  const wire = () => g.querySelectorAll('[data-cswap]').forEach(b => { b.onclick = e => { e.preventDefault(); bumpSwap('c:' + b.dataset.cswap); renderGrid(); };
+    const card = b.closest('.cat-pick').querySelector('.card'); if (card) swipeable(card, by => { bumpSwap('c:' + b.dataset.cswap, by); renderGrid(); }); });
+  // One type with groups inside it: show each group, 6 at a time.
+  const subs = SUBS[state.cat] && subsShown(state.cat);
+  if (subs && !state.sub && !onHome) {
+    const LIM = listView() ? 10 : 6;
+    g.innerHTML = top + pizzaLink + subs.map(([key, name]) => { const l = list.filter(r => r._sub === key); return l.length ? `<h2 class="cat-head">${esc(name)} <span class="n">${l.length}</span></h2>` + l.slice(0, LIM).map(r => cardHTML(r, false)).join('') + (l.length > LIM ? `<button type="button" class="btn cat-more" data-allsub="${key}">Show all ${l.length} ${esc(name)}</button>` : '') : ''; }).join('');
+    g.querySelectorAll('[data-allsub]').forEach(b => b.onclick = () => { state.sub = b.dataset.allsub; sectionPage(state.sec); });
+    wire(); return;
+  }
+  if (state.sub === 'hearty' && !onHome) {
+    const order = [['potato','Potatoes'],['grains','Rice & Grains'],['beans','Beans & Stuffing'],['bakes','Casseroles & Bakes'],['also','Also good as a side']];
+    g.innerHTML = top + `<p class="hint" style="grid-column:1/-1;margin:0">Potatoes, rice and grains, beans and stuffing, and baked sides, plus dishes like mac and cheese.</p>` + order.map(([key, name]) => { const l = list.filter(r => key === 'also' ? r._alsoSide : r._sub === key && !r._alsoSide); return l.length ? `<h2 class="cat-head">${esc(name)} <span class="n">${l.length}</span></h2>` + l.map(r => cardHTML(r, false)).join('') : ''; }).join('');
+    wire(); return;
+  }
   if ((state.cat === 'All' || state.cat.startsWith('g:')) && !onHome) {
     const order = CAT_ORDER;
     const groups = {}; list.forEach(r => (groups[r.category] = groups[r.category] || []).push(r));
@@ -1663,7 +1785,13 @@ function renderGrid(){
     g.querySelectorAll('[data-allcat]').forEach(b => b.onclick = () => { state.cat = b.dataset.allcat; sectionPage(state.sec); });
     return;
   }
-  g.innerHTML = list.map(r => cardHTML(r, onHome)).join('');
+  g.innerHTML = top + pizzaLink + list.map(r => cardHTML(r, onHome)).join(''); wire();
+}
+// Nothing found: offer the closest words that do find recipes.
+function noMatchHtml(q){
+  const words = plain(String(q).toLowerCase()).split(/\s+/).filter(w => w.length >= 3), seen = new Set(), tries = [];
+  words.forEach(t => vocab().map(([w, pw, c]) => [w, editDist(plain(t), pw, 3), c]).filter(x => x[1] <= (t.length >= 7 ? 2 : 1) && x[0] !== t).sort((a, b) => a[1] - b[1] || b[2] - a[2]).filter(x => R.some(r => searchScore(r, [x[0]]) > 0)).slice(0, 3).forEach(x => { if (!seen.has(x[0])) { seen.add(x[0]); tries.push(x[0]); } }));
+  return `<p class="empty">No recipes match “${esc(q)}”.${tries.length ? ` Did you mean: ${tries.slice(0, 4).map(w => `<button type="button" class="chip" data-try="${esc(w)}">${esc(w)}</button>`).join(' ')}` : ' Try fewer words or a different spelling.'}</p>`;
 }
 
 // ---- Recipe page: tuck the extra boxes into tap-to-open rows (Dec 31) ----
@@ -2509,9 +2637,9 @@ function weatherSheet(done){
   inp.focus();
 }
 const hash = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h*31 + s.charCodeAt(i)) >>> 0; return h; };
-function pickList(w){
+function pickList(w, allDay){
   const now = new Date(), m = now.getMonth(), hr = now.getHours() + now.getMinutes()/60, dow = now.getDay(), wkend = dow === 0 || dow === 6;
-  const period = hr < 10.5 ? 'morning' : hr < 15 ? 'midday' : 'evening';
+  const period = allDay ? 'day' : hr < 10.5 ? 'morning' : hr < 15 ? 'midday' : 'evening';
   const dateKey = [now.getFullYear(), m + 1, now.getDate()].join('-') + period;
   const nh = nextHoliday(), hk = nh.key, hol = nh.days <= 30 ? HOLIDAY_BY_KEY[hk] : null; // only talk about a holiday in the month before it
   const favs = favList();
@@ -2524,15 +2652,15 @@ function pickList(w){
     const add = (n, text) => { s += n; if (n > 0 && text) why.push([n, text]); };
     const cat = r.category, txt = ingText(r) + ' ' + r.title;
     if (period === 'morning') { if (cat === 'Breakfast & Brunch') add(wkend ? 5 : 4, wkend ? 'a weekend morning, perfect for breakfast' : 'a good morning for breakfast'); else if (cat === 'Drinks') add(1); }
-    else { if (cat === 'Breakfast & Brunch') s -= 3; }
+    else if (!allDay) { if (cat === 'Breakfast & Brunch') s -= 3; }
     if (period === 'midday') { if (['Soups & Stews','Salads & Dressings','Sandwiches & Pizza','Appetizers & Dips'].includes(cat)) add(1.5, 'a good lunchtime pick'); }
     if (period === 'evening') { if (['Chicken & Turkey','Beef, Pork & Ham','Fish & Seafood','Casseroles & Main Dishes','Pasta & Rice','Sandwiches & Pizza'].includes(cat)) add(2, 'what\'s for dinner tonight'); if (SWEETS.includes(cat)) add(.8, 'something sweet after dinner'); }
-    if (period !== 'evening' && SWEETS.includes(cat)) s -= .5;
+    if (!allDay && period !== 'evening' && SWEETS.includes(cat)) s -= .5;
     if (w) {
       const where = `${w.t}°F${w.wx && w.wx!=='clear' && w.wx!=='cloudy' ? ' and '+w.wx : ''} in ${w.name}`;
       if (cold) { if (cat === 'Soups & Stews') add(3.5, `${where}, soup weather`); if (cat === 'Casseroles & Main Dishes') add(2.5, `${where}, comfort-food weather`); if (cat === 'Breads & Muffins') add(1.2, `${where}, a good day to bake`); if (cat === 'Salads & Dressings') s -= 2; if (cat === 'Drinks') add(1, `${where}, something warm`); }
       else if (cool) { if (cat === 'Soups & Stews' || cat === 'Casseroles & Main Dishes') add(1.2, `a cool ${w.t}°F day`); }
-      if (hot) { if (cat === 'Salads & Dressings') add(3.5, `${where}, keep it light`); if (cat === 'Drinks') add(3, `${where}, time for something cold`); if (cat === 'Soups & Stews') s -= 2.5; if (cat === 'Casseroles & Main Dishes') s -= 2; if (cat === 'Meats & Seafood') add(1, `${where}, good grilling weather`); }
+      if (hot) { if (cat === 'Salads & Dressings') add(3.5, `${where}, keep it light`); if (cat === 'Drinks') add(3, `${where}, time for something cold`); if (cat === 'Soups & Stews') s -= 2.5; if (cat === 'Casseroles & Main Dishes') s -= 2; if (/grill|kebab|burger/i.test(r.title)) add(1.5, `${where}, good grilling weather`); }
       if (wet) { if (cat === 'Soups & Stews' || cat === 'Casseroles & Main Dishes') add(1.5, `${w.wx} out, stay in and cook`); if (cat === 'Breads & Muffins' || SWEETS.includes(cat)) add(1, `${w.wx} out, a good day to bake`); }
     }
     if (/topping|seasoning|\bmix(es)?\b|marinade/i.test(r.title)) s -= 5; // not a meal on its own
@@ -2569,6 +2697,106 @@ function startPick(){
   };
   document.getElementById('wxBtn').onclick = () => weatherSheet(load);
   load();
+}
+
+// ---- Today's picks (Jan 1, 2027): one pick for each part of a meal, the same all day.
+// Weather, season and holidays tip the odds; they never decide on their own. Swap shows the next good one.
+const todayKey = () => { const n = new Date(); return [n.getFullYear(), n.getMonth() + 1, n.getDate()].join('-'); };
+const NOT_A_PICK = r => r.guide || r.category === 'Kitchen Tips' || r.category === 'Gifts from the Kitchen' || /topping|seasoning|\bmix(es)?\b|marinade|\bstock\b|\bbroth\b/i.test(r.title);
+const TODAY_SLOTS = [
+  ['main', 'Main', 'A good dinner tonight.', r => ['Chicken & Turkey','Beef, Pork & Ham','Fish & Seafood','Casseroles & Main Dishes','Pasta & Rice'].includes(r.category) && !NOT_MAIN.test(r.title) || (r.category === 'Sandwiches & Pizza' && r._sub === 'pizza')],
+  ['side', 'Hearty side', 'Goes with most dinners.', r => isHearty(r) && !r._alsoSide],
+  ['comfort', 'Soup or comfort food', 'Warm and filling.', r => isComfort(r) && !/toppings?$/i.test(r.title)],
+  ['easy', 'Easy pick', 'Quick, with no fuss.', r => MAIN_CATS.includes(r.category) && !NOT_MAIN.test(r.title) && easeTags(r).some(t => t.key === 'quick' || t.key === 'easy')],
+  ['dessert', 'Dessert', 'Something sweet after dinner.', r => SWEETS.includes(r.category) && r.category !== 'Frostings, Fillings & Sweet Sauces'],
+  ['drink', 'Drink', 'Drink of the day.', r => r.category === 'Drinks'],
+  ['wild', 'Something different', 'Something you may not have tried.', r => ['Appetizers & Dips','Breads & Muffins','Breakfast & Brunch'].includes(r.category) || (r.category === 'Salads & Dressings' && !/dressing|vinaigrette|mayonnaise/i.test(r.title))]
+];
+// Weather saved earlier today on this device, if any. Category pages use it without asking again.
+const wxCached = () => { try { const c = JSON.parse(sessionStorage.getItem(WX_KEY) || 'null'); return c && wxLoc() && Date.now() - c.at < 3*3600*1000 ? c.w : null; } catch(e) { return null; } };
+let _rank = null;
+function dayRanking(w){
+  const k = todayKey() + '|' + (w ? w.t + w.wx : '');
+  if (_rank && _rank.k === k) return _rank.list;
+  const list = pickList(w, true).filter(x => !NOT_A_PICK(x.r));
+  _rank = { k, list }; return list;
+}
+// The reason shown under a pick: weather, a holiday or a favorite. Season alone is too vague to say.
+const VAGUE_WHY = /flavors are in season|winter-kitchen|fresh spring flavor|taste of summer|weekend for slow cooking/;
+function whyLine(it, dflt){ const w = it.why.find(x => !VAGUE_WHY.test(x)); return w ? w.charAt(0).toUpperCase() + w.slice(1) + '.' : dflt; }
+const swapOff = () => { const o = store.get('pickoff', {}); return o.day === todayKey() ? o : { day: todayKey() }; };
+function bumpSwap(key, by = 1){ const o = swapOff(); o[key] = (o[key] || 0) + by; store.set('pickoff', o); }
+const wrapIdx = (i, n) => ((i % n) + n) % n;
+// Swipe a pick left for the next idea, right to go back (Jan 1, 2027). A tap still opens the recipe.
+function swipeable(el, onSwipe){
+  let x0 = null, y0 = 0, dx = 0, moved = false;
+  el.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; moved = false; el.style.transition = 'none'; }, { passive: true });
+  el.addEventListener('touchmove', e => { if (x0 === null) return; const t = e.touches[0]; dx = t.clientX - x0; const dy = t.clientY - y0;
+    if (!moved && Math.abs(dy) > Math.abs(dx)) { x0 = null; el.style.transform = ''; return; }
+    if (Math.abs(dx) > 8) { moved = true; el.style.transform = `translateX(${dx}px)`; el.style.opacity = String(Math.max(.35, 1 - Math.abs(dx) / 300)); } }, { passive: true });
+  el.addEventListener('touchend', () => { if (x0 === null) return; x0 = null; el.style.transition = 'transform .18s, opacity .18s';
+    if (Math.abs(dx) > 60) { el.style.transform = `translateX(${dx > 0 ? 120 : -120}%)`; el.style.opacity = '0'; setTimeout(() => onSwipe(dx < 0 ? 1 : -1), 170); }
+    else { el.style.transform = ''; el.style.opacity = ''; } });
+  el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+}
+function todaysPicks(w){
+  const rank = dayRanking(w), used = new Set(), off = swapOff(), out = [];
+  TODAY_SLOTS.forEach(([key, label, dflt, fits]) => {
+    const l = rank.filter(x => fits(x.r) && !used.has(x.r.slug)).slice(0, 10); if (!l.length) return;
+    const it = l[wrapIdx(off['t:' + key] || 0, l.length)]; used.add(it.r.slug);
+    out.push({ key, label, r: it.r, why: whyLine(it, dflt) });
+  });
+  return out;
+}
+function todayHtml(w){
+  const picks = todaysPicks(w);
+  return `<div class="hs-head"><h2>Today’s picks</h2><button type="button" class="linkbtn" id="tpShop">Add all to list</button></div>
+    <p class="hint" style="margin:-4px 0 6px">Swipe a pick or tap Swap for another idea.</p>
+    <p class="hint tp-wx"><span id="wxNow"></span><button type="button" class="linkbtn" id="wxBtn">Use my weather</button></p>
+    <div class="tp-grid">${picks.map(p => `<div class="tp-slot"><a class="tp-card" href="#/recipe/${p.r.slug}"><span class="tp-lab">${esc(p.label)}</span><strong>${esc(p.r.title)}</strong><span class="tp-why">${esc(p.why)}</span></a><button type="button" class="linkbtn tp-swap" data-tswap="${p.key}" aria-label="Swap the ${esc(p.label.toLowerCase())} pick">↻ Swap</button></div>`).join('')}</div>`;
+}
+function startToday(){
+  const box = document.getElementById('today'); if (!box) return;
+  let w = wxCached();
+  const draw = () => {
+    box.innerHTML = todayHtml(w);
+    box.querySelectorAll('[data-tswap]').forEach(b => { b.onclick = () => { bumpSwap('t:' + b.dataset.tswap); draw(); const nb = box.querySelector(`[data-tswap="${b.dataset.tswap}"]`); if (nb) nb.focus(); };
+      swipeable(b.previousElementSibling, by => { bumpSwap('t:' + b.dataset.tswap, by); draw(); }); });
+    document.getElementById('tpShop').onclick = () => { const s = todaysPicks(w).map(p => p.r.slug); store.set('shop', [...new Set([...shopList(), ...s])]); updateShopCount(); toast('Added ' + s.length + ' recipes to your shopping list'); };
+    document.getElementById('wxBtn').onclick = () => weatherSheet(load);
+    const l = wxLoc(), now = document.getElementById('wxNow');
+    document.getElementById('wxBtn').textContent = l ? 'Change' : 'Use my weather';
+    now.textContent = w ? `${w.t}°F${w.wx ? ' and ' + w.wx : ''} in ${w.name} · ` : l ? l.name.split(',')[0] + ' weather · ' : 'Picked for the season · ';
+  };
+  const load = () => {
+    const l = wxLoc();
+    if (!l) { w = null; draw(); return; }
+    getWeather().then(x => { if (document.getElementById('today') !== box) return; w = x; draw(); });
+  };
+  draw(); if (wxLoc()) load();
+}
+// One pick at the top of a type, a group inside it, or a set of hearty sides.
+function catPickHtml(list, key){
+  if (list.length < 4) return '';
+  const ok = new Set(list.map(r => r.slug)), l = dayRanking(wxCached()).filter(x => ok.has(x.r.slug)).slice(0, 10); if (!l.length) return '';
+  const it = l[wrapIdx(swapOff()['c:' + key] || 0, l.length)], why = whyLine(it, '');
+  return `<section class="cat-pick"><div class="hs-head"><span class="pick-kicker">Today’s pick</span><button type="button" class="linkbtn" data-cswap="${esc(key)}">↻ Swap</button></div>${why ? `<p class="tp-why" style="margin:0 0 8px">${esc(why)}</p>` : ''}${cardHTML(it.r, false)}</section>`;
+}
+
+// ---- Pizza night (Jan 1, 2027): doughs, sauces, pizzas and the crust guide on one page ----
+function pizzaPage(){
+  setNav(''); document.title = 'Pizza Night · Family Recipes';
+  const has = f => R.filter(f).sort((a, b) => a.title.localeCompare(b.title));
+  const parts = [
+    ['Start here', has(r => /pizza/i.test(r.title) && (r.category === 'Kitchen Tips' || r.guide))],
+    ['Doughs', has(r => /pizza dough|pizza crust/i.test(r.title) && r.category !== 'Kitchen Tips' && !r.guide)],
+    ['Sauces', has(r => /pizza sauce|pizza spread/i.test(r.title))],
+    ['Pizzas', has(r => r.category === 'Sandwiches & Pizza' && r._sub === 'pizza')]
+  ].filter(x => x[1].length);
+  app.innerHTML = `<a class="back" href="#/shelf">← Cookbook Shelf</a>
+    <div class="r-head"><h1>🍕 Pizza Night</h1><p class="summary">Pick a dough, a sauce and a pizza. The crust guide covers getting the oven and stone hot enough.</p></div>
+    ${parts.map(([h, l]) => `<h2 class="cat-head">${h} <span class="n">${l.length}</span></h2><div class="grid">${l.map(r => cardHTML(r, false)).join('')}</div>`).join('')}`;
+  window.scrollTo(0, 0);
 }
 
 // ---- "Because you saved" picks (Dec 31) ----
@@ -2822,7 +3050,7 @@ function indexCardHtml(r){
   return `<div class="idxcard" aria-label="What the recipe card says">
     <div class="ic-head"><span class="ic-lbl">Recipe</span><span class="ic-title">${esc(r.title)}</span></div>
     <div class="ic-row"><span class="ic-lbl">From the kitchen of</span><span class="ic-hand">${r.credit ? esc(r.credit) : '<span class="ic-blank">(no name on the card)</span>'}</span></div>
-    ${r.serves && !r.servesEst ? `<div class="ic-row"><span class="ic-lbl">Serves</span><span class="ic-hand">${esc(r.serves)}</span></div>` : ''}
+    ${r.serves && !r.servesEst ? `<div class="ic-row"><span class="ic-lbl">${/^makes\b/i.test(String(r.serves).trim()) ? 'Makes' : 'Serves'}</span><span class="ic-hand">${esc(String(r.serves).trim().replace(/^(?:makes|serves)\s*/i, ''))}</span></div>` : ''}
     ${lines.length ? `<ul class="ic-lines">${lines.join('')}</ul>` : `<ul class="ic-lines"><li class="ic-blank">Nothing else written on this card.</li></ul>`}
     <p class="ic-foot">${r.box ? `Filed in Box ${esc(r.box)}${r.boxSection ? ', behind the “'+esc(r.boxSection)+'” divider' : ''}` : 'From the family recipe box'}. The card’s own notes, in handwriting. The recipe above is typed out in full.</p>
   </div>`;
@@ -3357,6 +3585,7 @@ function morePage(){
       ['#/gluten-free','🌾','Gluten-free','No wheat, barley, rye or oats'],
       ['#/healthy','🥗','Healthy eating','Light, simple, five ingredients or less'],
       ['#/grilled-cheese','🧀','Grilled cheese','Sandwiches, melts, and the sides to go with them'],
+      ['#/pizza','🍕','Pizza night','Doughs, sauces, pizzas and the crust guide'],
       ['#/people','👪','Look up a name','Every recipe from one person'],
       ['#/random','🎲','Surprise me','A random family recipe']
     ], true)}
@@ -3538,11 +3767,14 @@ const ASK_CATS = [
   [/^(salads?|slaws?)$/, r=>r.category==='Salads & Dressings', 'salads'],
   [/^(desserts?|sweets|treats?)$/, r=>SWEETS.includes(r.category), 'desserts'],
   [/^(casseroles?)$/, r=>r.category==='Casseroles & Main Dishes', 'casseroles'],
-  [/^(dips?|appetizers?|snacks?|starters?)$/, r=>r.category==='Appetizers & Dips', 'appetizers and dips'],
+  [/^(dips?|appetizers?|appetisers?|apps|snacks?|starters?)$/, r=>r.category==='Appetizers & Dips', 'appetizers and dips'],
+  [/^heartyside$/, r=>isHearty(r), 'hearty sides'],
+  [/^comfort$/, r=>isComfort(r), 'comfort food'],
+  [/^(lunch|lunches)$/, r=>INTENT.lunch(r), 'lunch'],
   [/^(drinks?|beverages?|cocktails?)$/, r=>r.category==='Drinks', 'drinks'],
   [/^(breakfast|brunch)$/, r=>r.category==='Breakfast & Brunch', 'breakfast and brunch'],
   [/^(sandwiches|sandwich|pizzas?)$/, r=>r.category==='Sandwiches & Pizza', 'sandwiches and pizza'],
-  [/^(sides?|vegetables?|veggies?)$/, r=>r.category==='Vegetables & Sides', 'vegetables and sides'],
+  [/^(sides?|vegetables?|veggies?)$/, r=>r.category==='Vegetables & Sides' || !!r._alsoSide, 'vegetables and sides'],
   [/^(sauces?|gravy|gravies)$/, r=>r.category==='Sauces & Gravies', 'sauces and gravies'],
   [/^(candy|candies|fudge)$/, r=>r.category==='Candy & Treats', 'candy and treats'],
   [/^(brownies|bars?)$/, r=>r.category==='Bars & Brownies', 'bars and brownies'],
@@ -3655,6 +3887,11 @@ function askFinder(q, toks){
   }
   return {results, ing, mods, relaxed, softNote};
 }
+// Spelling help for the recipe finder (Jan 1, 2027): "appatizers" finds appetizers, the same as the search box.
+function askFixQ(q){
+  q = plain(q).replace(/\bhearty sides?\b|\b(?:heavy|filling|heartier) sides?\b/g, 'heartyside').replace(/\b(?:finger ?foods?|party ?foods?|hors?[ -]?d[' ]?oeu?vres?|h?or ?d?erves?)\b/g, 'appetizers').replace(/\bcomfort ?foods?\b/g, 'comfort');
+  return q.split(/(\s+)/).map(w => /^[a-z]{4,}$/.test(w) && !ASK_STOP.has(w) ? fixWord(w) : w).join('');
+}
 function askAnswer(raw){
   const q = raw.toLowerCase().replace(/[“”]/g,'"').replace(/[’‘]/g,"'").trim().replace(/\b(mexican|tex-?mex|southern|cajun|creole|asian|chinese|italian)[ -](food|foods|cooking|cuisine|style|flavors?)\b/g,'$1');
   const toks = askTokens(q), cards = [];
@@ -3670,7 +3907,7 @@ function askAnswer(raw){
   const recs = askFindRecipes(q, toks), rec = recs[0];
   if (rec && !cards.length && /(how long|bake|temperature|temp\b|degrees|oven|calorie|smartpoint|points|nutrition|fat|protein|carb|sodium|sugar|fiber|serve|serving|feeds|how many people|contain|include|\bhas\b|\bhave\b|allerg|nuts?|dairy|gluten|who|credit|gave|wrote|ingredient|what.s in|what goes in|what do i need)/.test(q)) recs.slice().reverse().forEach(x => cards.unshift(askRecipeFacts(x, q)));
   let fin = null;
-  if (!cards.length) { fin = askFinder(q, toks); if (!fin && rec) cards.push(askRecipeFacts(rec, q)); }
+  if (!cards.length) { const fq = askFixQ(q); fin = askFinder(fq, askTokens(fq)); if (!fin && rec) cards.push(askRecipeFacts(rec, q)); }
   return {cards, fin, q: raw};
 }
 const ASK_AI_URL = 'https://recipe-ask.j9richards.workers.dev';  // set to the Cloudflare Worker address to turn on the AI helper
@@ -3838,6 +4075,7 @@ function route(){
   else if(h === 'people' || h.startsWith('people/')) peoplePage(h.split('/')[1]);
   else if(h === 'gluten-free') gfPage();
   else if(h === 'healthy') healthyPage();
+  else if(h === 'pizza') pizzaPage();
   else if(h === 'grilled-cheese') grilledPage()
   else if(h === 'turkey') turkeyPage();
   else if(h === 'family') sectionPage('family');
